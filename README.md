@@ -6,6 +6,12 @@
 
 [本次说明](<FEATURES_0613_RC35.md>) · [构建和真机验证边界](<BUILD_REPORT.md>)
 
+## 下载
+
+[下载 RC35 测试版 APK](https://github.com/97506643/heijerding/releases/download/v0.6.13-rc35/BlackEarStud-rc35-unified-signed.apk) · [查看 Release](https://github.com/97506643/heijerding/releases/tag/v0.6.13-rc35)
+
+> 测试包使用 Android Debug 证书签名，不能覆盖原签名版本。
+
 在黑耳钉底部的“设置”标签中选择“界面风格”“模块主题色”或“开关滑道颜色”。“界面风格”只在这里显示。输入栏颜色在“实用 → 美化 → 聊天输入栏胶囊外圈颜色”调整，默认 `#BFC7D5`。三种颜色分别预览、保存。
 
 圆角与配色第二次修复：输入栏和按住说话按钮的背景代理只裁切原生背景，圆角上限 22dp，多行时不按总高度放大成椭圆；文字与光标由微信继续绘制。2dp 选色外圈放在 footer 的 ViewOverlay 中，在子控件之后绘制，输入框外层留白为零时仍可显示。颜色保存与微信主题刷新都会更新当前外圈与背景代理。
