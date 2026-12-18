@@ -1,0 +1,23 @@
+{
+  "valid": [
+    {"id": "default-placeholder", "text": "{昵称}撤回了这条消息"},
+    {"id": "custom-text", "text": "{昵称} 撤回了消息"},
+    {"id": "maximum-160", "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},
+    {"id": "non-control-whitespace", "text": "消息内容 可以包含空格"}
+  ],
+  "invalid": [
+    {"id": "empty", "text": ""},
+    {"id": "whitespace-only", "text": " \t "},
+    {"id": "over-160", "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},
+    {"id": "newline", "text": "line one\nline two"},
+    {"id": "tab", "text": "line\tbreak"},
+    {"id": "nul", "text": "nul\u0000byte"},
+    {"id": "delete-control", "text": "delete\u007f"},
+    {"id": "c1-control", "text": "c1\u0085control"}
+  ],
+  "format": [
+    {"id": "default-template", "text": "{昵称}撤回了这条消息", "actor": "小明", "expected": "小明撤回了这条消息"},
+    {"id": "multiple-placeholders", "text": "{昵称}/{昵称}", "actor": "A/$1", "expected": "A/$1/A/$1"},
+    {"id": "literal-without-placeholder", "text": "这是一条自定义提示", "actor": "某人", "expected": "这是一条自定义提示"}
+  ]
+}

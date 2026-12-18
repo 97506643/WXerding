@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "target": "generated",
+  "scope": "Exact runtime/options bytes; JVM typed drawing/state/ownership doubles plus actual Android37/API102 compile. No device, pixel rendering, WeChat, APK build or business execution.",
+  "results": [
+    {
+      "host": "v8080",
+      "target": "generated",
+      "negativeControl": false,
+      "sourceHashes": {
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/xposed/ChatQuickBarRuntime.kt": "13efecab37b48fa6814a71b9d76d3ff2fdf345fca914197fcdb1911e6c762176",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ModuleColorOptions.kt": "9965937e3798bdf8fc30409450ee7387c6af1d127df6bf1b9ea8cb2b900b1b3e",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ModuleTheme.kt": "faafb275af1e97361af130bb2d99bdcf65a092f7b527540de8a11161adeb04d9",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ChatQuickActionOptions.kt": "501156561963070adfd47e9dc2275de4336c1dccb022489a07ae1405ebf8e1e1",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/WechatThemeOptions.kt": "40b774672145a49da7c530e1ee1127889a30b7d7e22b8e48b39f0988442da6db"
+      },
+      "jvmAssertions": 208,
+      "productionBytesUnchanged": true,
+      "actualSdk": "Android37/API102"
+    },
+    {
+      "host": "v8081",
+      "target": "generated",
+      "negativeControl": false,
+      "sourceHashes": {
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/xposed/ChatQuickBarRuntime.kt": "bc8a0d792facba420cdc22ecd7379e5e862b86ac482d22bc1aa14419f2d8cca1",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ModuleColorOptions.kt": "60c2d831c7f794c764d42cbb0de05ba8ded8c5e165c84955cdc8c9687c7a8ae7",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ModuleTheme.kt": "d7fe9fc6cc423f98d18f0269d80195b5f162ec2dba8b10f6b0aae9063c08a460",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ChatQuickActionOptions.kt": "eb3b24cb7e443e9279b15b9cf509a67c10d124e052b7d4287adeff902ec33d81",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/WechatThemeOptions.kt": "b91c0fc9feb99cecadcc1f64ce6bf6e5333b57f4904f7023583e85aaeaaf8aba"
+      },
+      "jvmAssertions": 208,
+      "productionBytesUnchanged": true,
+      "actualSdk": "Android37/API102"
+    },
+    {
+      "host": "v8080",
+      "target": "overlay",
+      "negativeControl": true,
+      "sourceHashes": {
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/outputs/round-color-v2/previous-runtime-v8080.kt": "02564241dd5e36fb47d926ba3e9caf283779723c3c23e1ce1c050ecfe7771e50",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/overlays/v8080/app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt": "da4a3e8d30dea91b35845dbc7bd9c20a0293d8ff808edfa4c180472978f09e52",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/engines/v8080/app/src/main/java/com/luckycry/blackearstud/config/ModuleTheme.kt": "cd2615fe83b2fa892ba99aede1f3d4792b66e6a9b10f7c30598709cf1a8ababc",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/engines/v8080/app/src/main/java/com/luckycry/blackearstud/config/ChatQuickActionOptions.kt": "63407d5707fb52f38d5c5e7b7b1625045878eafdfb0f737c86dac7bcac36c2ee",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/engines/v8080/app/src/main/java/com/luckycry/blackearstud/config/WechatThemeOptions.kt": "eccb439f813ec048ff720f77f6e8052982170629ab5a77a0ec2ca41246915eeb"
+      },
+      "jvmAssertions": 6,
+      "productionBytesUnchanged": true
+    }
+  ]
+}

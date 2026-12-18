@@ -1,0 +1,4045 @@
+{
+  "v8080": {
+    "apkSha256": "024c53bfc192c463d56b66a676d9133f6d5b1cdcd435601d02d4f6632a333152",
+    "classes": {
+      "Llm/f2;": {
+        "access": 1,
+        "super": "Lgg5/f0;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "A2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "B2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "C2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "D2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "E2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "F2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "G2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "H2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "I2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "J2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "K2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "L2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "M2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "N2",
+            "type": "Lgg5/e0;",
+            "access": 25
+          },
+          {
+            "name": "O2",
+            "type": "Ljg5/e;",
+            "access": 25
+          },
+          {
+            "name": "Y1",
+            "type": "Lkg5/n0;",
+            "access": 25
+          },
+          {
+            "name": "Z1",
+            "type": "Lkg5/d;",
+            "access": 25
+          },
+          {
+            "name": "a2",
+            "type": "Lkg5/d;",
+            "access": 25
+          },
+          {
+            "name": "b2",
+            "type": "Lkg5/d;",
+            "access": 25
+          },
+          {
+            "name": "c2",
+            "type": "Lkg5/d;",
+            "access": 25
+          },
+          {
+            "name": "d2",
+            "type": "Lkg5/d;",
+            "access": 25
+          },
+          {
+            "name": "e2",
+            "type": "Lkg5/d;",
+            "access": 25
+          },
+          {
+            "name": "f2",
+            "type": "Lkg5/d;",
+            "access": 25
+          },
+          {
+            "name": "g2",
+            "type": "Lkg5/d;",
+            "access": 25
+          },
+          {
+            "name": "h2",
+            "type": "Lkg5/d;",
+            "access": 25
+          },
+          {
+            "name": "i2",
+            "type": "Lkg5/d;",
+            "access": 25
+          },
+          {
+            "name": "j2",
+            "type": "Lkg5/d;",
+            "access": 25
+          },
+          {
+            "name": "k2",
+            "type": "Lkg5/d;",
+            "access": 25
+          },
+          {
+            "name": "l2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "m2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "n2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "o2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "p2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "q2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "r2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "s2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "t2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "u2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "v2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "w2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "x2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "y2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "z2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "A",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "B",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "C",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "D",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "E",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "F",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "G",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "G1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "H",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "H1",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "I",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "I1",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "J",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "J1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "K",
+            "type": "J",
+            "access": 1
+          },
+          {
+            "name": "K1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "L",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "L1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "M",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "M1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "N",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "N1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "O1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "P",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "P1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "Q",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "Q1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "R",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "R1",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "S",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "S1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "T",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "T1",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "U",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "U1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "V",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "V1",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "W",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "W1",
+            "type": "J",
+            "access": 1
+          },
+          {
+            "name": "X",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "X1",
+            "type": "J",
+            "access": 1
+          },
+          {
+            "name": "Y",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "Z",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "field_alias",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_chatroomFlag",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "field_conRemark",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_conRemarkPYFull",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_conRemarkPYShort",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_contactExtra",
+            "type": "Lgd5/ba0;",
+            "access": 2
+          },
+          {
+            "name": "field_contactLabelIds",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_createTime",
+            "type": "J",
+            "access": 2
+          },
+          {
+            "name": "field_deleteFlag",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "field_descWordingId",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_domainList",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_encryptUsername",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_lvbuff",
+            "type": "[B",
+            "access": 2
+          },
+          {
+            "name": "field_nickname",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_openImAppid",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_pyInitial",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_quanPin",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_showHead",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "field_sourceExtInfo",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_ticket",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_type",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "field_uiType",
+            "type": "J",
+            "access": 2
+          },
+          {
+            "name": "field_username",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_usernameFlag",
+            "type": "J",
+            "access": 2
+          },
+          {
+            "name": "field_verifyFlag",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "field_weiboFlag",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "field_weiboNickname",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "g",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "l1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "o",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "p0",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "p1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "r",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "s",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "u",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "v",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "x",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "y",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "z",
+            "type": "Z",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65544
+          },
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "initAutoDBInfo",
+            "proto": "(Ljava/lang/Class;)Lgg5/e0;",
+            "access": 9
+          },
+          {
+            "name": "A0",
+            "proto": "()Lgd5/ba0;",
+            "access": 17
+          },
+          {
+            "name": "A1",
+            "proto": "([B)V",
+            "access": 1
+          },
+          {
+            "name": "D0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "E0",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "E1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "F0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "G0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "H0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "I1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "K1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "M0",
+            "proto": "()[B",
+            "access": 1
+          },
+          {
+            "name": "M1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "N0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "N1",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "O0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "P1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "Q0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "R0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "S0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "S1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "T1",
+            "proto": "(J)V",
+            "access": 1
+          },
+          {
+            "name": "U0",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "V0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "V1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "W0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "X0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "X1",
+            "proto": "(J)V",
+            "access": 1
+          },
+          {
+            "name": "Y0",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "Y1",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "a1",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "a2",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "b2",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "convertFrom",
+            "proto": "(Landroid/content/ContentValues;Z)V",
+            "access": 1
+          },
+          {
+            "name": "convertFrom",
+            "proto": "(Landroid/database/Cursor;)V",
+            "access": 1
+          },
+          {
+            "name": "convertTo",
+            "proto": "()Landroid/content/ContentValues;",
+            "access": 1
+          },
+          {
+            "name": "d1",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "f1",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getCreateTime",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "getDBInfo",
+            "proto": "()Lgg5/e0;",
+            "access": 1
+          },
+          {
+            "name": "getObserverOwner",
+            "proto": "()Ljg5/e;",
+            "access": 1
+          },
+          {
+            "name": "getPrimaryKeyValue",
+            "proto": "()Ljava/lang/Object;",
+            "access": 1
+          },
+          {
+            "name": "getTable",
+            "proto": "()Lkg5/n0;",
+            "access": 1
+          },
+          {
+            "name": "getTableName",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "getType",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "h1",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "i1",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "j1",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "k1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "l1",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "m0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "o1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "p0",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "p1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "parseBuff",
+            "proto": "()V",
+            "access": 17
+          },
+          {
+            "name": "q1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "r0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "r1",
+            "proto": "(Lgd5/ba0;)V",
+            "access": 17
+          },
+          {
+            "name": "s0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "s1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "setType",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "t1",
+            "proto": "(J)V",
+            "access": 1
+          },
+          {
+            "name": "toJSON",
+            "proto": "()Ljava/lang/Object;",
+            "access": 1
+          },
+          {
+            "name": "v1",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "w1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "x0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "x1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "z0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "z1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          }
+        ]
+      },
+      "Lgg5/k0;": {
+        "access": 1537,
+        "super": "Ljava/lang/Object;",
+        "interfaces": [],
+        "fields": [],
+        "methods": [
+          {
+            "name": "A",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;)Z",
+            "access": 1025
+          },
+          {
+            "name": "B",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1025
+          },
+          {
+            "name": "C",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "D",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Landroid/database/Cursor;",
+            "access": 1025
+          },
+          {
+            "name": "E",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1025
+          },
+          {
+            "name": "F",
+            "proto": "(Ljava/lang/Long;)J",
+            "access": 1025
+          },
+          {
+            "name": "G",
+            "proto": "()Z",
+            "access": 1025
+          },
+          {
+            "name": "H",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Z",
+            "access": 1025
+          },
+          {
+            "name": "I",
+            "proto": "(Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "J",
+            "proto": "()Z",
+            "access": 1025
+          },
+          {
+            "name": "K",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "a",
+            "proto": "(J)I",
+            "access": 1025
+          },
+          {
+            "name": "a",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "b",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "close",
+            "proto": "()V",
+            "access": 1025
+          },
+          {
+            "name": "d",
+            "proto": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1025
+          },
+          {
+            "name": "delete",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+            "access": 1025
+          },
+          {
+            "name": "e",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;I)Landroid/database/Cursor;",
+            "access": 1025
+          },
+          {
+            "name": "g",
+            "proto": "()Lgg5/e1;",
+            "access": 1
+          },
+          {
+            "name": "getPath",
+            "proto": "()Ljava/lang/String;",
+            "access": 1025
+          },
+          {
+            "name": "h",
+            "proto": "(J)J",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "proto": "([Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Lcom/tencent/wcdb/repair/RepairKit$LeafInfo;",
+            "access": 1
+          },
+          {
+            "name": "isOpen",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "j",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Lcom/tencent/wcdb/support/CancellationSignal;)Z",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "l",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1025
+          },
+          {
+            "name": "m",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1025
+          },
+          {
+            "name": "n",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "o",
+            "proto": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "proto": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+            "access": 1025
+          },
+          {
+            "name": "q",
+            "proto": "()J",
+            "access": 1025
+          },
+          {
+            "name": "r",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "s",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1025
+          },
+          {
+            "name": "u",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "v",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1025
+          },
+          {
+            "name": "w",
+            "proto": "(Ljava/lang/Long;)I",
+            "access": 1025
+          },
+          {
+            "name": "x",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "y",
+            "proto": "(Lgg5/j0;)V",
+            "access": 1
+          },
+          {
+            "name": "z",
+            "proto": "(Ljava/lang/String;)Lkg5/k;",
+            "access": 1
+          }
+        ]
+      },
+      "Lai5/b0;": {
+        "access": 1,
+        "super": "Ljava/lang/Object;",
+        "interfaces": [
+          "Lgg5/k0;"
+        ],
+        "fields": [
+          {
+            "name": "f",
+            "type": "Lgg5/e1;",
+            "access": 25
+          },
+          {
+            "name": "g",
+            "type": "Ljava/util/regex/Pattern;",
+            "access": 25
+          },
+          {
+            "name": "h",
+            "type": "Ljava/util/HashSet;",
+            "access": 25
+          },
+          {
+            "name": "a",
+            "type": "Lcom/tencent/wcdb/compat/SQLiteDatabase;",
+            "access": 17
+          },
+          {
+            "name": "b",
+            "type": "Z",
+            "access": 17
+          },
+          {
+            "name": "c",
+            "type": "Lgg5/i0;",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "type": "Lgg5/j0;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Z",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65545
+          },
+          {
+            "name": "<init>",
+            "proto": "(Lcom/tencent/wcdb/core/Database;Z)V",
+            "access": 65537
+          },
+          {
+            "name": "L",
+            "proto": "(Landroid/database/Cursor;Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 9
+          },
+          {
+            "name": "N",
+            "proto": "()Z",
+            "access": 9
+          },
+          {
+            "name": "A",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "B",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "D",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "E",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "F",
+            "proto": "(Ljava/lang/Long;)J",
+            "access": 1
+          },
+          {
+            "name": "G",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "H",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Z",
+            "access": 1
+          },
+          {
+            "name": "I",
+            "proto": "(Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "J",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "M",
+            "proto": "(Ljava/util/HashMap;ZZ)Z",
+            "access": 1
+          },
+          {
+            "name": "O",
+            "proto": "(Ljava/lang/RuntimeException;)V",
+            "access": 17
+          },
+          {
+            "name": "P",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "a",
+            "proto": "(J)I",
+            "access": 1
+          },
+          {
+            "name": "a",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "b",
+            "proto": "(Ljava/lang/Long;Z)I",
+            "access": 17
+          },
+          {
+            "name": "close",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "proto": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "delete",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;I)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "finalize",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "proto": "()Lgg5/e1;",
+            "access": 1
+          },
+          {
+            "name": "getPath",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "proto": "(J)J",
+            "access": 1
+          },
+          {
+            "name": "j",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Lcom/tencent/wcdb/support/CancellationSignal;)Z",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "l",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "o",
+            "proto": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "proto": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "s",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "v",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "proto": "(Ljava/lang/Long;)I",
+            "access": 1
+          },
+          {
+            "name": "y",
+            "proto": "(Lgg5/j0;)V",
+            "access": 1
+          },
+          {
+            "name": "z",
+            "proto": "(Ljava/lang/String;)Lkg5/k;",
+            "access": 1
+          }
+        ]
+      },
+      "Lai5/d0;": {
+        "access": 1,
+        "super": "Ljava/lang/Object;",
+        "interfaces": [
+          "Lgg5/k0;"
+        ],
+        "fields": [
+          {
+            "name": "a",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "b",
+            "type": "Lai5/h;",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "type": "Lgg5/i0;",
+            "access": 17
+          },
+          {
+            "name": "d",
+            "type": "Lgg5/j0;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Lai5/a;",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "type": "J",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(Lai5/h;)V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(Lgg5/i0;)V",
+            "access": 65537
+          },
+          {
+            "name": "O",
+            "proto": "(Ljava/lang/String;)Ljava/lang/String;",
+            "access": 9
+          },
+          {
+            "name": "A",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "B",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "C",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "D",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "E",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "F",
+            "proto": "(Ljava/lang/Long;)J",
+            "access": 131073
+          },
+          {
+            "name": "G",
+            "proto": "()Z",
+            "access": 131073
+          },
+          {
+            "name": "H",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Z",
+            "access": 1
+          },
+          {
+            "name": "I",
+            "proto": "(Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "J",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "K",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "L",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "M",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "N",
+            "proto": "(Ljava/lang/Long;Z)I",
+            "access": 131073
+          },
+          {
+            "name": "P",
+            "proto": "()Lcom/tencent/wcdb/database/SQLiteDatabase;",
+            "access": 1
+          },
+          {
+            "name": "Q",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 17
+          },
+          {
+            "name": "R",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/util/HashMap;Z)Z",
+            "access": 1
+          },
+          {
+            "name": "S",
+            "proto": "(Ljava/lang/String;Ljava/util/HashMap;ZZ)Z",
+            "access": 1
+          },
+          {
+            "name": "T",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;Z)J",
+            "access": 1
+          },
+          {
+            "name": "U",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;ILcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "V",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "W",
+            "proto": "(Lai5/f0;)Ljava/lang/Object;",
+            "access": 17
+          },
+          {
+            "name": "a",
+            "proto": "(J)I",
+            "access": 1
+          },
+          {
+            "name": "a",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "b",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "close",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "proto": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "delete",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;I)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "finalize",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "proto": "()Lgg5/e1;",
+            "access": 1
+          },
+          {
+            "name": "getPath",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "proto": "(J)J",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "proto": "([Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Lcom/tencent/wcdb/repair/RepairKit$LeafInfo;",
+            "access": 1
+          },
+          {
+            "name": "isOpen",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "j",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Lcom/tencent/wcdb/support/CancellationSignal;)Z",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "l",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "o",
+            "proto": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "proto": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "r",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "s",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "u",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "v",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "proto": "(Ljava/lang/Long;)I",
+            "access": 1
+          },
+          {
+            "name": "x",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "y",
+            "proto": "(Lgg5/j0;)V",
+            "access": 1
+          },
+          {
+            "name": "z",
+            "proto": "(Ljava/lang/String;)Lkg5/k;",
+            "access": 1
+          }
+        ]
+      },
+      "Lvo/b;": {
+        "access": 1,
+        "super": "Lcom/tencent/mm/protobuf/f;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "d",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "type": "I",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "compareContent",
+            "proto": "(Lcom/tencent/mm/protobuf/f;)Z",
+            "access": 1
+          },
+          {
+            "name": "op",
+            "proto": "(I[Ljava/lang/Object;)I",
+            "access": 145
+          },
+          {
+            "name": "toJSON",
+            "proto": "()Ljava/lang/Object;",
+            "access": 1
+          }
+        ]
+      },
+      "Lcom/tencent/mm/storage/b3;": {
+        "access": 1,
+        "super": "Lgg5/n0;",
+        "interfaces": [
+          "Lw41/f8;"
+        ],
+        "fields": [
+          {
+            "name": "e",
+            "type": "[Ljava/lang/String;",
+            "access": 25
+          },
+          {
+            "name": "f",
+            "type": "[Ljava/lang/String;",
+            "access": 25
+          },
+          {
+            "name": "d",
+            "type": "Lgg5/k0;",
+            "access": 17
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65545
+          },
+          {
+            "name": "<init>",
+            "proto": "(Lgg5/k0;)V",
+            "access": 65537
+          },
+          {
+            "name": "E1",
+            "proto": "(Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "I1",
+            "proto": "(Ljava/lang/String;)Lcom/tencent/mm/storage/a3;",
+            "access": 1
+          },
+          {
+            "name": "K1",
+            "proto": "(Ljava/lang/String;)Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "M1",
+            "proto": "(Ljava/lang/String;)Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "N1",
+            "proto": "(Ljava/lang/String;)I",
+            "access": 1
+          },
+          {
+            "name": "P1",
+            "proto": "(Ljava/lang/String;)Ljava/util/List;",
+            "access": 1
+          },
+          {
+            "name": "T1",
+            "proto": "(I)Ljava/util/List;",
+            "access": 1
+          },
+          {
+            "name": "V1",
+            "proto": "(Ljava/lang/String;)Lcom/tencent/mm/storage/a3;",
+            "access": 1
+          },
+          {
+            "name": "X1",
+            "proto": "(Lcom/tencent/mm/storage/a3;Z)Z",
+            "access": 1
+          },
+          {
+            "name": "replace",
+            "proto": "(Lgg5/f0;)Z",
+            "access": 1
+          },
+          {
+            "name": "replace",
+            "proto": "(Lgg5/f0;Z)Z",
+            "access": 4161
+          }
+        ]
+      }
+    }
+  },
+  "v8081": {
+    "apkSha256": "60d653e1ab015a9f7a186771fcde6f9dfaccb20ef0de7f38bc7a917d157d83db",
+    "classes": {
+      "Ldp/b;": {
+        "access": 1,
+        "super": "Lcom/tencent/mm/protobuf/f;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "d",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "type": "I",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "compareContent",
+            "proto": "(Lcom/tencent/mm/protobuf/f;)Z",
+            "access": 1
+          },
+          {
+            "name": "op",
+            "proto": "(I[Ljava/lang/Object;)I",
+            "access": 145
+          },
+          {
+            "name": "toJSON",
+            "proto": "()Ljava/lang/Object;",
+            "access": 1
+          }
+        ]
+      },
+      "Ltm/f2;": {
+        "access": 1,
+        "super": "Lel5/f0;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "A2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "B2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "C2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "D2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "E2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "F2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "G2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "H2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "I2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "J2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "K2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "L2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "M2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "N2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "O2",
+            "type": "Lel5/e0;",
+            "access": 25
+          },
+          {
+            "name": "P2",
+            "type": "Lhl5/e;",
+            "access": 25
+          },
+          {
+            "name": "Z1",
+            "type": "Lil5/n0;",
+            "access": 25
+          },
+          {
+            "name": "a2",
+            "type": "Lil5/d;",
+            "access": 25
+          },
+          {
+            "name": "b2",
+            "type": "Lil5/d;",
+            "access": 25
+          },
+          {
+            "name": "c2",
+            "type": "Lil5/d;",
+            "access": 25
+          },
+          {
+            "name": "d2",
+            "type": "Lil5/d;",
+            "access": 25
+          },
+          {
+            "name": "e2",
+            "type": "Lil5/d;",
+            "access": 25
+          },
+          {
+            "name": "f2",
+            "type": "Lil5/d;",
+            "access": 25
+          },
+          {
+            "name": "g2",
+            "type": "Lil5/d;",
+            "access": 25
+          },
+          {
+            "name": "h2",
+            "type": "Lil5/d;",
+            "access": 25
+          },
+          {
+            "name": "i2",
+            "type": "Lil5/d;",
+            "access": 25
+          },
+          {
+            "name": "j2",
+            "type": "Lil5/d;",
+            "access": 25
+          },
+          {
+            "name": "k2",
+            "type": "Lil5/d;",
+            "access": 25
+          },
+          {
+            "name": "l2",
+            "type": "Lil5/d;",
+            "access": 25
+          },
+          {
+            "name": "m2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "n2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "o2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "p2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "q2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "r2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "s2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "t2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "u2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "v2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "w2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "x2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "y2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "z2",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "A",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "B",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "C",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "D",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "E",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "F",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "G",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "H",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "H1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "I",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "I1",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "J",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "J1",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "K",
+            "type": "J",
+            "access": 1
+          },
+          {
+            "name": "K1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "L",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "L1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "M",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "M1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "N",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "N1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "O1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "P",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "P1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "Q",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "Q1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "R",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "R1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "S",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "S1",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "T",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "T1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "U",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "U1",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "V",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "V1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "W",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "W1",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "X",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "X1",
+            "type": "J",
+            "access": 1
+          },
+          {
+            "name": "Y",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "Y1",
+            "type": "J",
+            "access": 1
+          },
+          {
+            "name": "Z",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "field_alias",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_chatroomFlag",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "field_conRemark",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_conRemarkPYFull",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_conRemarkPYShort",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_contactExtra",
+            "type": "Lci5/ha0;",
+            "access": 2
+          },
+          {
+            "name": "field_contactLabelIds",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_createTime",
+            "type": "J",
+            "access": 2
+          },
+          {
+            "name": "field_deleteFlag",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "field_descWordingId",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_domainList",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_encryptUsername",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_lvbuff",
+            "type": "[B",
+            "access": 2
+          },
+          {
+            "name": "field_nickname",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_openImAppid",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_pyInitial",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_quanPin",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_showHead",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "field_sourceExtInfo",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_ticket",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_type",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "field_uiType",
+            "type": "J",
+            "access": 2
+          },
+          {
+            "name": "field_username",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "field_usernameFlag",
+            "type": "J",
+            "access": 2
+          },
+          {
+            "name": "field_verifyFlag",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "field_weiboFlag",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "field_weiboNickname",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "g",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "l1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "o",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "p0",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "p1",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "r",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "s",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "u",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "v",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "x",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "y",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "z",
+            "type": "Z",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65544
+          },
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "initAutoDBInfo",
+            "proto": "(Ljava/lang/Class;)Lel5/e0;",
+            "access": 9
+          },
+          {
+            "name": "A1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "B0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "C0",
+            "proto": "()Lci5/ha0;",
+            "access": 17
+          },
+          {
+            "name": "D0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "E0",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "E1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "F0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "G0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "I1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "K0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "K1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "L0",
+            "proto": "()[B",
+            "access": 1
+          },
+          {
+            "name": "M0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "N0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "N1",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "O0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "O1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "Q0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "Q1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "R0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "T0",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "T1",
+            "proto": "(J)V",
+            "access": 1
+          },
+          {
+            "name": "U0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "U1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "V0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "W0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "X0",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "Y0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "Y1",
+            "proto": "(J)V",
+            "access": 1
+          },
+          {
+            "name": "Z1",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "a1",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "b2",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "convertFrom",
+            "proto": "(Landroid/content/ContentValues;Z)V",
+            "access": 1
+          },
+          {
+            "name": "convertFrom",
+            "proto": "(Landroid/database/Cursor;)V",
+            "access": 1
+          },
+          {
+            "name": "convertTo",
+            "proto": "()Landroid/content/ContentValues;",
+            "access": 1
+          },
+          {
+            "name": "d1",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "d2",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "e1",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "getCreateTime",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "getDBInfo",
+            "proto": "()Lel5/e0;",
+            "access": 1
+          },
+          {
+            "name": "getObserverOwner",
+            "proto": "()Lhl5/e;",
+            "access": 1
+          },
+          {
+            "name": "getPrimaryKeyValue",
+            "proto": "()Ljava/lang/Object;",
+            "access": 1
+          },
+          {
+            "name": "getTable",
+            "proto": "()Lil5/n0;",
+            "access": 1
+          },
+          {
+            "name": "getTableName",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "getType",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "h1",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "i1",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "j1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "k1",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "l1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "m0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "n1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "o1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "p1",
+            "proto": "(Lci5/ha0;)V",
+            "access": 17
+          },
+          {
+            "name": "parseBuff",
+            "proto": "()V",
+            "access": 17
+          },
+          {
+            "name": "q0",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "q1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "r0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "r1",
+            "proto": "(J)V",
+            "access": 1
+          },
+          {
+            "name": "s1",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setType",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "t1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "toJSON",
+            "proto": "()Ljava/lang/Object;",
+            "access": 1
+          },
+          {
+            "name": "v1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "w0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "w1",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "x1",
+            "proto": "([B)V",
+            "access": 1
+          },
+          {
+            "name": "y0",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          }
+        ]
+      },
+      "Lcom/tencent/mm/storage/c3;": {
+        "access": 1,
+        "super": "Lel5/n0;",
+        "interfaces": [
+          "Lo61/f8;"
+        ],
+        "fields": [
+          {
+            "name": "e",
+            "type": "[Ljava/lang/String;",
+            "access": 25
+          },
+          {
+            "name": "f",
+            "type": "[Ljava/lang/String;",
+            "access": 25
+          },
+          {
+            "name": "d",
+            "type": "Lel5/k0;",
+            "access": 17
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65545
+          },
+          {
+            "name": "<init>",
+            "proto": "(Lel5/k0;)V",
+            "access": 65537
+          },
+          {
+            "name": "E1",
+            "proto": "(Ljava/lang/String;)Lcom/tencent/mm/storage/b3;",
+            "access": 1
+          },
+          {
+            "name": "I1",
+            "proto": "(Ljava/util/List;)Ljava/util/List;",
+            "access": 1
+          },
+          {
+            "name": "N1",
+            "proto": "(Ljava/lang/String;)Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "O1",
+            "proto": "(Ljava/lang/String;)Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "U1",
+            "proto": "(Ljava/lang/String;)I",
+            "access": 1
+          },
+          {
+            "name": "Y1",
+            "proto": "(Ljava/lang/String;)Ljava/util/List;",
+            "access": 1
+          },
+          {
+            "name": "b2",
+            "proto": "(I)Ljava/util/List;",
+            "access": 1
+          },
+          {
+            "name": "g2",
+            "proto": "(Ljava/lang/String;)Lcom/tencent/mm/storage/b3;",
+            "access": 1
+          },
+          {
+            "name": "n2",
+            "proto": "(Lcom/tencent/mm/storage/b3;Z)Z",
+            "access": 1
+          },
+          {
+            "name": "replace",
+            "proto": "(Lel5/f0;)Z",
+            "access": 1
+          },
+          {
+            "name": "replace",
+            "proto": "(Lel5/f0;Z)Z",
+            "access": 4161
+          },
+          {
+            "name": "x1",
+            "proto": "(Ljava/lang/String;)Z",
+            "access": 1
+          }
+        ]
+      },
+      "Lel5/k0;": {
+        "access": 1537,
+        "super": "Ljava/lang/Object;",
+        "interfaces": [],
+        "fields": [],
+        "methods": [
+          {
+            "name": "A",
+            "proto": "(J)I",
+            "access": 1025
+          },
+          {
+            "name": "B",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;)Z",
+            "access": 1025
+          },
+          {
+            "name": "C",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1025
+          },
+          {
+            "name": "D",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "E",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Landroid/database/Cursor;",
+            "access": 1025
+          },
+          {
+            "name": "F",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1025
+          },
+          {
+            "name": "G",
+            "proto": "(Ljava/lang/Long;)J",
+            "access": 1025
+          },
+          {
+            "name": "H",
+            "proto": "()Z",
+            "access": 1025
+          },
+          {
+            "name": "I",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Z",
+            "access": 1025
+          },
+          {
+            "name": "J",
+            "proto": "(Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "K",
+            "proto": "()Z",
+            "access": 1025
+          },
+          {
+            "name": "L",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "a",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "b",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "close",
+            "proto": "()V",
+            "access": 1025
+          },
+          {
+            "name": "d",
+            "proto": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1025
+          },
+          {
+            "name": "delete",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+            "access": 1025
+          },
+          {
+            "name": "e",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;I)Landroid/database/Cursor;",
+            "access": 1025
+          },
+          {
+            "name": "g",
+            "proto": "()Lel5/e1;",
+            "access": 1
+          },
+          {
+            "name": "getPath",
+            "proto": "()Ljava/lang/String;",
+            "access": 1025
+          },
+          {
+            "name": "h",
+            "proto": "(J)J",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "proto": "([Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Lcom/tencent/wcdb/repair/RepairKit$LeafInfo;",
+            "access": 1
+          },
+          {
+            "name": "isOpen",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "j",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Lcom/tencent/wcdb/support/CancellationSignal;)Z",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "proto": "(Lel5/j0;)V",
+            "access": 1
+          },
+          {
+            "name": "l",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1025
+          },
+          {
+            "name": "n",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1025
+          },
+          {
+            "name": "o",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "proto": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "proto": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+            "access": 1025
+          },
+          {
+            "name": "r",
+            "proto": "()J",
+            "access": 1025
+          },
+          {
+            "name": "s",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "u",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1025
+          },
+          {
+            "name": "v",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1025
+          },
+          {
+            "name": "x",
+            "proto": "(Ljava/lang/Long;)I",
+            "access": 1025
+          },
+          {
+            "name": "y",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "z",
+            "proto": "(Ljava/lang/String;)Lil5/k;",
+            "access": 1
+          }
+        ]
+      },
+      "Lym5/b0;": {
+        "access": 1,
+        "super": "Ljava/lang/Object;",
+        "interfaces": [
+          "Lel5/k0;"
+        ],
+        "fields": [
+          {
+            "name": "f",
+            "type": "Lel5/e1;",
+            "access": 25
+          },
+          {
+            "name": "g",
+            "type": "Ljava/util/regex/Pattern;",
+            "access": 25
+          },
+          {
+            "name": "h",
+            "type": "Ljava/util/HashSet;",
+            "access": 25
+          },
+          {
+            "name": "a",
+            "type": "Lcom/tencent/wcdb/compat/SQLiteDatabase;",
+            "access": 17
+          },
+          {
+            "name": "b",
+            "type": "Z",
+            "access": 17
+          },
+          {
+            "name": "c",
+            "type": "Lel5/i0;",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "type": "Lel5/j0;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Z",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65545
+          },
+          {
+            "name": "<init>",
+            "proto": "(Lcom/tencent/wcdb/core/Database;Z)V",
+            "access": 65537
+          },
+          {
+            "name": "M",
+            "proto": "(Landroid/database/Cursor;Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 9
+          },
+          {
+            "name": "P",
+            "proto": "()Z",
+            "access": 9
+          },
+          {
+            "name": "A",
+            "proto": "(J)I",
+            "access": 1
+          },
+          {
+            "name": "B",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "C",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "E",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "F",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "G",
+            "proto": "(Ljava/lang/Long;)J",
+            "access": 1
+          },
+          {
+            "name": "H",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "I",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Z",
+            "access": 1
+          },
+          {
+            "name": "J",
+            "proto": "(Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "K",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "N",
+            "proto": "(Ljava/util/HashMap;ZZ)Z",
+            "access": 1
+          },
+          {
+            "name": "O",
+            "proto": "(Ljava/lang/Long;Z)I",
+            "access": 17
+          },
+          {
+            "name": "Q",
+            "proto": "(Ljava/lang/RuntimeException;)V",
+            "access": 17
+          },
+          {
+            "name": "R",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "a",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "close",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "proto": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "delete",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;I)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "finalize",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "proto": "()Lel5/e1;",
+            "access": 1
+          },
+          {
+            "name": "getPath",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "proto": "(J)J",
+            "access": 1
+          },
+          {
+            "name": "j",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Lcom/tencent/wcdb/support/CancellationSignal;)Z",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "proto": "(Lel5/j0;)V",
+            "access": 1
+          },
+          {
+            "name": "l",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1
+          },
+          {
+            "name": "o",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "proto": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "proto": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+            "access": 1
+          },
+          {
+            "name": "r",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "u",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1
+          },
+          {
+            "name": "x",
+            "proto": "(Ljava/lang/Long;)I",
+            "access": 1
+          },
+          {
+            "name": "z",
+            "proto": "(Ljava/lang/String;)Lil5/k;",
+            "access": 1
+          }
+        ]
+      },
+      "Lym5/d0;": {
+        "access": 1,
+        "super": "Ljava/lang/Object;",
+        "interfaces": [
+          "Lel5/k0;"
+        ],
+        "fields": [
+          {
+            "name": "a",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "b",
+            "type": "Lym5/h;",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "type": "Lel5/i0;",
+            "access": 17
+          },
+          {
+            "name": "d",
+            "type": "Lel5/j0;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Lym5/a;",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "type": "J",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(Lel5/i0;)V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(Lym5/h;)V",
+            "access": 65537
+          },
+          {
+            "name": "P",
+            "proto": "(Ljava/lang/String;)Ljava/lang/String;",
+            "access": 9
+          },
+          {
+            "name": "A",
+            "proto": "(J)I",
+            "access": 1
+          },
+          {
+            "name": "B",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "C",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "D",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "E",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "F",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "G",
+            "proto": "(Ljava/lang/Long;)J",
+            "access": 131073
+          },
+          {
+            "name": "H",
+            "proto": "()Z",
+            "access": 131073
+          },
+          {
+            "name": "I",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)Z",
+            "access": 1
+          },
+          {
+            "name": "J",
+            "proto": "(Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "K",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "L",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "M",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "N",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "O",
+            "proto": "(Ljava/lang/Long;Z)I",
+            "access": 131073
+          },
+          {
+            "name": "Q",
+            "proto": "()Lcom/tencent/wcdb/database/SQLiteDatabase;",
+            "access": 1
+          },
+          {
+            "name": "R",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 17
+          },
+          {
+            "name": "S",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Ljava/util/HashMap;Z)Z",
+            "access": 1
+          },
+          {
+            "name": "T",
+            "proto": "(Ljava/lang/String;Ljava/util/HashMap;ZZ)Z",
+            "access": 1
+          },
+          {
+            "name": "U",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;Z)J",
+            "access": 1
+          },
+          {
+            "name": "V",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;ILcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "W",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "X",
+            "proto": "(Lym5/f0;)Ljava/lang/Object;",
+            "access": 17
+          },
+          {
+            "name": "a",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "b",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "close",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "proto": "(ZLjava/lang/String;[Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "delete",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)I",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;I)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "finalize",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "proto": "()Lel5/e1;",
+            "access": 1
+          },
+          {
+            "name": "getPath",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "proto": "(J)J",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "proto": "([Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Lcom/tencent/wcdb/repair/RepairKit$LeafInfo;",
+            "access": 1
+          },
+          {
+            "name": "isOpen",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "j",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;Lcom/tencent/wcdb/support/CancellationSignal;)Z",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "proto": "(Lel5/j0;)V",
+            "access": 1
+          },
+          {
+            "name": "l",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1
+          },
+          {
+            "name": "o",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "proto": "(Lcom/tencent/wcdb/database/SQLiteDatabase$CursorFactory;Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;Lcom/tencent/wcdb/support/CancellationSignal;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "proto": "(Ljava/lang/String;Landroid/content/ContentValues;Ljava/lang/String;[Ljava/lang/String;)I",
+            "access": 1
+          },
+          {
+            "name": "r",
+            "proto": "()J",
+            "access": 1
+          },
+          {
+            "name": "s",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "u",
+            "proto": "(Ljava/lang/String;[Ljava/lang/String;)Landroid/database/Cursor;",
+            "access": 1
+          },
+          {
+            "name": "v",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "proto": "(Ljava/lang/String;Ljava/lang/String;Landroid/content/ContentValues;)J",
+            "access": 1
+          },
+          {
+            "name": "x",
+            "proto": "(Ljava/lang/Long;)I",
+            "access": 1
+          },
+          {
+            "name": "y",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "z",
+            "proto": "(Ljava/lang/String;)Lil5/k;",
+            "access": 1
+          }
+        ]
+      }
+    }
+  }
+}

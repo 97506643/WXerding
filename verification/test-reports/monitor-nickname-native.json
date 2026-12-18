@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": 55,
+  "hosts": [
+    {
+      "host": "v8081",
+      "apkSha256": "60d653e1ab015a9f7a186771fcde6f9dfaccb20ef0de7f38bc7a917d157d83db",
+      "classes": 6
+    }
+  ],
+  "deviceVerified": false,
+  "scope": "Pinned APK declarations and effective source. Success-path query method evidence is packaged separately; no real contact/database/ART execution."
+}

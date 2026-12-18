@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": 57,
+  "hosts": [
+    {
+      "host": "v8081",
+      "nativeClasses": 10,
+      "apkSha256": "60d653e1ab015a9f7a186771fcde6f9dfaccb20ef0de7f38bc7a917d157d83db"
+    }
+  ],
+  "deviceVerified": false,
+  "scope": "Direct read-only APK declaration and effective source checks. Native method semantics are documented in packaged audit; no ART or business execution."
+}

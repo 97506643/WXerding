@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Real invitation source JVM tests; reuses only host ABI fixture data, no Gradle/phone."""
+from pathlib import Path
+import argparse,ast,subprocess,tempfile
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--cache',required=True,type=Path);a=p.parse_args()
+root=Path(__file__).resolve().parents[1]
+work=Path(tempfile.mkdtemp(prefix='blackearstud-invite-'));src=work/'src';classes=work/'classes';classes.mkdir()
+def put(n,s):
+ f=src/n;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(s);return f
+def jar(g,n,v):
+ paths=list((a.cache/g/n/v).glob('*/'+n+'-'+v+'.jar'));assert len(paths)==1;(p,)=paths;return str(p)
+# Test fixture data, not execution/import of the other feature's tests.
+fixture=ast.parse((root/'tests/verify-group-monitor.py').read_text())
+stubs=ast.literal_eval(next(n.value for n in fixture.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='stubs' for t in n.targets)))
+stubs['android/content/MemoryPrefs.java']=stubs['android/content/MemoryPrefs.java'].replace('group_member_monitor_enabled','group_invite_details_enabled')
+for n,s in stubs.items():put(n,s)
+subprocess.run(['javac','-d',str(classes)]+[str(src/n) for n in stubs],check=True)
+test=put('InviteTest.kt',r'''package com.luckycry.blackearstud.xposed
+import com.luckycry.blackearstud.core.InviteDetailsRules as R
+import io.github.libxposed.api.XposedInterface as X
+import android.app.*
+import android.content.*
+import android.view.*
+import android.widget.*
+import android.text.Spanned
+import android.text.style.ClickableSpan
+import com.tencent.mm.storage.*
+import java.lang.reflect.Executable
+import java.util.concurrent.ThreadPoolExecutor
+private var checks=0
+private fun ck(v:Boolean,label:String){check(v){"case $checks $label"};checks++}
+private class Engine:X {val hooks=linkedMapOf<String,X.Hooker>();override fun hook(e:Executable):X.HookBuilder=object:X.HookBuilder{var id="";override fun setId(s:String):X.HookBuilder{id=s;return this};override fun intercept(h:X.Hooker):X.HookHandle{hooks[id]=h;return object:X.HookHandle{override fun unhook(){hooks.remove(id)}}}}}
+private class Call(val arguments:List<Any?>,val owner:Any?,val action:()->Any?):X.Chain{var calls=0;override fun getArgs()=arguments;override fun getThisObject()=owner;override fun proceed():Any?{calls++;return action()};override fun proceed(a:Array<Any?>)=proceed()}
+private fun xml(a:String="a",b:String="b",extra:String="")="""<sysmsg type="sysmsgtemplate"><sysmsgtemplate><content_template type="tmpl_type_chatroom_sys"><template>${'$'}inviter${'$'}邀请${'$'}names${'$'}加入了群聊</template><link_list><link name="names" type="link_profile"><memberlist><member><username>$b</username><nickname>Display not ID</nickname></member>$extra</memberlist></link><link name="inviter" type="link_profile"><memberlist><member><username>$a</username><nickname>Other display</nickname></member></memberlist></link></link_list></content_template></sysmsgtemplate></sysmsg>"""
+private fun drain(r:InviteDetailsRuntime){val f=r.javaClass.getDeclaredField("worker").apply{isAccessible=true};(f.get(r) as ThreadPoolExecutor).submit{}.get()}
+fun main(){
+ val good=xml();val parsed=R.parse(good);ck(parsed?.inviter=="a"&&parsed.invitees==listOf("b"),"link name roles not link order")
+ ck(R.parse(xml(extra="<member><username>c</username><nickname>Third</nickname></member>"))?.invitees==listOf("b","c"),"multiple invitees")
+ ck(R.parse(good.replace("<username>b</username>","<nickname>b</nickname>"))==null,"nickname never used as username")
+ for(bad in listOf("",good.replace("邀请","移出了"),good.replace("邀请","通过二维码邀请"),good.replace("sysmsgtemplate\"","other\""),good.replace("link_profile","link_url"),xml("a","a"),xml("a","bad id"),good.replace("加入了群聊","加入了群聊，随后移出"),"<!DOCTYPE x [<!ENTITY t SYSTEM 'file:///etc/passwd'>]>"+good,good.replace("<username>b</username>","<username>&xx;</username>"),"x".repeat(65537))) ck(R.parse(bad)==null,"strict reject")
+ for(quoted in listOf("“${'$'}inviter${'$'}”邀请“${'$'}names${'$'}”加入了群聊", "&quot;${'$'}inviter${'$'}&quot;邀请&quot;${'$'}names${'$'}&quot;加入群聊。"))ck(R.parse(good.replace("${'$'}inviter${'$'}邀请${'$'}names${'$'}加入了群聊",quoted))?.inviter=="a","explicit quoted variable grammar")
+ val multi=xml(extra="<member><username>b</username></member>");ck(R.parse(multi)==null,"duplicate members rejected")
+ for(v in listOf("a","wxid_123","test-name@openim"))ck(R.id(v),"valid native ID")
+ for(v in listOf("","你","A B","<evil>","a|b","a,b","\n"))ck(!R.id(v),"non ID rejected")
+ val e=Engine();val host=Application();val prefs=MemoryPrefs();val logs=mutableListOf<String>();val runtime=InviteDetailsRuntime(e,host,prefs){s,t->logs+=s+":"+t?.message};runtime.install(ClassLoader.getSystemClassLoader());runtime.install(ClassLoader.getSystemClassLoader());drain(runtime)
+ ck(e.hooks.size==2,"idempotent exact observer/row hooks")
+ val observe=e.hooks.getValue("blackearstud.invite_details.insert_observer");val db=zp0.j1.service.db
+ fun event(id:Long,body:String=good,created:Long=System.currentTimeMillis(),server:Long=id,type:Int=10000,send:Int=0,room:String="group@chatroom",result:Long=50):Call{
+  val msg=f9().apply{field_msgId=50;field_msgSvrId=server;field_createTime=created;field_type=type;field_isSend=send;field_talker=room;field_content=body}
+  val c=Call(listOf(msg),db){result};ck(observe.intercept(c)==result&&c.calls==1,"native insert once unchanged");drain(runtime);return c
+ }
+ event(1);ck(db.calls==0,"default off no local insert")
+ prefs.toggle(true);event(2);ck(db.calls==1&&"累计邀请 1 次" in db.inserted.last().field_content,"new invitation event counts once")
+ event(2);ck(db.calls==1,"server event dedup")
+ event(3,xml(extra="<member><username>c</username></member>"));ck(db.calls==2&&"累计邀请 2 次" in db.inserted.last().field_content,"a second batch invitation increments once, not by invitee count")
+ val before=db.calls
+ event(4,created=1);event(5,server=0);event(6,type=1);event(7,send=1);event(8,room="friend");event(9,body=good.replace("邀请","移出"));event(10,result=-1)
+ ck(db.calls==before,"historical/local/noninvite/failed native inserts ignored")
+ val throwing=Call(listOf(f9()),db){throw IllegalStateException("native")};try{observe.intercept(throwing);error("swallowed")}catch(t:IllegalStateException){ck(t.message=="native"&&throwing.calls==1,"native exception unchanged once")}
+ val tip=db.inserted.first();ck(tip.field_type==10000&&tip.field_msgSvrId==0L&&tip.field_isSend==0,"local system only")
+ val activity=Activity();val row=ViewGroup(activity);val label=TextView(activity);row.addView(label);val outer=ViewGroup(activity).apply{tag=com.tencent.mm.ui.chatting.viewitems.h0().apply{convertView=row}};val holder=qw5.s0().apply{itemView=outer};val wrap=qm5.d().apply{d=xn5.a()}
+ val bind=e.hooks.getValue("blackearstud.invite_details.own_row")
+ fun binding(msg:f9=tip){wrap.d.b=msg;label.text=msg.field_content;val c=Call(listOf(holder,wrap,0,0,false,emptyList<Any>()),nm5.g()){null};bind.intercept(c);ck(c.calls==1,"native binder once")}
+ binding();val spans=(label.text as Spanned).getSpans(0,label.text.length,ClickableSpan::class.java);ck(spans.size==2,"both wxids clickable")
+ spans[0].onClick(label);spans[1].onClick(label);ck(activity.opened.map{it.extras["Contact_User"]}==listOf("a","b"),"explicit correct profiles")
+ w41.z1.account="other";spans[0].onClick(label);ck(activity.opened.size==2,"old span rejects account switch");w41.z1.account="me"
+ prefs.toggle(false);spans[0].onClick(label);ck(activity.opened.size==2,"disabled span inert");prefs.toggle(true)
+ val forged=f9().apply{field_msgId=999;field_type=10000;field_content=tip.field_content;field_talker=tip.field_talker};binding(forged);ck(label.text !is Spanned,"prefix is not ownership")
+ host.disk.fail=true;event(11);ck(db.calls==before,"failed dedup/counter commit inserts nothing");host.disk.fail=false;event(11);ck(db.calls==before+1,"confirmed failed transaction may later retry exactly once")
+ db.fail=true;event(12);val failed=db.calls;db.fail=false;event(12);ck(db.calls==failed,"ambiguous local insert never replayed")
+ ck(logs.none{"secret-id-name" in it},"sanitized errors")
+ val runtime2=InviteDetailsRuntime(Engine(),host,prefs){_,_->};runtime2.install(ClassLoader.getSystemClassLoader());drain(runtime2)
+ ck(host.disk.values.keys.any{it.startsWith("s:")}&&host.disk.values.keys.any{it.startsWith("c:")},"bounded dedup and totals persisted")
+ event(2,xml("changed","roles"));ck(db.calls==failed,"same server different content cannot increment")
+ var plainDuringInsert=false
+ db.onInsert=java.util.function.Consumer { inserted -> binding(inserted);plainDuringInsert=label.text !is Spanned }
+ event(13);db.onInsert=null
+ ck(plainDuringInsert&&label.text is Spanned,"unconfirmed synchronous row plain then pending ID becomes clickable after success")
+ val newSpans=(label.text as Spanned).getSpans(0,label.text.length,ClickableSpan::class.java)
+ ck(newSpans.size==2,"confirmed pending multi-ID spans")
+ prefs.toggle(false);val previous=db.calls;event(14);ck(db.calls==previous,"off new event no insert")
+ val restartEngine=Engine();prefs.toggle(true);val restarted=InviteDetailsRuntime(restartEngine,host,prefs){_,_->};restarted.install(ClassLoader.getSystemClassLoader());drain(restarted)
+ val newMsg=f9().apply{field_type=10000;field_isSend=0;field_msgSvrId=2;field_createTime=System.currentTimeMillis();field_talker="group@chatroom";field_content=good}
+ val replay=Call(listOf(newMsg),db){90L};restartEngine.hooks.getValue("blackearstud.invite_details.insert_observer").intercept(replay);drain(restarted)
+ ck(db.calls==previous&&replay.calls==1,"persistent event dedup survives restart")
+ val event15=f9().apply{field_type=10000;field_isSend=0;field_msgSvrId=15;field_createTime=System.currentTimeMillis();field_talker="group@chatroom";field_content=good}
+ val next=Call(listOf(event15),db){91L};restartEngine.hooks.getValue("blackearstud.invite_details.insert_observer").intercept(next);drain(restarted)
+ ck(db.calls==previous+1&&"累计邀请 6 次" in db.inserted.last().field_content,"persistent totals count new events after restart, including ambiguous previous notice")
+ println("PASS $checks real InviteDetailsRules/Runtime JVM assertions (Android/API/host substitutes)")
+}''')
+compiler=jar('org.jetbrains.kotlin','kotlin-compiler-embeddable','2.4.20');stdlib=jar('org.jetbrains.kotlin','kotlin-stdlib','2.4.20');coroutines=jar('org.jetbrains.kotlinx','kotlinx-coroutines-core-jvm','1.10.2');annotations=jar('org.jetbrains','annotations','13.0');reflect=jar('org.jetbrains.kotlin','kotlin-reflect','1.6.10')
+actual=[root/'app/src/main/java/com/luckycry/blackearstud/core/InviteDetailsRules.kt',root/'app/src/main/java/com/luckycry/blackearstud/xposed/InviteDetailsRuntime.kt']
+cmd=['java','-cp',':'.join([compiler,stdlib,coroutines,annotations,reflect]),'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-jvm-target','21']
+runtime=':'.join([str(classes),stdlib,annotations]);subprocess.run(cmd+['-classpath',runtime,'-d',str(classes)]+list(map(str,actual))+[str(test)],check=True)
+subprocess.run(['java','-cp',runtime,'com.luckycry.blackearstud.xposed.InviteTestKt'],check=True)
+real=work/'real';real.mkdir();sdk='/root/workspace/blackearstud-build-env/sdk/platforms/android-37.0/android.jar';api='/root/workspace/blackearstud-build-env/gradle-user/caches/9.7.1/transforms/82e39afe0212a1c9893adec4aab4ff89/transformed/api-102.0.0-api.jar'
+subprocess.run(cmd+['-classpath',':'.join([sdk,api,stdlib,annotations]),'-d',str(real)]+list(map(str,actual)),check=True)
+print('PASS real API102/SDK compilation; NOT Android insertion, rendering, storage, or invitation-server verification')

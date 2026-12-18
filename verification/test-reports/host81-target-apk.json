@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "hostApkSha256": "60d653e1ab015a9f7a186771fcde6f9dfaccb20ef0de7f38bc7a917d157d83db",
+  "dexEntries": 18,
+  "scopedClasses": 240,
+  "methods": 7043,
+  "fields": 4971,
+  "snapshots": [
+    "metadata.json",
+    "nonpayment-metadata.json",
+    "parent-metadata.json"
+  ],
+  "apkModified": false,
+  "apkInstalled": false,
+  "deviceVerified": false,
+  "scope": "DEX declarations only; method bodies, ART hooks and business behavior not executed"
+}

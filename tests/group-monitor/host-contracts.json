@@ -1,0 +1,3580 @@
+{
+  "v8080": {
+    "classes": {
+      "Lcom/tencent/mm/ui/chatting/viewitems/tn;": {
+        "access": 17,
+        "super": "Lcom/tencent/mm/ui/chatting/viewitems/h0;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "b",
+            "type": "Lcom/tencent/neattextview/textview/view/NeatTextView;",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Landroid/widget/TextView;",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "(Lcom/tencent/mm/ui/chatting/viewitems/rn;)V",
+            "access": 65537
+          },
+          {
+            "name": "getMainContainerView",
+            "proto": "()Landroid/view/View;",
+            "access": 1
+          }
+        ]
+      },
+      "Lcom/tencent/mm/ui/chatting/viewitems/rn;": {
+        "access": 1,
+        "super": "Lcom/tencent/mm/ui/chatting/viewitems/b0;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "s",
+            "type": "Lcom/tencent/mm/ui/chatting/viewitems/un;",
+            "access": 17
+          },
+          {
+            "name": "t",
+            "type": "Lcom/tencent/mm/ui/chatting/viewitems/gn;",
+            "access": 17
+          },
+          {
+            "name": "u",
+            "type": "Lcom/tencent/mm/ui/chatting/viewitems/wn;",
+            "access": 17
+          },
+          {
+            "name": "v",
+            "type": "Lcom/tencent/mm/ui/chatting/viewitems/cs;",
+            "access": 17
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "H",
+            "proto": "(Landroid/view/LayoutInflater;Landroid/view/View;)Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "O",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "R",
+            "proto": "(Landroid/view/MenuItem;Lwk5/d;Lqm5/d;)Z",
+            "access": 1
+          },
+          {
+            "name": "S",
+            "proto": "(Lak5/h4;Landroid/view/View;Lqm5/d;)Z",
+            "access": 1
+          },
+          {
+            "name": "T",
+            "proto": "(Landroid/view/View;Lwk5/d;Lcom/tencent/mm/storage/f9;)Z",
+            "access": 1
+          },
+          {
+            "name": "d0",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "proto": "(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lwk5/d;Lqm5/d;Ljava/lang/String;)V",
+            "access": 1
+          }
+        ]
+      },
+      "Lcom/tencent/mm/ui/chatting/viewitems/h0;": {
+        "access": 1025,
+        "super": "Ljava/lang/Object;",
+        "interfaces": [
+          "Lcom/tencent/mm/ui/chatting/adapter/x;"
+        ],
+        "fields": [
+          {
+            "name": "STATUS_EDIT",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "STATUS_NORMAL",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "_hellAccFlag_",
+            "type": "B",
+            "access": 2
+          },
+          {
+            "name": "avatarIV",
+            "type": "Lcom/tencent/mm/ui/chatting/view/ChattingAvatarImageView;",
+            "access": 1
+          },
+          {
+            "name": "avatarMask",
+            "type": "Lcom/tencent/mm/ui/base/MaskLayout;",
+            "access": 1
+          },
+          {
+            "name": "chatHolder",
+            "type": "Lcom/tencent/mm/ui/chatting/adapter/x;",
+            "access": 2
+          },
+          {
+            "name": "chattingItem",
+            "type": "Lcom/tencent/mm/ui/chatting/viewitems/b0;",
+            "access": 1
+          },
+          {
+            "name": "checkBox",
+            "type": "Landroid/widget/CheckBox;",
+            "access": 1
+          },
+          {
+            "name": "clickArea",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "convertView",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "historyMsgTip",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "maskView",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "noMoreMsgTip",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "quoteView",
+            "type": "Ll81/n;",
+            "access": 2
+          },
+          {
+            "name": "stateIV",
+            "type": "Landroid/widget/ImageView;",
+            "access": 1
+          },
+          {
+            "name": "timeTV",
+            "type": "Landroid/widget/TextView;",
+            "access": 1
+          },
+          {
+            "name": "uploadingPB",
+            "type": "Landroid/widget/ProgressBar;",
+            "access": 1
+          },
+          {
+            "name": "userTV",
+            "type": "Landroid/widget/TextView;",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "create",
+            "proto": "(Landroid/view/View;)V",
+            "access": 1
+          },
+          {
+            "name": "getAdapterPosition",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getCurrentMsgInfo",
+            "proto": "(Lwk5/d;)Lcom/tencent/mm/storage/f9;",
+            "access": 1
+          },
+          {
+            "name": "getMainContainerView",
+            "proto": "()Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "getQuoteView",
+            "proto": "()Ll81/n;",
+            "access": 1
+          },
+          {
+            "name": "getViewHolderScope",
+            "proto": "()Lkotlinx/coroutines/y0;",
+            "access": 1
+          },
+          {
+            "name": "resetChatBubbleWidth",
+            "proto": "(Landroid/view/View;I)V",
+            "access": 1
+          },
+          {
+            "name": "resetChatBubbleWidthWithNewStyle",
+            "proto": "(Landroid/view/View;I)V",
+            "access": 1
+          },
+          {
+            "name": "setChatHolder",
+            "proto": "(Lcom/tencent/mm/ui/chatting/adapter/x;)V",
+            "access": 1
+          },
+          {
+            "name": "setChattingItem",
+            "proto": "(Lcom/tencent/mm/ui/chatting/viewitems/b0;)V",
+            "access": 1
+          },
+          {
+            "name": "setQuoteView",
+            "proto": "(Ll81/n;)V",
+            "access": 1
+          },
+          {
+            "name": "showEditView",
+            "proto": "(Z)V",
+            "access": 1
+          }
+        ]
+      },
+      "Lwk5/d;": {
+        "access": 17,
+        "super": "Ljava/lang/Object;",
+        "interfaces": [
+          "Lho/f;"
+        ],
+        "fields": [
+          {
+            "name": "A",
+            "type": "Lcom/tencent/mm/sdk/platformtools/n3;",
+            "access": 25
+          },
+          {
+            "name": "a",
+            "type": "Lcom/tencent/mm/sdk/platformtools/n3;",
+            "access": 17
+          },
+          {
+            "name": "b",
+            "type": "Lcom/tencent/mm/sdk/platformtools/o3;",
+            "access": 17
+          },
+          {
+            "name": "c",
+            "type": "Lcom/tencent/mm/ui/chatting/manager/c;",
+            "access": 17
+          },
+          {
+            "name": "d",
+            "type": "Lcom/tencent/mm/ui/chatting/manager/e;",
+            "access": 17
+          },
+          {
+            "name": "e",
+            "type": "Lcom/tencent/mm/ui/chatting/component/o7;",
+            "access": 17
+          },
+          {
+            "name": "f",
+            "type": "Z",
+            "access": 17
+          },
+          {
+            "name": "g",
+            "type": "Lwk5/t;",
+            "access": 17
+          },
+          {
+            "name": "h",
+            "type": "Lwk5/k;",
+            "access": 17
+          },
+          {
+            "name": "i",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "j",
+            "type": "Lcom/tencent/mm/storage/z3;",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "l",
+            "type": "Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;",
+            "access": 17
+          },
+          {
+            "name": "m",
+            "type": "Lcom/tencent/mm/ui/chatting/hb;",
+            "access": 17
+          },
+          {
+            "name": "n",
+            "type": "Lcom/tencent/mm/ui/chatting/ib;",
+            "access": 17
+          },
+          {
+            "name": "o",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "r",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "s",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "u",
+            "type": "Lwk5/l;",
+            "access": 17
+          },
+          {
+            "name": "v",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "x",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "y",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "z",
+            "type": "Ljava/util/concurrent/ConcurrentLinkedQueue;",
+            "access": 17
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65545
+          },
+          {
+            "name": "<init>",
+            "proto": "(Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;Lcom/tencent/mm/ui/chatting/hb;Lcom/tencent/mm/ui/chatting/ib;)V",
+            "access": 65537
+          },
+          {
+            "name": "A",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "B",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "C",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "D",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "E",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "F",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "G",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "H",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "I",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "J",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "K",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "K",
+            "proto": "(Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "L",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "M",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "N",
+            "proto": "(ZZZ)V",
+            "access": 1
+          },
+          {
+            "name": "O",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "P",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "Q",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "R",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "S",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "T",
+            "proto": "(Lcom/tencent/mm/storage/z3;Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "U",
+            "proto": "(IZZI)V",
+            "access": 1
+          },
+          {
+            "name": "V",
+            "proto": "(IIZZ)V",
+            "access": 1
+          },
+          {
+            "name": "W",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "X",
+            "proto": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ZZLandroid/content/DialogInterface$OnCancelListener;)V",
+            "access": 1
+          },
+          {
+            "name": "Y",
+            "proto": "(IZ)V",
+            "access": 1
+          },
+          {
+            "name": "Z",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "a",
+            "proto": "(Ljava/lang/Class;)Lho/e;",
+            "access": 1
+          },
+          {
+            "name": "a0",
+            "proto": "(IILjava/lang/String;J)V",
+            "access": 1
+          },
+          {
+            "name": "b",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "b0",
+            "proto": "(Landroid/content/Intent;)V",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "proto": "(I)Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "c0",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "proto": "()Lcom/tencent/mm/ui/la;",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "proto": "(I)Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "proto": "()Landroid/app/Activity;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "proto": "()Ljn5/f0;",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "proto": "()Lcom/tencent/mm/sdk/coroutines/LifecycleScope;",
+            "access": 1
+          },
+          {
+            "name": "j",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "l",
+            "proto": "()Lcom/tencent/mm/ui/chatting/fb;",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "proto": "()Landroid/content/Intent;",
+            "access": 1
+          },
+          {
+            "name": "o",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "proto": "()Lcom/tencent/mm/pluginsdk/ui/tools/u3;",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "proto": "()Lcom/tencent/mm/sdk/platformtools/n3;",
+            "access": 1
+          },
+          {
+            "name": "r",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "s",
+            "proto": "()Landroid/content/res/Resources;",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "u",
+            "proto": "()Lcom/tencent/mm/storage/z3;",
+            "access": 1
+          },
+          {
+            "name": "v",
+            "proto": "()Lwk5/q;",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "x",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "y",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "z",
+            "proto": "(Ljava/lang/Class;Lho/e;)V",
+            "access": 1
+          }
+        ]
+      },
+      "Lqm5/d;": {
+        "access": 1,
+        "super": "Lyt3/a;",
+        "interfaces": [
+          "Lqm5/a;"
+        ],
+        "fields": [
+          {
+            "name": "d",
+            "type": "Lxn5/a;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "type": "Lxn5/a1;",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "type": "Lcom/tencent/mm/ui/chatting/viewitems/b0;",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65544
+          },
+          {
+            "name": "<init>",
+            "proto": "(Lxn5/a;)V",
+            "access": 65537
+          },
+          {
+            "name": "A0",
+            "proto": "()Ljava/lang/Object;",
+            "access": 4161
+          },
+          {
+            "name": "clone",
+            "proto": "()Ljava/lang/Object;",
+            "access": 1
+          },
+          {
+            "name": "compareTo",
+            "proto": "(Ljava/lang/Object;)I",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "h0",
+            "proto": "(Ljava/lang/Object;)Z",
+            "access": 4161
+          },
+          {
+            "name": "k",
+            "proto": "()Lyt3/f0;",
+            "access": 4161
+          },
+          {
+            "name": "n",
+            "proto": "()Lqm5/d;",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "proto": "()Lxn5/b;",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "proto": "(Lqm5/d;)Z",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          }
+        ]
+      },
+      "Lxn5/a;": {
+        "access": 17,
+        "super": "Ljava/lang/Object;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "a",
+            "type": "Lwk5/d;",
+            "access": 17
+          },
+          {
+            "name": "b",
+            "type": "Lcom/tencent/mm/storage/f9;",
+            "access": 17
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "(Lwk5/d;Lcom/tencent/mm/storage/f9;)V",
+            "access": 65537
+          },
+          {
+            "name": "equals",
+            "proto": "(Ljava/lang/Object;)Z",
+            "access": 1
+          },
+          {
+            "name": "hashCode",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "toString",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          }
+        ]
+      },
+      "Lvo/b;": {
+        "access": 1,
+        "super": "Lcom/tencent/mm/protobuf/f;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "d",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "type": "I",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "compareContent",
+            "proto": "(Lcom/tencent/mm/protobuf/f;)Z",
+            "access": 1
+          },
+          {
+            "name": "op",
+            "proto": "(I[Ljava/lang/Object;)I",
+            "access": 145
+          },
+          {
+            "name": "toJSON",
+            "proto": "()Ljava/lang/Object;",
+            "access": 1
+          }
+        ]
+      },
+      "Lcom/tencent/neattextview/textview/view/NeatTextView;": {
+        "access": 1,
+        "super": "Landroid/view/View;",
+        "interfaces": [
+          "Lcom/tencent/neattextview/textview/view/a;"
+        ],
+        "fields": [
+          {
+            "name": "K",
+            "type": "Landroid/util/LruCache;",
+            "access": 25
+          },
+          {
+            "name": "L",
+            "type": "Landroid/os/Handler;",
+            "access": 25
+          },
+          {
+            "name": "A",
+            "type": "Lcom/tencent/neattextview/textview/view/i;",
+            "access": 1
+          },
+          {
+            "name": "B",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "C",
+            "type": "Lcom/tencent/neattextview/textview/view/f;",
+            "access": 1
+          },
+          {
+            "name": "D",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "E",
+            "type": "Landroid/text/TextUtils$TruncateAt;",
+            "access": 1
+          },
+          {
+            "name": "F",
+            "type": "F",
+            "access": 1
+          },
+          {
+            "name": "G",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "H",
+            "type": "Lcom/tencent/neattextview/textview/view/g;",
+            "access": 1
+          },
+          {
+            "name": "I",
+            "type": "[F",
+            "access": 1
+          },
+          {
+            "name": "J",
+            "type": "La26/a;",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "type": "La26/c;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "type": "Landroid/widget/TextView;",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "type": "Lcom/tencent/neattextview/textview/view/e;",
+            "access": 17
+          },
+          {
+            "name": "h",
+            "type": "Landroid/text/TextPaint;",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "type": "Landroid/content/res/ColorStateList;",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "type": "Landroid/content/res/ColorStateList;",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "type": "Landroid/content/res/ColorStateList;",
+            "access": 1
+          },
+          {
+            "name": "o",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "r",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "s",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "u",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "v",
+            "type": "F",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "type": "F",
+            "access": 1
+          },
+          {
+            "name": "x",
+            "type": "Ljava/lang/CharSequence;",
+            "access": 1
+          },
+          {
+            "name": "y",
+            "type": "Landroid/text/Spannable$Factory;",
+            "access": 17
+          },
+          {
+            "name": "z",
+            "type": "Ljava/lang/CharSequence;",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65544
+          },
+          {
+            "name": "<init>",
+            "proto": "(Landroid/content/Context;)V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+            "access": 65537
+          },
+          {
+            "name": "d",
+            "proto": "(Lcom/tencent/neattextview/textview/view/NeatTextView;)Landroid/text/Layout;",
+            "access": 4105
+          },
+          {
+            "name": "getWrappedTxtLayout",
+            "proto": "()Landroid/text/Layout;",
+            "access": 2
+          },
+          {
+            "name": "setRawTextSize",
+            "proto": "(F)V",
+            "access": 2
+          },
+          {
+            "name": "a",
+            "proto": "()Ljava/lang/CharSequence;",
+            "access": 1
+          },
+          {
+            "name": "b",
+            "proto": "(Ljava/lang/CharSequence;)V",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "proto": "(Ljava/lang/CharSequence;Landroid/widget/TextView$BufferType;Ljava/lang/Boolean;)V",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "proto": "()V",
+            "access": 17
+          },
+          {
+            "name": "f",
+            "proto": "(Ljava/lang/String;)Ljava/lang/String;",
+            "access": 17
+          },
+          {
+            "name": "g",
+            "proto": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+            "access": 17
+          },
+          {
+            "name": "getCurrentHintTextColor",
+            "proto": "()I",
+            "access": 17
+          },
+          {
+            "name": "getCurrentTextColor",
+            "proto": "()I",
+            "access": 17
+          },
+          {
+            "name": "getExtraEllipsizeWidth",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "getHint",
+            "proto": "()Ljava/lang/CharSequence;",
+            "access": 1
+          },
+          {
+            "name": "getHorizontalOffset",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "getLayout",
+            "proto": "()La26/a;",
+            "access": 1
+          },
+          {
+            "name": "getLineCount",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getLineHeight",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getLineSpacingExtra",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "getLineSpacingMultiplier",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "getMaxHeight",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getMaxLines",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getMaxWidth",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getOnDoubleClickListener",
+            "proto": "()Lcom/tencent/neattextview/textview/view/f;",
+            "access": 1
+          },
+          {
+            "name": "getPaint",
+            "proto": "()Landroid/text/TextPaint;",
+            "access": 1
+          },
+          {
+            "name": "getTextGravity",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getTextSize",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "getVerticalOffset",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "getWrappedTextView",
+            "proto": "()Landroid/widget/TextView;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "proto": "(II)La26/a;",
+            "access": 1
+          },
+          {
+            "name": "invalidate",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "j",
+            "proto": "(Landroid/text/TextUtils$TruncateAt;F)V",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "proto": "(FF)V",
+            "access": 1
+          },
+          {
+            "name": "l",
+            "proto": "(IF)V",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "proto": "()V",
+            "access": 17
+          },
+          {
+            "name": "onDraw",
+            "proto": "(Landroid/graphics/Canvas;)V",
+            "access": 1
+          },
+          {
+            "name": "onMeasure",
+            "proto": "(II)V",
+            "access": 1
+          },
+          {
+            "name": "onTouchEvent",
+            "proto": "(Landroid/view/MotionEvent;)Z",
+            "access": 1
+          },
+          {
+            "name": "postInvalidate",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "setEllipsize",
+            "proto": "(Landroid/text/TextUtils$TruncateAt;)V",
+            "access": 1
+          },
+          {
+            "name": "setHeight",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setHint",
+            "proto": "(I)V",
+            "access": 17
+          },
+          {
+            "name": "setHint",
+            "proto": "(Ljava/lang/CharSequence;)V",
+            "access": 17
+          },
+          {
+            "name": "setHintTextColor",
+            "proto": "(I)V",
+            "access": 17
+          },
+          {
+            "name": "setLineEndExtraWidths",
+            "proto": "([F)V",
+            "access": 1
+          },
+          {
+            "name": "setLines",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setLinkTextColor",
+            "proto": "(I)V",
+            "access": 17
+          },
+          {
+            "name": "setMaxHeight",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setMaxLines",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setMaxWidth",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setMinHeight",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setMinWidth",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setNeatEnable",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "setOnDoubleClickListener",
+            "proto": "(Lcom/tencent/neattextview/textview/view/f;)V",
+            "access": 1
+          },
+          {
+            "name": "setPadding",
+            "proto": "(IIII)V",
+            "access": 1
+          },
+          {
+            "name": "setSmartLetterEnable",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "setSpacingAdd",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setTextColor",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setTextGravity",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setTextSize",
+            "proto": "(F)V",
+            "access": 1
+          },
+          {
+            "name": "setWidth",
+            "proto": "(I)V",
+            "access": 1
+          }
+        ]
+      },
+      "Lcom/tencent/mm/ui/widget/MMNeat7extView;": {
+        "access": 1,
+        "super": "Lcom/tencent/neattextview/textview/view/NeatTextView;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "S",
+            "type": "Z",
+            "access": 9
+          },
+          {
+            "name": "T",
+            "type": "Ljava/lang/String;",
+            "access": 25
+          },
+          {
+            "name": "U",
+            "type": "Z",
+            "access": 9
+          },
+          {
+            "name": "M",
+            "type": "Landroid/view/GestureDetector;",
+            "access": 1
+          },
+          {
+            "name": "N",
+            "type": "Landroid/view/View$OnLongClickListener;",
+            "access": 1
+          },
+          {
+            "name": "P",
+            "type": "Liu5/w1;",
+            "access": 1
+          },
+          {
+            "name": "Q",
+            "type": "Liu5/x1;",
+            "access": 1
+          },
+          {
+            "name": "R",
+            "type": "Landroid/view/View$AccessibilityDelegate;",
+            "access": 17
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65544
+          },
+          {
+            "name": "<init>",
+            "proto": "(Landroid/content/Context;)V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+            "access": 65537
+          },
+          {
+            "name": "b",
+            "proto": "(Ljava/lang/CharSequence;)V",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "proto": "(Ljava/lang/CharSequence;Landroid/widget/TextView$BufferType;Ljava/lang/Boolean;)V",
+            "access": 1
+          },
+          {
+            "name": "getAccessibilityClassName",
+            "proto": "()Ljava/lang/CharSequence;",
+            "access": 1
+          },
+          {
+            "name": "getContentDescription",
+            "proto": "()Ljava/lang/CharSequence;",
+            "access": 1
+          },
+          {
+            "name": "getSelectionEnd",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getSelectionStart",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getVerticalOffset",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "proto": "()V",
+            "access": 17
+          },
+          {
+            "name": "onDraw",
+            "proto": "(Landroid/graphics/Canvas;)V",
+            "access": 1
+          },
+          {
+            "name": "onMeasure",
+            "proto": "(II)V",
+            "access": 1
+          },
+          {
+            "name": "onTouchEvent",
+            "proto": "(Landroid/view/MotionEvent;)Z",
+            "access": 1
+          },
+          {
+            "name": "setBackground",
+            "proto": "(Landroid/graphics/drawable/Drawable;)V",
+            "access": 1
+          },
+          {
+            "name": "setBackgroundResource",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setIsOpen",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "setOnLongClickListener",
+            "proto": "(Landroid/view/View$OnLongClickListener;)V",
+            "access": 1
+          },
+          {
+            "name": "setTextCrashListener",
+            "proto": "(Liu5/x1;)V",
+            "access": 1
+          },
+          {
+            "name": "setTextListener",
+            "proto": "(Liu5/w1;)V",
+            "access": 1
+          }
+        ]
+      },
+      "Lcom/tencent/mm/pluginsdk/ui/span/z0;": {
+        "access": 1,
+        "super": "Landroid/text/style/ClickableSpan;",
+        "interfaces": [
+          "Ldk5/a;"
+        ],
+        "fields": [
+          {
+            "name": "TAG",
+            "type": "Ljava/lang/String;",
+            "access": 26
+          },
+          {
+            "name": "_hellAccFlag_",
+            "type": "B",
+            "access": 2
+          },
+          {
+            "name": "boldClickSpan",
+            "type": "Z",
+            "access": 2
+          },
+          {
+            "name": "isPressed",
+            "type": "Z",
+            "access": 2
+          },
+          {
+            "name": "mAdTagClickCallback",
+            "type": "Lcom/tencent/mm/pluginsdk/ui/span/a;",
+            "access": 2
+          },
+          {
+            "name": "mAdTagClickScene",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "mBgColor",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "mClickListener",
+            "type": "Lcom/tencent/mm/pluginsdk/ui/span/a0;",
+            "access": 4
+          },
+          {
+            "name": "mEnable",
+            "type": "Z",
+            "access": 2
+          },
+          {
+            "name": "mHrefInfo",
+            "type": "Lgc5/n3;",
+            "access": 2
+          },
+          {
+            "name": "mLinkColor",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "mSessionId",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "mSpanClickCallback",
+            "type": "Lcom/tencent/mm/pluginsdk/ui/span/a1;",
+            "access": 2
+          },
+          {
+            "name": "mViewRef",
+            "type": "Ljava/lang/ref/WeakReference;",
+            "access": 2
+          },
+          {
+            "name": "needDealOverflowOffset",
+            "type": "Z",
+            "access": 2
+          },
+          {
+            "name": "position",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "tag",
+            "type": "Ljava/lang/Object;",
+            "access": 2
+          },
+          {
+            "name": "uiContext",
+            "type": "Landroid/content/Context;",
+            "access": 2
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(II)V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(ILgc5/n3;)V",
+            "access": 65537
+          },
+          {
+            "name": "getBgColor",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getHrefInfo",
+            "proto": "()Lgc5/n3;",
+            "access": 1
+          },
+          {
+            "name": "getNeedDealOverflowOffset",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "getPress",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "getTag",
+            "proto": "()Ljava/lang/Object;",
+            "access": 1
+          },
+          {
+            "name": "getType",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "onClick",
+            "proto": "(Landroid/view/View;)V",
+            "access": 1
+          },
+          {
+            "name": "setAdTagClickCallback",
+            "proto": "(Lcom/tencent/mm/pluginsdk/ui/span/a;I)V",
+            "access": 1
+          },
+          {
+            "name": "setAdTagClickScene",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setColor",
+            "proto": "(II)V",
+            "access": 1
+          },
+          {
+            "name": "setColorConfig",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setContext",
+            "proto": "(Landroid/content/Context;)V",
+            "access": 1
+          },
+          {
+            "name": "setEnable",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "setIsPressed",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "setNeedDealOverflowOffset",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "setSessionId",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "setSpanClickCallback",
+            "proto": "(Lcom/tencent/mm/pluginsdk/ui/span/a1;)V",
+            "access": 1
+          },
+          {
+            "name": "setTag",
+            "proto": "(Ljava/lang/Object;)V",
+            "access": 1
+          },
+          {
+            "name": "setTextBold",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "updateDrawState",
+            "proto": "(Landroid/text/TextPaint;)V",
+            "access": 1
+          }
+        ]
+      }
+    },
+    "holder": "Lcom/tencent/mm/ui/chatting/viewitems/tn;",
+    "leaf": "Lcom/tencent/mm/ui/chatting/viewitems/rn;",
+    "bind": "n(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lwk5/d;Lqm5/d;Ljava/lang/String;)V",
+    "contentId": 2131365758,
+    "apkSha256": "024c53bfc192c463d56b66a676d9133f6d5b1cdcd435601d02d4f6632a333152"
+  },
+  "v8081": {
+    "classes": {
+      "Lcom/tencent/mm/ui/chatting/viewitems/ao;": {
+        "access": 17,
+        "super": "Lcom/tencent/mm/ui/chatting/viewitems/h0;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "b",
+            "type": "Lcom/tencent/neattextview/textview/view/NeatTextView;",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Landroid/widget/TextView;",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "(Lcom/tencent/mm/ui/chatting/viewitems/yn;)V",
+            "access": 65537
+          },
+          {
+            "name": "getMainContainerView",
+            "proto": "()Landroid/view/View;",
+            "access": 1
+          }
+        ]
+      },
+      "Lcom/tencent/mm/ui/chatting/viewitems/yn;": {
+        "access": 1,
+        "super": "Lcom/tencent/mm/ui/chatting/viewitems/b0;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "s",
+            "type": "Lcom/tencent/mm/ui/chatting/viewitems/bo;",
+            "access": 17
+          },
+          {
+            "name": "t",
+            "type": "Lcom/tencent/mm/ui/chatting/viewitems/nn;",
+            "access": 17
+          },
+          {
+            "name": "u",
+            "type": "Lcom/tencent/mm/ui/chatting/viewitems/do;",
+            "access": 17
+          },
+          {
+            "name": "v",
+            "type": "Lcom/tencent/mm/ui/chatting/viewitems/js;",
+            "access": 17
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "J",
+            "proto": "(Landroid/view/LayoutInflater;Landroid/view/View;)Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "Q",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "T",
+            "proto": "(Landroid/view/MenuItem;Lsp5/d;Lnr5/d;)Z",
+            "access": 1
+          },
+          {
+            "name": "U",
+            "proto": "(Lwo5/l4;Landroid/view/View;Lnr5/d;)Z",
+            "access": 1
+          },
+          {
+            "name": "V",
+            "proto": "(Landroid/view/View;Lsp5/d;Lcom/tencent/mm/storage/i9;)Z",
+            "access": 1
+          },
+          {
+            "name": "f0",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "proto": "(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lsp5/d;Lnr5/d;Ljava/lang/String;)V",
+            "access": 1
+          }
+        ]
+      },
+      "Lcom/tencent/mm/ui/chatting/viewitems/h0;": {
+        "access": 1025,
+        "super": "Ljava/lang/Object;",
+        "interfaces": [
+          "Lcom/tencent/mm/ui/chatting/adapter/x;"
+        ],
+        "fields": [
+          {
+            "name": "STATUS_EDIT",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "STATUS_NORMAL",
+            "type": "I",
+            "access": 25
+          },
+          {
+            "name": "_hellAccFlag_",
+            "type": "B",
+            "access": 2
+          },
+          {
+            "name": "avatarIV",
+            "type": "Lcom/tencent/mm/ui/chatting/view/ChattingAvatarImageView;",
+            "access": 1
+          },
+          {
+            "name": "avatarMask",
+            "type": "Lcom/tencent/mm/ui/base/MaskLayout;",
+            "access": 1
+          },
+          {
+            "name": "chatHolder",
+            "type": "Lcom/tencent/mm/ui/chatting/adapter/x;",
+            "access": 2
+          },
+          {
+            "name": "chattingItem",
+            "type": "Lcom/tencent/mm/ui/chatting/viewitems/b0;",
+            "access": 1
+          },
+          {
+            "name": "checkBox",
+            "type": "Landroid/widget/CheckBox;",
+            "access": 1
+          },
+          {
+            "name": "clickArea",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "convertView",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "historyMsgTip",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "maskView",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "noMoreMsgTip",
+            "type": "Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "quoteView",
+            "type": "Lea1/n;",
+            "access": 2
+          },
+          {
+            "name": "stateIV",
+            "type": "Landroid/widget/ImageView;",
+            "access": 1
+          },
+          {
+            "name": "timeTV",
+            "type": "Landroid/widget/TextView;",
+            "access": 1
+          },
+          {
+            "name": "uploadingPB",
+            "type": "Landroid/widget/ProgressBar;",
+            "access": 1
+          },
+          {
+            "name": "userTV",
+            "type": "Landroid/widget/TextView;",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "create",
+            "proto": "(Landroid/view/View;)V",
+            "access": 1
+          },
+          {
+            "name": "getAdapterPosition",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getCurrentMsgInfo",
+            "proto": "(Lsp5/d;)Lcom/tencent/mm/storage/i9;",
+            "access": 1
+          },
+          {
+            "name": "getMainContainerView",
+            "proto": "()Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "getQuoteView",
+            "proto": "()Lea1/n;",
+            "access": 1
+          },
+          {
+            "name": "getViewHolderScope",
+            "proto": "()Lkotlinx/coroutines/y0;",
+            "access": 1
+          },
+          {
+            "name": "resetChatBubbleWidth",
+            "proto": "(Landroid/view/View;I)V",
+            "access": 1
+          },
+          {
+            "name": "resetChatBubbleWidthWithNewStyle",
+            "proto": "(Landroid/view/View;I)V",
+            "access": 1
+          },
+          {
+            "name": "setChatHolder",
+            "proto": "(Lcom/tencent/mm/ui/chatting/adapter/x;)V",
+            "access": 1
+          },
+          {
+            "name": "setChattingItem",
+            "proto": "(Lcom/tencent/mm/ui/chatting/viewitems/b0;)V",
+            "access": 1
+          },
+          {
+            "name": "setQuoteView",
+            "proto": "(Lea1/n;)V",
+            "access": 1
+          },
+          {
+            "name": "showEditView",
+            "proto": "(Z)V",
+            "access": 1
+          }
+        ]
+      },
+      "Lsp5/d;": {
+        "access": 17,
+        "super": "Ljava/lang/Object;",
+        "interfaces": [
+          "Lpo/f;"
+        ],
+        "fields": [
+          {
+            "name": "A",
+            "type": "Lcom/tencent/mm/sdk/platformtools/o3;",
+            "access": 25
+          },
+          {
+            "name": "a",
+            "type": "Lcom/tencent/mm/sdk/platformtools/o3;",
+            "access": 17
+          },
+          {
+            "name": "b",
+            "type": "Lcom/tencent/mm/sdk/platformtools/p3;",
+            "access": 17
+          },
+          {
+            "name": "c",
+            "type": "Lcom/tencent/mm/ui/chatting/manager/c;",
+            "access": 17
+          },
+          {
+            "name": "d",
+            "type": "Lcom/tencent/mm/ui/chatting/manager/e;",
+            "access": 17
+          },
+          {
+            "name": "e",
+            "type": "Lcom/tencent/mm/ui/chatting/component/z7;",
+            "access": 17
+          },
+          {
+            "name": "f",
+            "type": "Z",
+            "access": 17
+          },
+          {
+            "name": "g",
+            "type": "Lsp5/t;",
+            "access": 17
+          },
+          {
+            "name": "h",
+            "type": "Lsp5/k;",
+            "access": 17
+          },
+          {
+            "name": "i",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "j",
+            "type": "Lcom/tencent/mm/storage/a4;",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "l",
+            "type": "Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;",
+            "access": 17
+          },
+          {
+            "name": "m",
+            "type": "Lcom/tencent/mm/ui/chatting/mb;",
+            "access": 17
+          },
+          {
+            "name": "n",
+            "type": "Lcom/tencent/mm/ui/chatting/nb;",
+            "access": 17
+          },
+          {
+            "name": "o",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "r",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "s",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "u",
+            "type": "Lsp5/l;",
+            "access": 17
+          },
+          {
+            "name": "v",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "x",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "y",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "z",
+            "type": "Ljava/util/concurrent/ConcurrentLinkedQueue;",
+            "access": 17
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65545
+          },
+          {
+            "name": "<init>",
+            "proto": "(Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;Lcom/tencent/mm/ui/chatting/mb;Lcom/tencent/mm/ui/chatting/nb;)V",
+            "access": 65537
+          },
+          {
+            "name": "A",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "B",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "C",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "D",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "E",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "F",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "G",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "H",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "I",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "J",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "K",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "K",
+            "proto": "(Ljava/lang/String;)Z",
+            "access": 1
+          },
+          {
+            "name": "L",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "M",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "N",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "O",
+            "proto": "(ZZ)V",
+            "access": 1
+          },
+          {
+            "name": "P",
+            "proto": "(ZZZ)V",
+            "access": 1
+          },
+          {
+            "name": "Q",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "R",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "S",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "T",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "U",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "V",
+            "proto": "(Lcom/tencent/mm/storage/a4;Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "W",
+            "proto": "(IZZI)V",
+            "access": 1
+          },
+          {
+            "name": "X",
+            "proto": "(IIZZ)V",
+            "access": 1
+          },
+          {
+            "name": "Y",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "Z",
+            "proto": "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ZZLandroid/content/DialogInterface$OnCancelListener;)V",
+            "access": 1
+          },
+          {
+            "name": "a",
+            "proto": "(Ljava/lang/Class;)Lpo/e;",
+            "access": 1
+          },
+          {
+            "name": "a0",
+            "proto": "(IZ)V",
+            "access": 1
+          },
+          {
+            "name": "b",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "b0",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "proto": "(I)Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "c0",
+            "proto": "(IILjava/lang/String;J)V",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "d0",
+            "proto": "(Landroid/content/Intent;)V",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "proto": "()Lcom/tencent/mm/ui/pa;",
+            "access": 1
+          },
+          {
+            "name": "e0",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "proto": "(I)Landroid/view/View;",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "proto": "()Landroid/app/Activity;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "proto": "()Lgs5/g0;",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "proto": "()Lcom/tencent/mm/sdk/coroutines/LifecycleScope;",
+            "access": 1
+          },
+          {
+            "name": "j",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "l",
+            "proto": "()Lcom/tencent/mm/ui/chatting/kb;",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "proto": "()Landroid/content/Intent;",
+            "access": 1
+          },
+          {
+            "name": "o",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "proto": "()Lcom/tencent/mm/pluginsdk/ui/tools/u3;",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "proto": "()Lcom/tencent/mm/sdk/platformtools/o3;",
+            "access": 1
+          },
+          {
+            "name": "r",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "s",
+            "proto": "()Landroid/content/res/Resources;",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "u",
+            "proto": "()Lcom/tencent/mm/storage/a4;",
+            "access": 1
+          },
+          {
+            "name": "v",
+            "proto": "()Lsp5/q;",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "x",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "y",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "z",
+            "proto": "(Ljava/lang/Class;Lpo/e;)V",
+            "access": 1
+          }
+        ]
+      },
+      "Lnr5/d;": {
+        "access": 1,
+        "super": "Lcy3/a;",
+        "interfaces": [
+          "Lnr5/a;"
+        ],
+        "fields": [
+          {
+            "name": "d",
+            "type": "Lus5/a;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "type": "Lus5/a1;",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "type": "Lcom/tencent/mm/ui/chatting/viewitems/b0;",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65544
+          },
+          {
+            "name": "<init>",
+            "proto": "(Lus5/a;)V",
+            "access": 65537
+          },
+          {
+            "name": "R0",
+            "proto": "()Ljava/lang/Object;",
+            "access": 4161
+          },
+          {
+            "name": "clone",
+            "proto": "()Ljava/lang/Object;",
+            "access": 1
+          },
+          {
+            "name": "compareTo",
+            "proto": "(Ljava/lang/Object;)I",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "proto": "()Lcy3/g0;",
+            "access": 4161
+          },
+          {
+            "name": "n",
+            "proto": "()Lnr5/d;",
+            "access": 1
+          },
+          {
+            "name": "o",
+            "proto": "()Lus5/b;",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "proto": "(Lnr5/d;)Z",
+            "access": 1
+          },
+          {
+            "name": "r0",
+            "proto": "(Ljava/lang/Object;)Z",
+            "access": 4161
+          },
+          {
+            "name": "w",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          }
+        ]
+      },
+      "Lus5/a;": {
+        "access": 17,
+        "super": "Ljava/lang/Object;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "a",
+            "type": "Lsp5/d;",
+            "access": 17
+          },
+          {
+            "name": "b",
+            "type": "Lcom/tencent/mm/storage/i9;",
+            "access": 17
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "(Lsp5/d;Lcom/tencent/mm/storage/i9;)V",
+            "access": 65537
+          },
+          {
+            "name": "equals",
+            "proto": "(Ljava/lang/Object;)Z",
+            "access": 1
+          },
+          {
+            "name": "hashCode",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "toString",
+            "proto": "()Ljava/lang/String;",
+            "access": 1
+          }
+        ]
+      },
+      "Ldp/b;": {
+        "access": 1,
+        "super": "Lcom/tencent/mm/protobuf/f;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "d",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "type": "Ljava/lang/String;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "type": "I",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "compareContent",
+            "proto": "(Lcom/tencent/mm/protobuf/f;)Z",
+            "access": 1
+          },
+          {
+            "name": "op",
+            "proto": "(I[Ljava/lang/Object;)I",
+            "access": 145
+          },
+          {
+            "name": "toJSON",
+            "proto": "()Ljava/lang/Object;",
+            "access": 1
+          }
+        ]
+      },
+      "Lcom/tencent/neattextview/textview/view/NeatTextView;": {
+        "access": 1,
+        "super": "Landroid/view/View;",
+        "interfaces": [
+          "Lcom/tencent/neattextview/textview/view/a;"
+        ],
+        "fields": [
+          {
+            "name": "K",
+            "type": "Landroid/util/LruCache;",
+            "access": 25
+          },
+          {
+            "name": "L",
+            "type": "Landroid/os/Handler;",
+            "access": 25
+          },
+          {
+            "name": "A",
+            "type": "Lcom/tencent/neattextview/textview/view/i;",
+            "access": 1
+          },
+          {
+            "name": "B",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "C",
+            "type": "Lcom/tencent/neattextview/textview/view/f;",
+            "access": 1
+          },
+          {
+            "name": "D",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "E",
+            "type": "Landroid/text/TextUtils$TruncateAt;",
+            "access": 1
+          },
+          {
+            "name": "F",
+            "type": "F",
+            "access": 1
+          },
+          {
+            "name": "G",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "H",
+            "type": "Lcom/tencent/neattextview/textview/view/g;",
+            "access": 1
+          },
+          {
+            "name": "I",
+            "type": "[F",
+            "access": 1
+          },
+          {
+            "name": "J",
+            "type": "Lb76/a;",
+            "access": 1
+          },
+          {
+            "name": "d",
+            "type": "Lb76/c;",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "type": "Z",
+            "access": 1
+          },
+          {
+            "name": "f",
+            "type": "Landroid/widget/TextView;",
+            "access": 1
+          },
+          {
+            "name": "g",
+            "type": "Lcom/tencent/neattextview/textview/view/e;",
+            "access": 17
+          },
+          {
+            "name": "h",
+            "type": "Landroid/text/TextPaint;",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "type": "Landroid/content/res/ColorStateList;",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "type": "Landroid/content/res/ColorStateList;",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "type": "Landroid/content/res/ColorStateList;",
+            "access": 1
+          },
+          {
+            "name": "o",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "p",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "q",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "r",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "s",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "t",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "u",
+            "type": "I",
+            "access": 1
+          },
+          {
+            "name": "v",
+            "type": "F",
+            "access": 1
+          },
+          {
+            "name": "w",
+            "type": "F",
+            "access": 1
+          },
+          {
+            "name": "x",
+            "type": "Ljava/lang/CharSequence;",
+            "access": 1
+          },
+          {
+            "name": "y",
+            "type": "Landroid/text/Spannable$Factory;",
+            "access": 17
+          },
+          {
+            "name": "z",
+            "type": "Ljava/lang/CharSequence;",
+            "access": 1
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65544
+          },
+          {
+            "name": "<init>",
+            "proto": "(Landroid/content/Context;)V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+            "access": 65537
+          },
+          {
+            "name": "d",
+            "proto": "(Lcom/tencent/neattextview/textview/view/NeatTextView;)Landroid/text/Layout;",
+            "access": 4105
+          },
+          {
+            "name": "getWrappedTxtLayout",
+            "proto": "()Landroid/text/Layout;",
+            "access": 2
+          },
+          {
+            "name": "setRawTextSize",
+            "proto": "(F)V",
+            "access": 2
+          },
+          {
+            "name": "a",
+            "proto": "()Ljava/lang/CharSequence;",
+            "access": 1
+          },
+          {
+            "name": "b",
+            "proto": "(Ljava/lang/CharSequence;)V",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "proto": "(Ljava/lang/CharSequence;Landroid/widget/TextView$BufferType;Ljava/lang/Boolean;)V",
+            "access": 1
+          },
+          {
+            "name": "e",
+            "proto": "()V",
+            "access": 17
+          },
+          {
+            "name": "f",
+            "proto": "(Ljava/lang/String;)Ljava/lang/String;",
+            "access": 17
+          },
+          {
+            "name": "g",
+            "proto": "(Landroid/content/Context;Landroid/util/AttributeSet;I)V",
+            "access": 17
+          },
+          {
+            "name": "getCurrentHintTextColor",
+            "proto": "()I",
+            "access": 17
+          },
+          {
+            "name": "getCurrentTextColor",
+            "proto": "()I",
+            "access": 17
+          },
+          {
+            "name": "getExtraEllipsizeWidth",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "getHint",
+            "proto": "()Ljava/lang/CharSequence;",
+            "access": 1
+          },
+          {
+            "name": "getHorizontalOffset",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "getLayout",
+            "proto": "()Lb76/a;",
+            "access": 1
+          },
+          {
+            "name": "getLineCount",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getLineHeight",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getLineSpacingExtra",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "getLineSpacingMultiplier",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "getMaxHeight",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getMaxLines",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getMaxWidth",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getOnDoubleClickListener",
+            "proto": "()Lcom/tencent/neattextview/textview/view/f;",
+            "access": 1
+          },
+          {
+            "name": "getPaint",
+            "proto": "()Landroid/text/TextPaint;",
+            "access": 1
+          },
+          {
+            "name": "getTextGravity",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getTextSize",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "getVerticalOffset",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "getWrappedTextView",
+            "proto": "()Landroid/widget/TextView;",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "i",
+            "proto": "(II)Lb76/a;",
+            "access": 1
+          },
+          {
+            "name": "invalidate",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "j",
+            "proto": "(Landroid/text/TextUtils$TruncateAt;F)V",
+            "access": 1
+          },
+          {
+            "name": "k",
+            "proto": "(FF)V",
+            "access": 1
+          },
+          {
+            "name": "l",
+            "proto": "(IF)V",
+            "access": 1
+          },
+          {
+            "name": "m",
+            "proto": "()V",
+            "access": 17
+          },
+          {
+            "name": "onDraw",
+            "proto": "(Landroid/graphics/Canvas;)V",
+            "access": 1
+          },
+          {
+            "name": "onMeasure",
+            "proto": "(II)V",
+            "access": 1
+          },
+          {
+            "name": "onTouchEvent",
+            "proto": "(Landroid/view/MotionEvent;)Z",
+            "access": 1
+          },
+          {
+            "name": "postInvalidate",
+            "proto": "()V",
+            "access": 1
+          },
+          {
+            "name": "setEllipsize",
+            "proto": "(Landroid/text/TextUtils$TruncateAt;)V",
+            "access": 1
+          },
+          {
+            "name": "setHeight",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setHint",
+            "proto": "(I)V",
+            "access": 17
+          },
+          {
+            "name": "setHint",
+            "proto": "(Ljava/lang/CharSequence;)V",
+            "access": 17
+          },
+          {
+            "name": "setHintTextColor",
+            "proto": "(I)V",
+            "access": 17
+          },
+          {
+            "name": "setLineEndExtraWidths",
+            "proto": "([F)V",
+            "access": 1
+          },
+          {
+            "name": "setLines",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setLinkTextColor",
+            "proto": "(I)V",
+            "access": 17
+          },
+          {
+            "name": "setMaxHeight",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setMaxLines",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setMaxWidth",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setMinHeight",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setMinWidth",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setNeatEnable",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "setOnDoubleClickListener",
+            "proto": "(Lcom/tencent/neattextview/textview/view/f;)V",
+            "access": 1
+          },
+          {
+            "name": "setPadding",
+            "proto": "(IIII)V",
+            "access": 1
+          },
+          {
+            "name": "setSmartLetterEnable",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "setSpacingAdd",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setTextColor",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setTextGravity",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setTextSize",
+            "proto": "(F)V",
+            "access": 1
+          },
+          {
+            "name": "setWidth",
+            "proto": "(I)V",
+            "access": 1
+          }
+        ]
+      },
+      "Lcom/tencent/mm/ui/widget/MMNeat7extView;": {
+        "access": 1,
+        "super": "Lcom/tencent/neattextview/textview/view/NeatTextView;",
+        "interfaces": [],
+        "fields": [
+          {
+            "name": "S",
+            "type": "Z",
+            "access": 9
+          },
+          {
+            "name": "T",
+            "type": "Ljava/lang/String;",
+            "access": 25
+          },
+          {
+            "name": "U",
+            "type": "Z",
+            "access": 9
+          },
+          {
+            "name": "M",
+            "type": "Landroid/view/GestureDetector;",
+            "access": 1
+          },
+          {
+            "name": "N",
+            "type": "Landroid/view/View$OnLongClickListener;",
+            "access": 1
+          },
+          {
+            "name": "P",
+            "type": "Lgz5/w1;",
+            "access": 1
+          },
+          {
+            "name": "Q",
+            "type": "Lgz5/x1;",
+            "access": 1
+          },
+          {
+            "name": "R",
+            "type": "Landroid/view/View$AccessibilityDelegate;",
+            "access": 17
+          }
+        ],
+        "methods": [
+          {
+            "name": "<clinit>",
+            "proto": "()V",
+            "access": 65544
+          },
+          {
+            "name": "<init>",
+            "proto": "(Landroid/content/Context;)V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(Landroid/content/Context;Landroid/util/AttributeSet;)V",
+            "access": 65537
+          },
+          {
+            "name": "b",
+            "proto": "(Ljava/lang/CharSequence;)V",
+            "access": 1
+          },
+          {
+            "name": "c",
+            "proto": "(Ljava/lang/CharSequence;Landroid/widget/TextView$BufferType;Ljava/lang/Boolean;)V",
+            "access": 1
+          },
+          {
+            "name": "getAccessibilityClassName",
+            "proto": "()Ljava/lang/CharSequence;",
+            "access": 1
+          },
+          {
+            "name": "getContentDescription",
+            "proto": "()Ljava/lang/CharSequence;",
+            "access": 1
+          },
+          {
+            "name": "getSelectionEnd",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getSelectionStart",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getVerticalOffset",
+            "proto": "()F",
+            "access": 1
+          },
+          {
+            "name": "h",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "n",
+            "proto": "()V",
+            "access": 17
+          },
+          {
+            "name": "onDraw",
+            "proto": "(Landroid/graphics/Canvas;)V",
+            "access": 1
+          },
+          {
+            "name": "onMeasure",
+            "proto": "(II)V",
+            "access": 1
+          },
+          {
+            "name": "onTouchEvent",
+            "proto": "(Landroid/view/MotionEvent;)Z",
+            "access": 1
+          },
+          {
+            "name": "setBackground",
+            "proto": "(Landroid/graphics/drawable/Drawable;)V",
+            "access": 1
+          },
+          {
+            "name": "setBackgroundResource",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setIsOpen",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "setOnLongClickListener",
+            "proto": "(Landroid/view/View$OnLongClickListener;)V",
+            "access": 1
+          },
+          {
+            "name": "setTextCrashListener",
+            "proto": "(Lgz5/x1;)V",
+            "access": 1
+          },
+          {
+            "name": "setTextListener",
+            "proto": "(Lgz5/w1;)V",
+            "access": 1
+          }
+        ]
+      },
+      "Lcom/tencent/mm/pluginsdk/ui/span/z0;": {
+        "access": 1,
+        "super": "Landroid/text/style/ClickableSpan;",
+        "interfaces": [
+          "Lzo5/a;"
+        ],
+        "fields": [
+          {
+            "name": "TAG",
+            "type": "Ljava/lang/String;",
+            "access": 26
+          },
+          {
+            "name": "_hellAccFlag_",
+            "type": "B",
+            "access": 2
+          },
+          {
+            "name": "boldClickSpan",
+            "type": "Z",
+            "access": 2
+          },
+          {
+            "name": "isPressed",
+            "type": "Z",
+            "access": 2
+          },
+          {
+            "name": "mAdTagClickCallback",
+            "type": "Lcom/tencent/mm/pluginsdk/ui/span/a;",
+            "access": 2
+          },
+          {
+            "name": "mAdTagClickScene",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "mBgColor",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "mClickListener",
+            "type": "Lcom/tencent/mm/pluginsdk/ui/span/a0;",
+            "access": 4
+          },
+          {
+            "name": "mEnable",
+            "type": "Z",
+            "access": 2
+          },
+          {
+            "name": "mHrefInfo",
+            "type": "Lch5/n3;",
+            "access": 2
+          },
+          {
+            "name": "mLinkColor",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "mSessionId",
+            "type": "Ljava/lang/String;",
+            "access": 2
+          },
+          {
+            "name": "mSpanClickCallback",
+            "type": "Lcom/tencent/mm/pluginsdk/ui/span/a1;",
+            "access": 2
+          },
+          {
+            "name": "mViewRef",
+            "type": "Ljava/lang/ref/WeakReference;",
+            "access": 2
+          },
+          {
+            "name": "needDealOverflowOffset",
+            "type": "Z",
+            "access": 2
+          },
+          {
+            "name": "position",
+            "type": "I",
+            "access": 2
+          },
+          {
+            "name": "tag",
+            "type": "Ljava/lang/Object;",
+            "access": 2
+          },
+          {
+            "name": "uiContext",
+            "type": "Landroid/content/Context;",
+            "access": 2
+          }
+        ],
+        "methods": [
+          {
+            "name": "<init>",
+            "proto": "()V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(II)V",
+            "access": 65537
+          },
+          {
+            "name": "<init>",
+            "proto": "(ILch5/n3;)V",
+            "access": 65537
+          },
+          {
+            "name": "getBgColor",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "getHrefInfo",
+            "proto": "()Lch5/n3;",
+            "access": 1
+          },
+          {
+            "name": "getNeedDealOverflowOffset",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "getPress",
+            "proto": "()Z",
+            "access": 1
+          },
+          {
+            "name": "getTag",
+            "proto": "()Ljava/lang/Object;",
+            "access": 1
+          },
+          {
+            "name": "getType",
+            "proto": "()I",
+            "access": 1
+          },
+          {
+            "name": "onClick",
+            "proto": "(Landroid/view/View;)V",
+            "access": 1
+          },
+          {
+            "name": "setAdTagClickCallback",
+            "proto": "(Lcom/tencent/mm/pluginsdk/ui/span/a;I)V",
+            "access": 1
+          },
+          {
+            "name": "setAdTagClickScene",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setColor",
+            "proto": "(II)V",
+            "access": 1
+          },
+          {
+            "name": "setColorConfig",
+            "proto": "(I)V",
+            "access": 1
+          },
+          {
+            "name": "setContext",
+            "proto": "(Landroid/content/Context;)V",
+            "access": 1
+          },
+          {
+            "name": "setEnable",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "setIsPressed",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "setNeedDealOverflowOffset",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "setSessionId",
+            "proto": "(Ljava/lang/String;)V",
+            "access": 1
+          },
+          {
+            "name": "setSpanClickCallback",
+            "proto": "(Lcom/tencent/mm/pluginsdk/ui/span/a1;)V",
+            "access": 1
+          },
+          {
+            "name": "setTag",
+            "proto": "(Ljava/lang/Object;)V",
+            "access": 1
+          },
+          {
+            "name": "setTextBold",
+            "proto": "(Z)V",
+            "access": 1
+          },
+          {
+            "name": "updateDrawState",
+            "proto": "(Landroid/text/TextPaint;)V",
+            "access": 1
+          }
+        ]
+      }
+    },
+    "holder": "Lcom/tencent/mm/ui/chatting/viewitems/ao;",
+    "leaf": "Lcom/tencent/mm/ui/chatting/viewitems/yn;",
+    "bind": "p(Lcom/tencent/mm/ui/chatting/viewitems/h0;Lsp5/d;Lnr5/d;Ljava/lang/String;)V",
+    "contentId": 2131365788,
+    "apkSha256": "60d653e1ab015a9f7a186771fcde6f9dfaccb20ef0de7f38bc7a917d157d83db"
+  }
+}

@@ -1,0 +1,370 @@
+{
+  "scope": "Historical RC31 results for unchanged locked baseline snapshots; not tests of RC32 monitor overlays",
+  "baselinesSha256": "5032a3add2b3ebe18f40f048ee7d6ccc97feddbf3f4f3d58407572f3ad781f38",
+  "matrices": {
+    "v8080": {
+      "version": "0.6.13-rc29",
+      "versionCode": 59,
+      "productionInputs": 153,
+      "productionUnchanged": true,
+      "passed": true,
+      "deviceVerified": false,
+      "financialOperationsRun": false,
+      "callsSendsOrBrowserLaunches": false,
+      "suites": [
+        {
+          "name": "models-and-formats",
+          "exitCode": 0
+        },
+        {
+          "name": "audio-decode-substitutes",
+          "exitCode": 0
+        },
+        {
+          "name": "xml-runtime-substitutes",
+          "exitCode": 0
+        },
+        {
+          "name": "favorite-runtime-substitutes",
+          "exitCode": 0
+        },
+        {
+          "name": "gift-runtime-substitutes",
+          "exitCode": 0
+        },
+        {
+          "name": "amr-encoder-substitutes",
+          "exitCode": 0
+        },
+        {
+          "name": "confirmed-settings-substitutes",
+          "exitCode": 0
+        },
+        {
+          "name": "reference-compatibility-data",
+          "exitCode": 0
+        },
+        {
+          "name": "payment-source-structure",
+          "exitCode": 0
+        },
+        {
+          "name": "project-source-metadata",
+          "exitCode": 0
+        },
+        {
+          "name": "settings-source-boundaries",
+          "exitCode": 0
+        },
+        {
+          "name": "switch-source-composition",
+          "exitCode": 0
+        },
+        {
+          "name": "image-result-observer",
+          "exitCode": 0
+        },
+        {
+          "name": "voice-result-observer",
+          "exitCode": 0
+        },
+        {
+          "name": "voice-runtime-integration",
+          "exitCode": 0
+        },
+        {
+          "name": "payment-settings-ui",
+          "exitCode": 0
+        },
+        {
+          "name": "feedback-runtime",
+          "exitCode": 0
+        },
+        {
+          "name": "settings-scroll",
+          "exitCode": 0
+        },
+        {
+          "name": "payment-target-ui",
+          "exitCode": 0
+        },
+        {
+          "name": "liquid-bottom-bar",
+          "exitCode": 0
+        },
+        {
+          "name": "lens-motion",
+          "exitCode": 0
+        },
+        {
+          "name": "lens-drawable",
+          "exitCode": 0
+        },
+        {
+          "name": "lens-region",
+          "exitCode": 0
+        },
+        {
+          "name": "backdrop-sampler",
+          "exitCode": 0
+        },
+        {
+          "name": "liquid-material",
+          "exitCode": 0
+        },
+        {
+          "name": "chat-quick-source",
+          "exitCode": 0
+        },
+        {
+          "name": "chat-quick-runtime",
+          "exitCode": 0
+        },
+        {
+          "name": "pinned-composer-layout",
+          "exitCode": 0
+        },
+        {
+          "name": "chat-editor-ui",
+          "exitCode": 0
+        },
+        {
+          "name": "chat-capsule-ui",
+          "exitCode": 0
+        },
+        {
+          "name": "chat-direct-actions",
+          "exitCode": 0
+        },
+        {
+          "name": "pinned-chat-picker-targets",
+          "exitCode": 0
+        },
+        {
+          "name": "group-monitor-profile-links",
+          "exitCode": 0
+        },
+        {
+          "name": "message-time-spacing-form",
+          "exitCode": 0
+        },
+        {
+          "name": "message-time-spacing-extreme-layout",
+          "exitCode": 0
+        },
+        {
+          "name": "host-navigation-scroll-restoration",
+          "exitCode": 0
+        },
+        {
+          "name": "full-browser-chooser-jd-first",
+          "exitCode": 0
+        },
+        {
+          "name": "feature-option-conversion",
+          "exitCode": 0
+        },
+        {
+          "name": "web-menu-jd-display-map",
+          "exitCode": 0
+        },
+        {
+          "name": "web-menu-copy-link-display-map",
+          "exitCode": 0
+        },
+        {
+          "name": "pinned-wechat-web-menu-abi",
+          "exitCode": 0
+        }
+      ]
+    },
+    "v8081": {
+      "version": "0.6.13-rc30-8081",
+      "versionCode": 60,
+      "productionInputs": 158,
+      "productionUnchanged": true,
+      "passed": true,
+      "deviceVerified": false,
+      "financialOperationsRun": false,
+      "callsSendsOrBrowserLaunches": false,
+      "suites": [
+        {
+          "name": "models-and-formats",
+          "exitCode": 0
+        },
+        {
+          "name": "audio-decode-substitutes",
+          "exitCode": 0
+        },
+        {
+          "name": "xml-runtime-substitutes",
+          "exitCode": 0
+        },
+        {
+          "name": "favorite-runtime-substitutes",
+          "exitCode": 0
+        },
+        {
+          "name": "gift-runtime-substitutes",
+          "exitCode": 0
+        },
+        {
+          "name": "amr-encoder-substitutes",
+          "exitCode": 0
+        },
+        {
+          "name": "confirmed-settings-substitutes",
+          "exitCode": 0
+        },
+        {
+          "name": "reference-compatibility-data",
+          "exitCode": 0
+        },
+        {
+          "name": "payment-source-structure",
+          "exitCode": 0
+        },
+        {
+          "name": "project-source-metadata",
+          "exitCode": 0
+        },
+        {
+          "name": "settings-source-boundaries",
+          "exitCode": 0
+        },
+        {
+          "name": "switch-source-composition",
+          "exitCode": 0
+        },
+        {
+          "name": "image-result-observer",
+          "exitCode": 0
+        },
+        {
+          "name": "voice-result-observer",
+          "exitCode": 0
+        },
+        {
+          "name": "voice-runtime-integration",
+          "exitCode": 0
+        },
+        {
+          "name": "payment-settings-ui",
+          "exitCode": 0
+        },
+        {
+          "name": "feedback-runtime",
+          "exitCode": 0
+        },
+        {
+          "name": "settings-scroll",
+          "exitCode": 0
+        },
+        {
+          "name": "payment-target-ui",
+          "exitCode": 0
+        },
+        {
+          "name": "liquid-bottom-bar",
+          "exitCode": 0
+        },
+        {
+          "name": "lens-motion",
+          "exitCode": 0
+        },
+        {
+          "name": "lens-drawable",
+          "exitCode": 0
+        },
+        {
+          "name": "lens-region",
+          "exitCode": 0
+        },
+        {
+          "name": "backdrop-sampler",
+          "exitCode": 0
+        },
+        {
+          "name": "liquid-material",
+          "exitCode": 0
+        },
+        {
+          "name": "chat-quick-source",
+          "exitCode": 0
+        },
+        {
+          "name": "chat-quick-runtime",
+          "exitCode": 0
+        },
+        {
+          "name": "pinned-composer-layout",
+          "exitCode": 0
+        },
+        {
+          "name": "chat-editor-ui",
+          "exitCode": 0
+        },
+        {
+          "name": "chat-capsule-ui",
+          "exitCode": 0
+        },
+        {
+          "name": "chat-direct-actions",
+          "exitCode": 0
+        },
+        {
+          "name": "pinned-chat-picker-targets",
+          "exitCode": 0
+        },
+        {
+          "name": "group-monitor-profile-links",
+          "exitCode": 0
+        },
+        {
+          "name": "message-time-spacing-form",
+          "exitCode": 0
+        },
+        {
+          "name": "message-time-spacing-extreme-layout",
+          "exitCode": 0
+        },
+        {
+          "name": "host-navigation-scroll-restoration",
+          "exitCode": 0
+        },
+        {
+          "name": "full-browser-chooser-jd-first",
+          "exitCode": 0
+        },
+        {
+          "name": "feature-option-conversion",
+          "exitCode": 0
+        },
+        {
+          "name": "web-menu-jd-display-map",
+          "exitCode": 0
+        },
+        {
+          "name": "web-menu-copy-link-display-map",
+          "exitCode": 0
+        },
+        {
+          "name": "target-nonpayment-abi",
+          "exitCode": 0
+        },
+        {
+          "name": "target-parent-chat-settings-abi",
+          "exitCode": 0
+        },
+        {
+          "name": "target-payment-abi",
+          "exitCode": 0
+        },
+        {
+          "name": "target-apk-direct-declarations",
+          "exitCode": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,324 @@
+package com.luckycry.blackearstud.ui
+
+import android.app.Activity
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.text.Editable
+import android.text.TextWatcher
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import kotlin.math.roundToInt
+
+/** Native, resource-independent home surface. Routes/data are always supplied by the caller. */
+object SettingsHome {
+    data class Entry(val title: String, val subtitle: String, val id: String)
+
+    /** Set by the owner from confirmed UI-only preferences before rendering. */
+    @Volatile var moduleStyle: ModuleUiStyle.Kind = ModuleUiStyle.DEFAULT
+
+    /** dp/sp, not screenshot pixels. The caller owns all system/window insets. */
+    object Styles {
+        const val ROOT_HORIZONTAL_DP = 12
+        const val TITLE_TOP_DP = 48
+        const val TITLE_BOTTOM_DP = 22
+        const val TITLE_SP = 30
+        const val SEARCH_HEIGHT_DP = 50
+        const val SEARCH_RADIUS_DP = 25
+        const val SEARCH_HINT_SP = 18
+        const val HEADING_TOP_DP = 24
+        const val HEADING_BOTTOM_DP = 8
+        const val HEADING_SP = 16
+        const val CARD_RADIUS_DP = 24
+        const val CARD_VERTICAL_DP = 4
+        const val CARD_INNER_HORIZONTAL_DP = 16
+        const val ROW_MIN_HEIGHT_DP = 64
+        const val ROW_VERTICAL_DP = 10
+        const val ROW_TITLE_SP = 20
+        const val ROW_SUBTITLE_SP = 14
+        const val NAV_HEIGHT_DP = 64
+        const val NAV_MARGIN_HORIZONTAL_DP = 24
+        const val NAV_MARGIN_BOTTOM_DP = 12
+        const val NAV_RADIUS_DP = 32
+        const val NAV_ICON_DP = 28
+        const val NAV_LABEL_SP = 13
+        const val CONTENT_BOTTOM_DP = 88
+        const val LIGHT_BACKGROUND = "#F7F7F7"
+        const val LIGHT_SURFACE = "#FFFFFF"
+        const val LIGHT_INK = "#101010"
+        const val LIGHT_SECONDARY = "#686868"
+        const val LIGHT_HEADING = "#8C91A7"
+        const val LIGHT_SEARCH = "#EFEFEF"
+        const val LIGHT_SELECTED = "#E5E5E5"
+        const val LIGHT_ACCENT = "#3979DE"
+    }
+
+    /**
+     * root: vertical, MATCH_PARENT × WRAP_CONTENT in a ScrollView; horizontal padding 12dp,
+     * top padding 0, bottom >=88dp. Do not add another status-bar inset here: the window/main
+     * container must consume it exactly once. This function never changes root padding/insets.
+     * navigation: positioned by caller, 64dp high / horizontal margin24dp / bottom12dp plus
+     * unconsumed navigation inset. Non-home tabs leave space for the caller's real content.
+     * onQuery: save state only; results update locally so typing does not recreate the keyboard.
+     */
+    fun build(
+        activity: Activity,
+        root: LinearLayout,
+        navigation: LinearLayout,
+        query: String,
+        selectedTab: Int,
+        night: Boolean,
+        categories: List<Entry>,
+        features: List<Entry>,
+        onQuery: (String) -> Unit,
+        onEntry: (String) -> Unit,
+        onTab: (Int) -> Unit,
+        accentOverride: Int? = null,
+        selectedOverride: Int? = null
+    ) {
+        fun dp(value: Int) = (value * activity.resources.displayMetrics.density).roundToInt()
+        fun color(light: String, dark: String) = Color.parseColor(if (night) dark else light)
+        val kind = moduleStyle
+        val tokens = ModuleUiStyle.tokens(kind, night)
+        val surface = tokens.surface
+        val ink = tokens.ink
+        val secondary = tokens.secondary
+        val selected = selectedOverride ?: tokens.selected
+        val heading = if (kind == ModuleUiStyle.Kind.MIUIX) color(Styles.LIGHT_HEADING, "#A1A6BA") else secondary
+        val ripple = color("#14000000", "#24FFFFFF")
+        val accent = accentOverride ?: when (kind) {
+            ModuleUiStyle.Kind.WEUI -> color("#07C160", "#5FD98E")
+            ModuleUiStyle.Kind.MATERIAL3 -> color("#6750A4", "#D0BCFF")
+            ModuleUiStyle.Kind.COUI -> color("#2F6FE6", "#9DBFFF")
+            ModuleUiStyle.Kind.MIUIX -> color(Styles.LIGHT_ACCENT, "#8AB4F8")
+            ModuleUiStyle.Kind.SHADCN -> ink
+        }
+        val outlined = kind == ModuleUiStyle.Kind.SHADCN
+        val expressive = kind == ModuleUiStyle.Kind.MATERIAL3
+        fun rounded(fill: Int, radius: Int, stroke: Boolean = false,
+                    asymmetric: Boolean = false, reverse: Boolean = false) = GradientDrawable().apply {
+            setColor(fill)
+            if (asymmetric) {
+                val large = dp(radius).toFloat()
+                val small = dp(10).toFloat()
+                cornerRadii = if (reverse) floatArrayOf(small, small, large, large, small, small, large, large)
+                    else floatArrayOf(large, large, small, small, large, large, small, small)
+            } else cornerRadius = dp(radius).toFloat()
+            if (stroke) setStroke(dp(1).coerceAtLeast(1), tokens.border)
+        }
+        fun feedback(radius: Int) = RippleDrawable(
+            ColorStateList.valueOf(ripple), null, rounded(Color.WHITE, radius)
+        )
+        fun label(value: String, size: Int, textColor: Int) = TextView(activity).apply {
+            text = value
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, size.toFloat())
+            setTextColor(textColor)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+            includeFontPadding = false
+            setPadding(0, 0, 0, 0)
+        }
+
+        root.removeAllViews()
+        root.orientation = LinearLayout.VERTICAL
+        root.setBackgroundColor(tokens.background)
+        root.addView(label("黑耳钉", tokens.titleSp, ink).apply {
+            val compactHeader = kind == ModuleUiStyle.Kind.WEUI || outlined || expressive
+            setPadding(dp(Styles.CARD_INNER_HORIZONTAL_DP), dp(if (compactHeader) 32 else Styles.TITLE_TOP_DP),
+                0, dp(Styles.TITLE_BOTTOM_DP))
+            if (outlined) typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            if (android.os.Build.VERSION.SDK_INT >= 28) setAccessibilityHeading(true)
+        }, LinearLayout.LayoutParams(-1, -2))
+
+        navigation.removeAllViews()
+        navigation.orientation = LinearLayout.HORIZONTAL
+        navigation.gravity = Gravity.CENTER_VERTICAL
+        navigation.elevation = 0f
+        navigation.translationZ = 0f
+        navigation.background = rounded(surface, tokens.navRadiusDp, stroke = outlined)
+        navigation.setPadding(dp(3), dp(3), dp(3), dp(3))
+        navigation.minimumHeight = dp(Styles.NAV_HEIGHT_DP)
+        val tabNames = listOf("实用", "娱乐", "插件", "设置")
+        val tabKinds = listOf(SettingsIcon.Kind.GRID, SettingsIcon.Kind.PLAY, SettingsIcon.Kind.PUZZLE, SettingsIcon.Kind.SETTINGS)
+        tabNames.forEachIndexed { index, name ->
+            val active = index == selectedTab
+            val tabColor = if (active) accent else ink
+            val tab = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                isSelected = active
+                isFocusable = true
+                contentDescription = name
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                background = RippleDrawable(
+                    ColorStateList.valueOf(ripple),
+                    if (active) rounded(selected, tokens.navRadiusDp) else null,
+                    rounded(Color.WHITE, tokens.navRadiusDp)
+                )
+                setOnClickListener { onTab(index) }
+            }
+            val iconSize = if (kind == ModuleUiStyle.Kind.MIUIX) Styles.NAV_ICON_DP else 24
+            tab.addView(SettingsIcon(activity, tabKinds[index], tabColor),
+                LinearLayout.LayoutParams(dp(iconSize), dp(iconSize)))
+            tab.addView(label(name, Styles.NAV_LABEL_SP, tabColor).apply {
+                gravity = Gravity.CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(2) })
+            navigation.addView(tab, LinearLayout.LayoutParams(0, -1, 1f).apply {
+                if (expressive || outlined) { marginStart = dp(2); marginEnd = dp(2) }
+            })
+        }
+        if (selectedTab != 0) return
+
+        val searchBox = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded(tokens.search, tokens.searchRadiusDp, stroke = outlined)
+            setPadding(dp(18), 0, dp(16), 0)
+        }
+        searchBox.addView(SettingsIcon(activity, SettingsIcon.Kind.SEARCH, secondary),
+            LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(14) })
+        val search = EditText(activity).apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_SP,
+                if (kind == ModuleUiStyle.Kind.MIUIX) Styles.SEARCH_HINT_SP.toFloat() else 16f)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+            includeFontPadding = false
+            hint = "搜索功能和插件"
+            contentDescription = "搜索功能和插件"
+            setTextColor(ink)
+            setHintTextColor(secondary)
+            setSingleLine(true)
+            maxLines = 1
+            gravity = Gravity.CENTER_VERTICAL
+            background = null // no host/device EditText underline, tint, inset or default padding
+            backgroundTintList = null
+            setPadding(0, 0, 0, 0)
+            minimumHeight = 0
+            minimumWidth = 0
+            imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+            setText(query)
+            setSelection(text.length)
+        }
+        searchBox.addView(search, LinearLayout.LayoutParams(0, -1, 1f))
+        // Tapping blank space in the pill is also a reliable way to focus the input.
+        searchBox.setOnClickListener {
+            search.requestFocus()
+            val keyboard = activity.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+            keyboard?.showSoftInput(search, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+        }
+        root.addView(searchBox, LinearLayout.LayoutParams(-1, dp(if (expressive) 56 else Styles.SEARCH_HEIGHT_DP)))
+        val section = label(if (query.isBlank()) "实用功能" else "搜索结果", Styles.HEADING_SP, heading).apply {
+            setPadding(dp(Styles.CARD_INNER_HORIZONTAL_DP), dp(Styles.HEADING_TOP_DP), 0, dp(Styles.HEADING_BOTTOM_DP))
+            if (android.os.Build.VERSION.SDK_INT >= 28) setAccessibilityHeading(true)
+        }
+        root.addView(section, LinearLayout.LayoutParams(-1, -2))
+        val card = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            // Expressive uses separated, alternating asymmetric cards instead of a grouped slab.
+            background = if (expressive) null else rounded(surface, tokens.cardRadiusDp, stroke = outlined)
+            clipToOutline = !expressive
+            val inset = if (tokens.divider || expressive) 0 else Styles.CARD_VERTICAL_DP
+            setPadding(0, dp(inset), 0, dp(inset))
+        }
+        root.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(tokens.cardGapDp) })
+
+        fun addEntry(entry: Entry, index: Int) {
+            if (index > 0 && tokens.divider) {
+                card.addView(View(activity).apply {
+                    setBackgroundColor(tokens.border)
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, LinearLayout.LayoutParams(-1, dp(1).coerceAtLeast(1)).apply {
+                    if (!outlined) { marginStart = dp(Styles.CARD_INNER_HORIZONTAL_DP); marginEnd = marginStart }
+                })
+            } else if (index > 0 && tokens.cardGapDp > 0) {
+                card.addView(View(activity).apply {
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, LinearLayout.LayoutParams(-1, dp(tokens.cardGapDp)))
+            }
+            val row = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(tokens.rowHeightDp)
+                setPadding(dp(Styles.CARD_INNER_HORIZONTAL_DP), dp(tokens.rowVerticalDp),
+                    dp(Styles.CARD_INNER_HORIZONTAL_DP), dp(tokens.rowVerticalDp))
+                background = if (expressive) RippleDrawable(
+                    ColorStateList.valueOf(ripple),
+                    rounded(surface, tokens.cardRadiusDp, asymmetric = true, reverse = index % 2 != 0),
+                    rounded(Color.WHITE, tokens.cardRadiusDp, asymmetric = true, reverse = index % 2 != 0)
+                ) else feedback(if (tokens.divider) 0 else tokens.cardRadiusDp)
+                isFocusable = true
+                contentDescription = if (entry.subtitle.isBlank()) entry.title else "${entry.title}，${entry.subtitle}"
+                setOnClickListener { onEntry(entry.id) }
+            }
+            if (expressive) row.addView(label((index + 1).toString(), 14, accent).apply {
+                gravity = Gravity.CENTER
+                background = rounded(selected, 18)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(12) })
+            val labels = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                addView(label(entry.title, tokens.rowTitleSp, ink).apply {
+                    if (outlined || expressive) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                }, LinearLayout.LayoutParams(-1, -2))
+                if (entry.subtitle.isNotBlank()) addView(label(entry.subtitle, Styles.ROW_SUBTITLE_SP, secondary),
+                    LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(1) })
+            }
+            row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(12) })
+            row.addView(SettingsIcon(activity, SettingsIcon.Kind.CHEVRON, secondary).apply {
+                if (kind == ModuleUiStyle.Kind.COUI) {
+                    background = rounded(tokens.search, 14)
+                    setPadding(dp(5), dp(5), dp(5), dp(5))
+                }
+            }, LinearLayout.LayoutParams(dp(if (kind == ModuleUiStyle.Kind.COUI) 28 else 20),
+                dp(if (kind == ModuleUiStyle.Kind.COUI) 28 else 20)))
+            card.addView(row, LinearLayout.LayoutParams(-1, -2))
+        }
+        fun results(value: String) {
+            val needle = value.trim()
+            section.text = if (needle.isEmpty()) "实用功能" else "搜索结果"
+            card.removeAllViews()
+            val entries = if (needle.isEmpty()) categories else features.filter {
+                it.title.contains(needle, ignoreCase = true) || it.subtitle.contains(needle, ignoreCase = true)
+            }
+            entries.forEachIndexed { index, entry -> addEntry(entry, index) }
+            if (entries.isEmpty()) card.addView(label(
+                if (needle.isEmpty()) "暂无可用功能" else "没有匹配的功能", Styles.ROW_SUBTITLE_SP, secondary
+            ).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                minHeight = dp(tokens.rowHeightDp)
+                if (expressive) background = rounded(surface, tokens.cardRadiusDp, asymmetric = true)
+                setPadding(dp(Styles.CARD_INNER_HORIZONTAL_DP), dp(tokens.rowVerticalDp),
+                    dp(Styles.CARD_INNER_HORIZONTAL_DP), dp(tokens.rowVerticalDp))
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
+        results(query)
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val value = s?.toString().orEmpty()
+                results(value)
+                onQuery(value)
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+        search.setOnEditorActionListener { _, action, _ ->
+            if (action == EditorInfo.IME_ACTION_SEARCH) {
+                results(search.text.toString())
+                val keyboard = activity.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+                keyboard?.hideSoftInputFromWindow(search.windowToken, 0)
+                true
+            } else false
+        }
+    }
+}

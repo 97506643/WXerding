@@ -1,0 +1,6 @@
+{
+  "overlays/v8080/app/src/main/java/com/luckycry/blackearstud/core/GroupMonitorRules.kt": "16e108e1fdb764fd9a4779ed7dd37d6c169a26c696f353ca380ad7bd6b52f677",
+  "overlays/v8080/app/src/main/java/com/luckycry/blackearstud/xposed/GroupMonitorRuntime.kt": "5a696a71e50b3d0dff2787ffe031db94d2dec2d0e1a098b9ea27cbe7cff3b4e2",
+  "overlays/v8081/app/src/main/java/com/luckycry/blackearstud/core/GroupMonitorRules.kt": "16e108e1fdb764fd9a4779ed7dd37d6c169a26c696f353ca380ad7bd6b52f677",
+  "overlays/v8081/app/src/main/java/com/luckycry/blackearstud/xposed/GroupMonitorRuntime.kt": "05bb5d9c3fabcc07b8461ba2f6124536d3a532b1197a43564d8a4c9bbeb995d7"
+}

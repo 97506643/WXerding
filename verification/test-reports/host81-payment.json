@@ -1,0 +1,77 @@
+{
+  "passed": true,
+  "bindingCount": 170,
+  "classCount": 74,
+  "parserDirectBindings": 121,
+  "explicitDynamicBindings": 49,
+  "parserHandledSites": [
+    {
+      "file": "PaymentDetailsRuntime.kt",
+      "line": 56,
+      "coverage": "two h6/x5 response declarations"
+    },
+    {
+      "file": "PaymentPacketRuntime.kt",
+      "line": 119,
+      "coverage": "o6 constructor"
+    },
+    {
+      "file": "PaymentPacketRuntime.kt",
+      "line": 120,
+      "coverage": "n6 constructor"
+    },
+    {
+      "file": "PaymentPacketRuntime.kt",
+      "line": 121,
+      "coverage": "h6/i6 constructors"
+    },
+    {
+      "file": "PaymentPacketRuntime.kt",
+      "line": 140,
+      "coverage": "n6/o6/h6/i6 callbacks"
+    },
+    {
+      "file": "PaymentPacketRuntime.kt",
+      "line": 196,
+      "coverage": "two receive UI button fields"
+    },
+    {
+      "file": "PaymentPacketRuntime.kt",
+      "line": 197,
+      "coverage": "two receive UI initializers"
+    },
+    {
+      "file": "PaymentPacketRuntime.kt",
+      "line": 203,
+      "coverage": "two receive UI scene callbacks"
+    },
+    {
+      "file": "PaymentPacketRuntime.kt",
+      "line": 581,
+      "coverage": "field(activity,\"o\") hierarchy helper covered by exact receive UI button declarations"
+    },
+    {
+      "file": "PaymentSoundPicker.kt",
+      "line": 69,
+      "coverage": "MMActivity/LauncherUI onActivityResult"
+    },
+    {
+      "file": "PaymentTransferRuntime.kt",
+      "line": 75,
+      "coverage": "remittance n0/h1 callbacks"
+    },
+    {
+      "file": "PaymentVoiceResultObserver80.kt",
+      "line": 59,
+      "coverage": "16 exact record/task field helper callers"
+    },
+    {
+      "file": "PaymentVoiceResultObserver80.kt",
+      "line": 81,
+      "coverage": "ordinary insert and compat insertOrThrow"
+    }
+  ],
+  "unresolved": [],
+  "failures": [],
+  "scope": "Declared owner/prototype/type/access/static plus frozen payment source; offline substitutes only"
+}

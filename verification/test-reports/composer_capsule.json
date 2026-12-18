@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "scope": "Exact runtime and ModuleColorOptions sources; JVM-only Android/view/overlay/layout/API substitutes, plus Android37/API102 signature compilation. No device, rendering, WeChat, or business execution.",
+  "results": [
+    {
+      "host": "v8080",
+      "target": "generated",
+      "sourceHashes": {
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/xposed/ChatQuickBarRuntime.kt": "13efecab37b48fa6814a71b9d76d3ff2fdf345fca914197fcdb1911e6c762176",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ModuleColorOptions.kt": "9965937e3798bdf8fc30409450ee7387c6af1d127df6bf1b9ea8cb2b900b1b3e",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ModuleTheme.kt": "faafb275af1e97361af130bb2d99bdcf65a092f7b527540de8a11161adeb04d9",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ChatQuickActionOptions.kt": "501156561963070adfd47e9dc2275de4336c1dccb022489a07ae1405ebf8e1e1",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/WechatThemeOptions.kt": "40b774672145a49da7c530e1ee1127889a30b7d7e22b8e48b39f0988442da6db"
+      },
+      "assertions": 253,
+      "jvmAssertions": 253,
+      "actualSdk": "Android37/API102",
+      "productionBytesUnchanged": true
+    },
+    {
+      "host": "v8081",
+      "target": "generated",
+      "sourceHashes": {
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/xposed/ChatQuickBarRuntime.kt": "bc8a0d792facba420cdc22ecd7379e5e862b86ac482d22bc1aa14419f2d8cca1",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ModuleColorOptions.kt": "60c2d831c7f794c764d42cbb0de05ba8ded8c5e165c84955cdc8c9687c7a8ae7",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ModuleTheme.kt": "d7fe9fc6cc423f98d18f0269d80195b5f162ec2dba8b10f6b0aae9063c08a460",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ChatQuickActionOptions.kt": "eb3b24cb7e443e9279b15b9cf509a67c10d124e052b7d4287adeff902ec33d81",
+        "/root/workspace/BlackEarStud-8081-adapt/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/WechatThemeOptions.kt": "b91c0fc9feb99cecadcc1f64ce6bf6e5333b57f4904f7023583e85aaeaaf8aba"
+      },
+      "assertions": 253,
+      "jvmAssertions": 253,
+      "actualSdk": "Android37/API102",
+      "productionBytesUnchanged": true
+    }
+  ]
+}
