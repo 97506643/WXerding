@@ -12,8 +12,15 @@ import sys
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--report', type=Path, required=True)
+p.add_argument('--apk', type=Path, help='APK to verify; defaults to the current Gradle debug output')
 p.add_argument('--cache', type=Path, default=Path('/root/workspace/blackearstud-build-env/gradle-user/caches/modules-2/files-2.1'))
 p.add_argument('--android-jar', type=Path, default=Path('/root/workspace/blackearstud-build-env/sdk/platforms/android-37/android.jar'))
+p.add_argument('--apk8080', type=Path, default=Path('/root/workspace/reverse8080/weixin8080android3220_arm64.apk'))
+p.add_argument('--apk8081', type=Path, default=Path('/sdcard/Download/QuarkDownloads/weixin8081android3240_0x28005130_arm64.apk'))
+p.add_argument('--expected-signer-sha256', default='5609181c775a2189890a695a713c6cc39537a19ed97ab3a403b04a26eb022a32',
+                help='Expected APK signer; defaults to production-release certificate')
+p.add_argument('--skip-host-native-sample-checks', action='store_true',
+                help='Skip two legacy ABI checks when their exact pinned host APK sample is unavailable')
 a = p.parse_args()
 root = Path(__file__).resolve().parents[1]
 assert not a.report.exists()
@@ -36,6 +43,7 @@ negative_root = root / 'tests/reference-rc32'
 for name, digest in json.loads((negative_root / 'SOURCE_SHA256.json').read_text()).items():
     assert hashlib.sha256((negative_root / name).read_bytes()).hexdigest() == digest, ('Negative control changed', name)
 parts = []
+skipped = []
 
 def run(name, args):
     print('UNIFIED_CHECK', name, flush=True)
@@ -76,8 +84,17 @@ assert browser['passed'] and browser['target'] == 'generated' and len(browser['h
 run('nickname-priority-and-both-notice-formats', [sys.executable, 'tests/verify-monitor-nicknames.py', '--report', str(report_path('nicknames'))])
 nicknames = json.loads(report_path('nicknames').read_text())
 assert nicknames['passed'] and len(nicknames['results']) == 2 and all(x['target'] == 'generated' for x in nicknames['results'])
-run('both-host-native-monitor-abi', [sys.executable, 'tests/verify-group-monitor-native.py', '--report', str(report_path('native'))])
-run('both-host-existing-database-nickname-abi', [sys.executable, 'tests/verify-monitor-nickname-native.py', '--report', str(report_path('name_native'))])
+if a.skip_host_native_sample_checks:
+    reason = 'Skipped because --skip-host-native-sample-checks was used: the exact pinned WeChat 8.0.80 host APK sample is unavailable in this workspace.'
+    skipped.extend([
+        {'name':'both-host-native-monitor-abi', 'reason':reason},
+        {'name':'both-host-existing-database-nickname-abi', 'reason':reason},
+    ])
+else:
+    run('both-host-native-monitor-abi', [sys.executable, 'tests/verify-group-monitor-native.py', '--apk8080', str(a.apk8080),
+        '--apk8081', str(a.apk8081), '--report', str(report_path('native'))])
+    run('both-host-existing-database-nickname-abi', [sys.executable, 'tests/verify-monitor-nickname-native.py', '--apk8080', str(a.apk8080),
+        '--apk8081', str(a.apk8081), '--report', str(report_path('name_native'))])
 run('composer-capsule-stroke-and-color', [sys.executable, 'tests/verify-composer-capsule.py', '--report', str(report_path('composer_capsule'))])
 capsule = json.loads(report_path('composer_capsule').read_text())
 assert capsule['passed'] and len(capsule['results']) == 2 and all(x['target'] == 'generated' for x in capsule['results'])
@@ -86,11 +103,16 @@ recall_prompt = json.loads(report_path('recall_prompt').read_text())
 recall_hosts = recall_prompt['results']
 assert recall_prompt['passed'] and sorted(x['host'] for x in recall_hosts) == ['v8080', 'v8081']
 assert all(x['productionBytesUnchanged'] and x['jvmAssertions'] > 0 and x['staticChecks'] > 0 for x in recall_hosts)
-apk = root / 'app/build/outputs/apk/debug/app-debug.apk'
-run('complete-apk-and-signature', [sys.executable, 'tests/verify-apk.py', str(apk)])
+apk = (a.apk or (root / 'app/build/outputs/apk/debug/app-debug.apk')).resolve()
+run('complete-apk-and-signature', [sys.executable, 'tests/verify-apk.py', str(apk),
+    '--expected-signer-sha256', a.expected_signer_sha256])
 run('all-engine-classes-and-native-row-assets', [sys.executable, 'tests/verify-packaged-engines.py', '--apk', str(apk), '--report', str(report_path('packaged'))])
-value = {'version':'0.6.13-rc35', 'versionCode':65, 'passed':len(parts) == 16 and all(x['exitCode'] == 0 for x in parts),
+value = {'version':'0.6.13-rc35', 'versionCode':65, 'apk':str(apk),
+         'apkSha256':hashlib.sha256(apk.read_bytes()).hexdigest(),
+         'passed':len(parts) + len(skipped) == 16 and all(x['exitCode'] == 0 for x in parts),
          'checks':parts, 'productionInputs':len(expected), 'productionUnchanged':inputs() == expected,
+         'skippedChecks':skipped,
+         'expectedSignerSha256':a.expected_signer_sha256.lower(),
          'historicalUnchangedBaselineSuites':85, 'generatedRuntimeSuites':10,
          'effectiveMonitorHosts':2, 'effectiveMonitorAssertions':sum(x['assertions'] for x in monitor['results']),
          'renderTimingAssertions':sum(x['assertions'] for x in render['results']),

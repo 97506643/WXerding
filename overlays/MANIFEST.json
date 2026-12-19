@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "Native interface styles, independent colors, multiline-safe composer borders, RC35 recall prompts and RC34 monitor/browser features",
+  "scope": "Native interface styles, independent colors, multiline-safe composer borders, RC35 recall prompts, RC34 monitor/browser features, and independent Moments swipe-menu settings with parent-safe gesture routing",
   "files": {
     "v8080/app/src/main/java/com/luckycry/blackearstud/core/GroupMonitorRules.kt": {
       "sha256": "9972695938cd011bbcd90e46cbeab01bcacf266bc2399f7b7cdd1a7f5ac3059d",
@@ -15,7 +15,7 @@
       "baselineSha256": "584fb648d3992d2db0729c8580fe2e84afb57c934a27b008be621ced007ab8a8"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/config/HostSettingsStore.kt": {
-      "sha256": "d8666805ebbc7a2e4a0adc7ca3a7dd0eb8dabf7c1abcf0716c8452ba3f0b31e1",
+      "sha256": "8b682427a966f5ad4f4d1c126410868a5fb3f069b8ac763057df5859e1540433",
       "baselineSha256": "e7a3b63dc6a274e0b1b37c37526a8377e1db669277831b98141499b6859d7ba5"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt": {
@@ -23,7 +23,7 @@
       "baselineSha256": "5be3265443ded01ef40b3409e78c5b81e115abcf240ebd3263bb937283a2b818"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "8457a57b4719998be10aade24c203c139e3d13a715ff1e2b00fc6db2bd18199b",
+      "sha256": "320c16a7716ad4dbb4de3c700a056c8c4b8c586b2ee821199b4220949b917136",
       "baselineSha256": "bb5004c66991a306c5784463cadb16b8f9fc6beccd0e1aa25f33ba36a81060f7"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/ModuleColorForm.kt": {
@@ -43,7 +43,7 @@
       "baselineSha256": "3a01430167abd56ac0415a227b88bd6b2ca0984a4a7b6141b89e9f71e3bd3b6f"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/BlackEarStudModule.kt": {
-      "sha256": "05a6f3bd7e075947592605cea74999a98f442c04c2ee3dbd3718b5e601e5df1a",
+      "sha256": "a35167e68b55c60e0e0096566ffd10822dc480a3835efc0817f4617e87ad6d9b",
       "baselineSha256": "1d9514e69e55e74236fb76dee97301c4094ec7282318976ae805d91dbbc282d8"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/ChatQuickBarRuntime.kt": {
@@ -62,6 +62,18 @@
       "sha256": "378a5ad83423667c290a3060f7aec314b3c7eff5bb663253f5da34b4b216abdb",
       "baselineSha256": "11df27e248a90ff647d0f4dec9a9e32998ed6a2254b8345d3fac94a60f4e8fc2"
     },
+    "v8080/app/src/main/java/com/luckycry/blackearstud/config/MomentsOptions.kt": {
+      "sha256": "63a9a70209f706d8b6e8fd154c49c6702f29316b9a175003dc4248363f145ea6",
+      "baselineSha256": "9fbcd54ec5148f97134a47b6a5cc05371e7fe568c6deea90489fd6f69157713d"
+    },
+    "v8080/app/src/main/java/com/luckycry/blackearstud/ui/MomentsForm.kt": {
+      "sha256": "c0feec57eddc5ab6d5b083d1c3fafdb3f5297121597f3f36ca9a63941798b76a",
+      "baselineSha256": "ad3464e8e3ca4b5084aa1ee4fb5cc54d2156f556fdb255c9cf5411c4a4ca7e19"
+    },
+    "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/MomentsFakeLikeRuntime.kt": {
+      "sha256": "dc1ecbb64c4c53cb78fe3712a019012baa07901f4a1802b835f6bc7fbaa7b821",
+      "baselineSha256": "8647dca0f97db3bd9df00fba601b829f0a4d243d0b483ed828475deec51de61d"
+    },
     "v8081/app/src/main/java/com/luckycry/blackearstud/core/GroupMonitorRules.kt": {
       "sha256": "9972695938cd011bbcd90e46cbeab01bcacf266bc2399f7b7cdd1a7f5ac3059d",
       "baselineSha256": "30c63b98e76ecd45a7c937900317dc3a58234a6bad446fd075ecbc3cb594e2a3"
@@ -75,7 +87,7 @@
       "baselineSha256": "584fb648d3992d2db0729c8580fe2e84afb57c934a27b008be621ced007ab8a8"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/config/HostSettingsStore.kt": {
-      "sha256": "d8666805ebbc7a2e4a0adc7ca3a7dd0eb8dabf7c1abcf0716c8452ba3f0b31e1",
+      "sha256": "8b682427a966f5ad4f4d1c126410868a5fb3f069b8ac763057df5859e1540433",
       "baselineSha256": "e7a3b63dc6a274e0b1b37c37526a8377e1db669277831b98141499b6859d7ba5"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt": {
@@ -83,7 +95,7 @@
       "baselineSha256": "5be3265443ded01ef40b3409e78c5b81e115abcf240ebd3263bb937283a2b818"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "e0619a0d5f1d44f66d4a257dafa774891a1409224369fbfb868c1650f2cfb48e",
+      "sha256": "349003ad6eb4520e70cb00ec294b2007e16613eb1c9492e869f0153618169d71",
       "baselineSha256": "70871a7c9b953997d28e5ce73fad9abeae590bee5a12503c1b8f7f0d83371dc1"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/ModuleColorForm.kt": {
@@ -103,7 +115,7 @@
       "baselineSha256": "3a01430167abd56ac0415a227b88bd6b2ca0984a4a7b6141b89e9f71e3bd3b6f"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/BlackEarStudModule.kt": {
-      "sha256": "1f221b88f09af117ec0fe7fd83696781a496abf459eb1f23f614ae24de762627",
+      "sha256": "97bad1fe4d3bd9ceab981cd4e9a18c91e81920c1d7c6673a76c8dc32b1ac70c7",
       "baselineSha256": "62e6f062b4a7c0a8a5e51c2e229b1aad43edd3e8982ba61aa8ed5f47247a3d4c"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/ChatQuickBarRuntime.kt": {
@@ -121,6 +133,18 @@
     "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/ChatRowRuntime.kt": {
       "sha256": "389461e60ca613720c785c5c85286f180efdf9c6dffa55ff67115cd8816b2b3f",
       "baselineSha256": "5029d1e4ab245eb302e225454f15fc6f289faa79630f1954d54d6f63130aa366"
+    },
+    "v8081/app/src/main/java/com/luckycry/blackearstud/config/MomentsOptions.kt": {
+      "sha256": "63a9a70209f706d8b6e8fd154c49c6702f29316b9a175003dc4248363f145ea6",
+      "baselineSha256": "9fbcd54ec5148f97134a47b6a5cc05371e7fe568c6deea90489fd6f69157713d"
+    },
+    "v8081/app/src/main/java/com/luckycry/blackearstud/ui/MomentsForm.kt": {
+      "sha256": "c0feec57eddc5ab6d5b083d1c3fafdb3f5297121597f3f36ca9a63941798b76a",
+      "baselineSha256": "ad3464e8e3ca4b5084aa1ee4fb5cc54d2156f556fdb255c9cf5411c4a4ca7e19"
+    },
+    "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/MomentsFakeLikeRuntime.kt": {
+      "sha256": "0d98ae3eaf9a6bc9d1a84a76a07501d2493af3494888fae53542e2ea32991349",
+      "baselineSha256": "3c9c8a3ee2ceb13d23d4223e0d7edc7ea1c54d1184146e75991fff5d181cec89"
     }
   }
 }

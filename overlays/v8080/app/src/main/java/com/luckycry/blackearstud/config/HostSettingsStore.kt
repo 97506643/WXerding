@@ -25,7 +25,8 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
         private val booleanKeys = FeatureOptions.booleanKeys + setOf(
             BlackEarStudSettings.KEY_UNFOLD_LONG_TEXT, BlackEarStudSettings.KEY_GAME_EMOJI_ENABLED,
             WechatThemeOptions.KEY_ENABLED, WechatThemeOptions.KEY_LIQUID_BOTTOM_BAR, WechatThemeOptions.KEY_LIQUID_REFRACTION, WechatThemeOptions.KEY_CHAT_QUICK_BAR,
-            WebMenuOptions.KEY_JD_FIRST, WebMenuOptions.KEY_BROWSER_JD_FIRST, WebMenuOptions.KEY_COPY_FIRST, MomentsTimeOptions.KEY_ENABLED)
+            WebMenuOptions.KEY_JD_FIRST, WebMenuOptions.KEY_BROWSER_JD_FIRST, WebMenuOptions.KEY_COPY_FIRST,
+            MomentsTimeOptions.KEY_ENABLED, MomentsOptions.KEY_FAKE_SWIPE_MENU)
     }
 
     private val lock = Any()
@@ -426,6 +427,7 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
         FeatureOptions.fromPreferences(preferences).writeTo(this)
         MemberTitleOptions.fromPreferences(preferences).writeTo(this)
         MomentsOptions.fromPreferences(preferences).writeTo(this)
+        putBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, preferences.getBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, false))
         RecallStyleOptions.fromPreferences(preferences).writeTo(this)
         putString(ModuleTheme.KEY, preferences.getString(ModuleTheme.KEY, ModuleTheme.DEFAULT))
         putBoolean(WechatThemeOptions.KEY_ENABLED, preferences.getBoolean(WechatThemeOptions.KEY_ENABLED, false))

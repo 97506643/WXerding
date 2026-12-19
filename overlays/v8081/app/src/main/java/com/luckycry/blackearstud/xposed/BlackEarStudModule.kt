@@ -188,13 +188,13 @@ class BlackEarStudModule : XposedModule() {
             WebMenuOptions.browserJdFirst(store.preferences))
         runCatching {
             val manager = WechatThemeManager(this, host, store.preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }
             val backgrounds = WechatThemeBackgroundRuntime(this, manager::snapshot) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }
             val chat = WechatThemeChatRuntime(this, manager::snapshot) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }
             backgrounds.install(host.classLoader)
             chat.install(host.classLoader)
@@ -205,12 +205,12 @@ class BlackEarStudModule : XposedModule() {
         }.onFailure { log(Log.ERROR, TAG, "wechat_theme.install_failed", it) }
         runCatching {
             WechatLiquidBottomBarRuntime(this, host, store.preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); liquidBottomBarRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "liquid_bottom_bar.install_failed", IllegalStateException(it.javaClass.name)) }
         runCatching {
             ChatQuickBarRuntime(this, host, store.preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); chatQuickBarRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "chat_quick_bar.install_failed", IllegalStateException(it.javaClass.name)) }
         runCatching {
@@ -221,7 +221,7 @@ class BlackEarStudModule : XposedModule() {
                 apk.getInputStream(asset).use { it.readBytes() }
             }
             WechatSettingsEntry(this, bytes, host.classLoader) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { entry -> entry.install(); settingsEntry = entry }
         }.onFailure { log(Log.ERROR, TAG, "settings.install_failed", it) }
         runCatching { installLongTextHook(host.classLoader) }
@@ -234,16 +234,16 @@ class BlackEarStudModule : XposedModule() {
         }.onFailure { log(Log.ERROR, TAG, "games.install_failed", it) }
         runCatching {
             CameraScanRuntime(this, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); cameraRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "camera.install_failed", it) }
         runCatching {
             val access = ChatMessageAccess(host.classLoader)
             val ledger = RecallLedger(host, access::keyOf) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }
             val rows = ChatRowRuntime(this, host, preferences, access, ledger::actorFor) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }
             rows.install(host.classLoader)
             ledger.onChanged(rows::refreshVisible)
@@ -253,103 +253,103 @@ class BlackEarStudModule : XposedModule() {
             // installation: the retained message must have a visible marker.
             runCatching {
                 AntiRecallRuntime(this, host, preferences, ledger::record) { message, error ->
-                    log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                    ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
                 }.also { runtime -> runtime.install(host.classLoader); recallRuntime = runtime }
             }.onFailure { log(Log.ERROR, TAG, "antirecall.install_failed", it) }
         }.onFailure { log(Log.ERROR, TAG, "chat_row.install_failed", it) }
         runCatching {
             RoundAvatarRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); avatarRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "avatar.install_failed", it) }
         runCatching {
             GroupHistoryRuntime(this, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); historyRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "history.install_failed", it) }
         runCatching {
             ProfileIdRuntime(this, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); profileIdRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "profile_id.install_failed", it) }
         runCatching {
             FriendAddedTimeRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); friendAddedTimeRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "friend_added_time.install_failed", it) }
         runCatching {
             GroupMonitorRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); monitorRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "monitor.install_failed", it) }
         runCatching {
             PlusMenuEntry(this, { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }, HostSettingsScreen::show, preferences).also { entry -> entry.install(host.classLoader); plusEntry = entry }
         }.onFailure { log(Log.ERROR, TAG, "plus_entry.install_failed", it) }
         runCatching {
             DisablePatRuntime(this, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); disablePatRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "disable_pat.install_failed", it) }
         runCatching {
             InviteDetailsRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); inviteDetailsRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "invite_details.install_failed", it) }
         runCatching {
             MemberTitleRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); memberTitleRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "member_title.install_failed", it) }
         runCatching {
             MomentsPostNotifyRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); momentsNotifyRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "momentsNotifyRuntime.install_failed", it) }
         runCatching {
             MomentsRetentionRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); momentsRetentionRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "momentsRetentionRuntime.install_failed", it) }
         runCatching {
             MomentsDetailedTimeRuntime(this, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); momentsTimeRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "moments_time.install_failed", IllegalStateException(it.javaClass.name)) }
         runCatching {
             MomentsAdsRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); momentsAdsRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "momentsAdsRuntime.install_failed", it) }
         runCatching {
             MomentsFakeLikeRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); momentsFakeRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "momentsFakeRuntime.install_failed", it) }
         runCatching {
             LocalMessageEditRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); localMessageEditRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "localMessageEditRuntime.install_failed", it) }
         runCatching {
             ArticleAdsRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); articleAdsRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "article_ads.install_failed", it) }
         runCatching {
             AutoVoiceTextRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); autoVoiceTextRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "autoVoiceTextRuntime.install_failed", it) }
         runCatching {
             AutoOriginalImageRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); autoOriginalImageRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "autoOriginalImageRuntime.install_failed", it) }
         runCatching {
             NoTypingStatusRuntime(this, host, preferences) { message, error ->
-                log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); noTypingStatusRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "noTypingStatusRuntime.install_failed", it) }
         installPayments(host, store)

@@ -4,6 +4,9 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.app.Application
 import android.app.Dialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
@@ -22,6 +25,8 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.view.Gravity
+import com.luckycry.blackearstud.xposed.MomentsSwipeDiagnostics
+import com.luckycry.blackearstud.xposed.ModuleRuntimeLogs
 import com.luckycry.blackearstud.xposed.RuntimeDiagnostics
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -91,10 +96,10 @@ object HostSettingsScreen {
     }
 
     private enum class Page(val title: String) {
-        HOME("黑耳钉"), PAYMENT("红包转账"),
+        HOME("黑耳钉"), PAYMENT("红包转账"), MODULE_LOGS("模块日志"),
         MODULE_ACCENT(ModuleColorForm.Field.ACCENT.title), SWITCH_TRACK(ModuleColorForm.Field.TRACK.title),
         COMPOSER_CAPSULE(ModuleColorForm.Field.COMPOSER_CAPSULE.title),
-        MOMENTS_TIME_COLOR("发布时间颜色"), MOMENTS("朋友圈"), MOMENTS_NOTIFY("朋友圈发布通知"), MOMENTS_RETENTION("朋友圈防撤回"), MOMENTS_FAKE("朋友圈伪集赞"), MOMENTS_ADS("去除朋友圈广告"), LOCAL_MESSAGE_EDIT("修改聊天记录"), CHAT("聊天"), OTHER("其他"), BEAUTY("美化"), GROUP("群聊"), CONTACTS("联系人"), PROFILE_ID("显示好友/群聊 ID"), OPEN_DETAILS("打开详情"), FRIEND_ADDED_TIME("展示添加好友时间"),
+        MOMENTS_TIME_COLOR("发布时间颜色"), MOMENTS("朋友圈"), MOMENTS_NOTIFY("朋友圈发布通知"), MOMENTS_RETENTION("朋友圈防撤回"), MOMENTS_FAKE("朋友圈伪集赞"), MOMENTS_SWIPE_MENU("朋友圈左滑菜单"), MOMENTS_ADS("去除朋友圈广告"), LOCAL_MESSAGE_EDIT("修改聊天记录"), CHAT("聊天"), OTHER("其他"), BEAUTY("美化"), GROUP("群聊"), CONTACTS("联系人"), PROFILE_ID("显示好友/群聊 ID"), OPEN_DETAILS("打开详情"), FRIEND_ADDED_TIME("展示添加好友时间"),
         ROUND_AVATAR("圆形头像"), WECHAT_THEME("微信主题"), GROUP_HISTORY("历史发言记录"), GROUP_MONITOR("群员监控"), INVITE_DETAILS("邀请详情"), MEMBER_TITLE("群员头衔"),
         CHAT_QUICK_ACTIONS("聊天快捷项"), CHAT_QUICK_ACTIONS_PERSONAL("个人聊天快捷项"), CHAT_QUICK_ACTIONS_GROUP("群聊快捷项"),
         ANTI_RECALL("消息防撤回"), MESSAGE_TIME("消息显示时间"), TIME_OPTIONS("时间显示样式"),
@@ -103,6 +108,7 @@ object HostSettingsScreen {
             ANTI_RECALL, MESSAGE_TIME, UNFOLD, DISABLE_PAT, LOCAL_MESSAGE_EDIT, AUTO_VOICE_TEXT, AUTO_ORIGINAL_IMAGE, NO_TYPING_STATUS, CHAT_QUICK_ACTIONS -> CHAT
             CHAT_QUICK_ACTIONS_PERSONAL, CHAT_QUICK_ACTIONS_GROUP -> CHAT_QUICK_ACTIONS
             MODULE_ACCENT, SWITCH_TRACK -> HOME
+            MODULE_LOGS -> HOME
             COMPOSER_CAPSULE -> BEAUTY
             MOMENTS_TIME_COLOR -> MOMENTS
             TIME_OPTIONS -> MESSAGE_TIME
@@ -110,7 +116,7 @@ object HostSettingsScreen {
             ROUND_AVATAR, WECHAT_THEME -> BEAUTY
             GROUP_HISTORY, GROUP_MONITOR, INVITE_DETAILS, MEMBER_TITLE -> GROUP
             PROFILE_ID, OPEN_DETAILS, FRIEND_ADDED_TIME -> CONTACTS
-            MOMENTS_NOTIFY, MOMENTS_RETENTION, MOMENTS_FAKE, MOMENTS_ADS -> MOMENTS
+            MOMENTS_NOTIFY, MOMENTS_RETENTION, MOMENTS_FAKE, MOMENTS_SWIPE_MENU, MOMENTS_ADS -> MOMENTS
             CHAT, OTHER, BEAUTY, GROUP, CONTACTS, MOMENTS, PAYMENT -> HOME
             HOME -> HOME
         }
@@ -139,7 +145,8 @@ object HostSettingsScreen {
         val momentsTimeLight: String = "#737373",
         val momentsTimeDark: String = "#AAAAAA",
         val personalQuickActions: String = ChatQuickActionOptions.encode(ChatQuickActionOptions.default(ChatQuickActionOptions.Kind.PERSONAL)),
-        val groupQuickActions: String = ChatQuickActionOptions.encode(ChatQuickActionOptions.default(ChatQuickActionOptions.Kind.GROUP))
+        val groupQuickActions: String = ChatQuickActionOptions.encode(ChatQuickActionOptions.default(ChatQuickActionOptions.Kind.GROUP)),
+        val momentsSwipeMenu: Boolean = false
     ) {
         companion object {
             fun read(bundle: Bundle) = State(
@@ -170,7 +177,8 @@ object HostSettingsScreen {
                 ChatQuickActionOptions.encode(ChatQuickActionOptions.read(ChatQuickActionOptions.Kind.PERSONAL,
                     bundle.getString(ChatQuickActionOptions.KEY_PERSONAL))),
                 ChatQuickActionOptions.encode(ChatQuickActionOptions.read(ChatQuickActionOptions.Kind.GROUP,
-                    bundle.getString(ChatQuickActionOptions.KEY_GROUP))))
+                    bundle.getString(ChatQuickActionOptions.KEY_GROUP))),
+                bundle.getBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, false))
         }
     }
 
@@ -386,6 +394,7 @@ object HostSettingsScreen {
             when (page) {
                 Page.HOME -> Unit
                 Page.PAYMENT -> paymentCategory()
+                Page.MODULE_LOGS -> moduleLogsPage()
                 Page.MODULE_ACCENT -> colorEditor(ModuleColorForm.Field.ACCENT, state.colors.accent)
                 Page.SWITCH_TRACK -> colorEditor(ModuleColorForm.Field.TRACK, state.colors.track)
                 Page.COMPOSER_CAPSULE -> colorEditor(ModuleColorForm.Field.COMPOSER_CAPSULE, state.colors.composerCapsule)
@@ -394,6 +403,12 @@ object HostSettingsScreen {
                 Page.MOMENTS_NOTIFY -> momentsPage(MomentsForm.Section.NOTIFY, state.features.momentsNotify, FeatureOptions.KEY_MOMENTS_NOTIFY)
                 Page.MOMENTS_RETENTION -> momentsPage(MomentsForm.Section.RETENTION, state.features.momentsRetention, FeatureOptions.KEY_MOMENTS_RETENTION)
                 Page.MOMENTS_FAKE -> momentsPage(MomentsForm.Section.FAKE_LIKE, state.features.momentsFakeLike, FeatureOptions.KEY_MOMENTS_FAKE_LIKE)
+                Page.MOMENTS_SWIPE_MENU -> {
+                    toggle("左滑打开赞/评论菜单", state.momentsSwipeMenu, MomentsOptions.KEY_FAKE_SWIPE_MENU)
+                    note("在普通动态内容区内向左滑，转发到该动态“…”按钮原有的点击回调以打开微信原生赞/评论菜单；竖向拖动继续滚动，不会直接点赞。开关即时保存，与伪集赞开关和选项分开。")
+                    note("本机诊断（自安装起累计，含微信重启前本次进程）：" + MomentsSwipeDiagnostics.summary())
+                    button("刷新诊断", !busy) { render() }
+                }
                 Page.MOMENTS_ADS -> momentsPage(MomentsForm.Section.ADS, state.features.momentsAds, FeatureOptions.KEY_MOMENTS_ADS)
                 Page.LOCAL_MESSAGE_EDIT -> {
                     toggle("修改聊天记录", state.features.localMessageEdit, FeatureOptions.KEY_LOCAL_MESSAGE_EDIT)
@@ -511,10 +526,10 @@ object HostSettingsScreen {
         private fun renderHome(activity: Activity, root: LinearLayout) {
             val navigation = homeNavigation ?: return
             val categories = listOf(SettingsHome.Entry("联系人", "3 项功能", "CONTACTS"), SettingsHome.Entry("聊天", "9 项功能", "CHAT"), SettingsHome.Entry("群聊", "4 项功能", "GROUP"),
-                SettingsHome.Entry("朋友圈", "5 项功能", "MOMENTS"), SettingsHome.Entry("红包转账", "5 项功能", "PAYMENT"), SettingsHome.Entry("美化", "5 项功能", "BEAUTY"), SettingsHome.Entry("其他", "4 项功能", "OTHER"))
+                SettingsHome.Entry("朋友圈", "6 项功能", "MOMENTS"), SettingsHome.Entry("红包转账", "5 项功能", "PAYMENT"), SettingsHome.Entry("美化", "5 项功能", "BEAUTY"), SettingsHome.Entry("其他", "4 项功能", "OTHER"))
             val features = listOf("阻止消息折叠" to Page.UNFOLD, "消息防撤回" to Page.ANTI_RECALL,
                 "消息显示时间" to Page.MESSAGE_TIME, "禁止拍一拍" to Page.DISABLE_PAT, "修改聊天记录" to Page.LOCAL_MESSAGE_EDIT, "语音自动转文本" to Page.AUTO_VOICE_TEXT, "自动查看原图" to Page.AUTO_ORIGINAL_IMAGE, "不发送输入状态" to Page.NO_TYPING_STATUS, "聊天快捷项" to Page.CHAT_QUICK_ACTIONS,
-                "朋友圈发布通知" to Page.MOMENTS_NOTIFY, "朋友圈防撤回" to Page.MOMENTS_RETENTION, "朋友圈伪集赞" to Page.MOMENTS_FAKE, "去除朋友圈广告" to Page.MOMENTS_ADS, "自定义骰子猜拳" to Page.GAMES,
+                "朋友圈发布通知" to Page.MOMENTS_NOTIFY, "朋友圈防撤回" to Page.MOMENTS_RETENTION, "朋友圈伪集赞" to Page.MOMENTS_FAKE, "朋友圈左滑菜单" to Page.MOMENTS_SWIPE_MENU, "去除朋友圈广告" to Page.MOMENTS_ADS, "自定义骰子猜拳" to Page.GAMES,
                 "模拟相机扫码" to Page.FAKE_CAMERA, "屏蔽文章广告" to Page.ARTICLE_ADS, "网页菜单排序" to Page.WEB_MENU, "复制链接置于最前" to Page.WEB_MENU, "网页外部应用栏京东置首" to Page.WEB_MENU, "用京东打开置于最前" to Page.WEB_MENU, "浏览器选择网格京东置首" to Page.WEB_MENU, "圆形头像" to Page.ROUND_AVATAR, "微信主题" to Page.WECHAT_THEME, "历史发言记录" to Page.GROUP_HISTORY, "群员监控" to Page.GROUP_MONITOR, "邀请详情" to Page.INVITE_DETAILS, "群员头衔" to Page.MEMBER_TITLE, "显示好友/群聊 ID" to Page.PROFILE_ID, "打开详情" to Page.OPEN_DETAILS, "展示添加好友时间" to Page.FRIEND_ADDED_TIME)
                 .map { SettingsHome.Entry(it.first, "点击进入设置", it.second.name) } +
                 paymentEntries().map {
@@ -540,6 +555,7 @@ object HostSettingsScreen {
                     if (failureCode != null) note("本机设置状态：$failureCode")
                     if (migrationNotice != null) note("旧版设置未能导入，可直接在本页重新设置。旧数据未删除。")
                     row("运行状态", RuntimeDiagnostics.summary()) { render() }
+                    row("模块日志", ModuleRuntimeLogs.summary()) { navigate(Page.MODULE_LOGS) }
                     button("返回微信设置", true) { close() }
                 }
             }
@@ -551,6 +567,33 @@ object HostSettingsScreen {
             "自动收款" to PaymentPreferenceSchema.TRANSFER,
             "伪造零钱" to PaymentPreferenceSchema.FAKE_BALANCE,
             "红包显示详情" to PaymentPreferenceSchema.DETAILS)
+
+        private fun moduleLogsPage() {
+            note("本机环形日志只保留功能阶段代码、异常类型和时间；不记录动态内容、评论、账号或消息正文。最多 240 条，微信进程结束后清空。分享由你主动选择目标，不会自动上传。")
+            button("刷新日志", !busy) { render() }
+            button("复制日志", !busy) {
+                val activity = owner.get() ?: return@button
+                val value = ModuleRuntimeLogs.exportText().ifBlank { "（暂无模块日志）" }
+                val clipboard = activity.getSystemService(Activity.CLIPBOARD_SERVICE) as? ClipboardManager
+                if (clipboard == null) toast("无法访问系统剪贴板") else {
+                    clipboard.setPrimaryClip(ClipData.newPlainText("黑耳钉模块日志", value))
+                    toast("日志已复制")
+                }
+            }
+            button("导出 / 分享日志", !busy) {
+                val activity = owner.get() ?: return@button
+                val value = ModuleRuntimeLogs.exportText().ifBlank { "（暂无模块日志）" }
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, "黑耳钉模块日志")
+                    putExtra(Intent.EXTRA_TEXT, value)
+                }
+                runCatching { activity.startActivity(Intent.createChooser(send, "选择日志导出目标")) }
+                    .onFailure { toast("无法打开系统分享面板") }
+            }
+            note("最近日志：")
+            note(ModuleRuntimeLogs.snapshot().ifBlank { "（暂无日志；触发模块功能或重启微信后再刷新）" })
+        }
 
         private fun paymentCategory() {
             for ((label, feature) in paymentEntries()) row(label, when (feature) {
@@ -965,6 +1008,9 @@ object HostSettingsScreen {
                 Triple("朋友圈伪集赞", state.features.momentsFakeLike, Page.MOMENTS_FAKE))) {
                 card.addView(navigationRow(title, if (enabled) "已开启" else "已关闭", true) { navigate(destination) }, LinearLayout.LayoutParams(-1, -2))
             }
+            card.addView(navigationRow("朋友圈左滑菜单", if (state.momentsSwipeMenu) "已开启" else "已关闭", true) {
+                navigate(Page.MOMENTS_SWIPE_MENU)
+            }, LinearLayout.LayoutParams(-1, -2))
             featureSwitch(card, "去除朋友圈广告", state.features.momentsAds, FeatureOptions.KEY_MOMENTS_ADS,
                 "过滤已核实的原生朋友圈广告路径，不改好友动态、评论或点赞；未知广告形式可能仍会显示。")
             featureSwitch(card, "朋友圈详细发布时间", state.momentsDetailedTime, "moments_detailed_time_enabled",

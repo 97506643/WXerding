@@ -241,6 +241,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--aapt', help='Override aapt2/aapt executable path')
     parser.add_argument('--apksigner-jar', default=str(DEFAULT_APKSIGNER),
                         help='Official Android SDK apksigner.jar')
+    parser.add_argument('--expected-signer-sha256',
+                        default='5609181c775a2189890a695a713c6cc39537a19ed97ab3a403b04a26eb022a32',
+                        help='Expected signer certificate SHA-256; defaults to the production release certificate')
     parser.add_argument('--java', default=shutil.which('java') or 'java')
     args = parser.parse_args(argv)
     report = {'ok': False, 'apk': str(Path(args.apk).expanduser().resolve()),
@@ -270,8 +273,12 @@ def main(argv: list[str] | None = None) -> int:
         normalized = [fingerprint.replace(':', '').lower() for fingerprint in fingerprints]
         require(all(re.fullmatch(r'[0-9a-f]{64}', value) for value in normalized),
                 'Malformed public certificate SHA256 fingerprint')
-        require(normalized == ['5609181c775a2189890a695a713c6cc39537a19ed97ab3a403b04a26eb022a32'], 'Signer must match the previously delivered module')
-        report.update(signatureVerified=True, signerCertificateSha256=normalized, ok=True)
+        expected_signer = args.expected_signer_sha256.replace(':', '').lower()
+        require(re.fullmatch(r'[0-9a-f]{64}', expected_signer) is not None,
+                'Expected signer SHA256 must contain 64 hexadecimal characters')
+        require(normalized == [expected_signer], 'Signer certificate does not match the requested certificate')
+        report.update(signatureVerified=True, signerCertificateSha256=normalized,
+                      expectedSignerCertificateSha256=expected_signer, ok=True)
     except Exception as error:
         report['error'] = type(error).__name__ + ': ' + str(error)
     print(json.dumps(report, ensure_ascii=False, indent=2))

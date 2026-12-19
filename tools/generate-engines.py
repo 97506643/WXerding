@@ -68,8 +68,9 @@ def generated():
     overlay_file = ROOT / 'overlays/MANIFEST.json'
     overlays = json.loads(overlay_file.read_text())['files']
     permitted = {label + '/app/src/main/java/com/luckycry/blackearstud/' + name
-                 for label in ('v8080', 'v8081')
-                 for name in ('core/GroupMonitorRules.kt', 'xposed/GroupMonitorRuntime.kt',
+    for label in ('v8080', 'v8081')
+    for name in ('config/MomentsOptions.kt', 'ui/MomentsForm.kt', 'xposed/MomentsFakeLikeRuntime.kt',
+                 'core/GroupMonitorRules.kt', 'xposed/GroupMonitorRuntime.kt',
                               'config/WebMenuOptions.kt', 'config/HostSettingsStore.kt', 'config/ModuleColorOptions.kt',
                               'ui/HostSettingsScreen.kt', 'ui/ModuleColorForm.kt',
                               'ui/SettingsHome.kt', 'ui/CapsuleSwitch.kt',
