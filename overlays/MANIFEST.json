@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "Native interface styles, independent colors, multiline-safe composer borders, RC35 recall prompts, RC34 monitor/browser features, and independent Moments swipe-menu settings with parent-safe gesture routing, iOS-inspired Liquid Glass styling for the four native WeChat tabs",
+  "scope": "Native interface styles, independent colors, multiline-safe composer borders, RC35 recall prompts, RC34 monitor/browser features, and independent Moments swipe-menu settings with parent-safe gesture routing, iOS-inspired Liquid Glass styling for the four native WeChat tabs, full-open-only taskbar shade transition for the WeChat mini-program panel",
   "files": {
     "v8080/app/src/main/java/com/luckycry/blackearstud/core/GroupMonitorRules.kt": {
       "sha256": "9972695938cd011bbcd90e46cbeab01bcacf266bc2399f7b7cdd1a7f5ac3059d",
@@ -153,6 +153,22 @@
     "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/LiquidGlassBottomBarDrawable.kt": {
       "sha256": "03cff836ffc0b3e5e3ea40fabefd4ac29acb14a844f147c14f70f304c612ad86",
       "baselineSha256": "573a526f3edf4e8fda4b258fd202786199fcc3a74c5da0151c8e31b790e58823"
+    },
+    "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/WechatThemeBackgroundRuntime.kt": {
+      "sha256": "3275922ea03ab78ac351a1a2946da946ed0cc65639685dcfa0cfac6837c94842",
+      "baselineSha256": "5f827c142d4acaa2d384f344d1fa3a066050883c86116a0633a90c5f7b87d30f"
+    },
+    "v8080/app/src/main/java/com/luckycry/blackearstud/core/TaskbarShadeGate.kt": {
+      "sha256": "d573efccbd2ac44981896871d92152b3472cfc4a2bd43b24e602881d2bed6447",
+      "baselineSha256": null
+    },
+    "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/WechatThemeBackgroundRuntime.kt": {
+      "sha256": "eb5c6561c0563b76e732ea2f683d9d6a570d080d2b0b18045319990862587caa",
+      "baselineSha256": "f30c04a5e21eb3ba6a10cb687a9d322e5f1d6cb8b54ad2cf72628fb39da1d90d"
+    },
+    "v8081/app/src/main/java/com/luckycry/blackearstud/core/TaskbarShadeGate.kt": {
+      "sha256": "d573efccbd2ac44981896871d92152b3472cfc4a2bd43b24e602881d2bed6447",
+      "baselineSha256": null
     }
   }
 }

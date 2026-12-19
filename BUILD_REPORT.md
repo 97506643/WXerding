@@ -41,3 +41,13 @@
 最终测试 APK 大小 4,782,808 字节，SHA-256：`6968e0c03cd9f4f212577899991b169dfbfd7b70ecbefc5148602684e7921f08`。使用与 RC35 v2 相同的 Android Debug 测试证书，V2/V3 签名验证通过（证书 SHA-256：`6fd3b800702081efc3b8aa45dd138e7f56ba02803e02d64682dcc1f5562e2604`）；不能覆盖原版正式签名安装。详细 JSON 记录随 v3 交付。
 
 以上视觉契约、替身与打包检查不执行 Android GPU、微信真实布局或设备截图验证。没有真机确认浅/深主题、四个选中态、底部 inset、系统导航手势或性能；“Liquid Glass”是基于截图的近似效果，不是 Apple 私有渲染实现。
+
+## 小程序面板深色背景完整展开门控 v4（2026-12-19）
+
+基于本机提供的录屏，抽帧看到微信主页列表在“小程序最近”页面完全展开前已被深色层覆盖。只在已登记 Launcher 主页面且微信主背景主题可用时，将任务栏的 `DynamicBgContainer`、`GradientColorBackgroundView` 与 `TaskBarBottomView` 三个精确角色在拖动过程中临时设为 alpha=0；原生 `TaskBarContainer` 进度的 `currentOffset >= fullOffset` 时恢复原 alpha。松手/反向关闭、主题停用和页面销毁均有回收路径，不调用或重放原生滚动，不改列表、触摸及动画时长。通讯录、发现和“我”页不受影响。
+
+读取本机 8.0.80/3220 与 8.0.81/3240 APK 的静态 DEX 后，确认色彩回调分别为 `b0.v(FII)V` / `b0.u(FII)V`，任务栏进度为 `TaskBarContainer.n(FII)V` / `o(FII)V`，两版都以 `p2 >= p3` 表示完成展开；TaskBarBottomView 画刷颜色资源 `0x7f060305` 默认是 `#ff7a7396`。新门控采用两版 TaskBarContainer 原生进度回调并严格匹配 Launcher、主页面、taskbar/controller 与三背景 View 身份。
+
+`tests/verify-taskbar-shade.py` 的 9 项端点几何/JVM 测试每版通过，14 项源码/身份契约通过；另外 8.0.80 的色彩/进度回调及 TaskBarBottomView 静态检查、8.0.81 相同检查均通过。APK 样本哈希与方法依据记在 `verification/outputs/taskbar-shade-abi.json`。这只是 APK 静态 ABI 证据，不执行主机代码。
+
+本次双版本 Kotlin/DEX 构建成功；生成源码 292 份匹配，1,547 项覆盖/身份锁定通过，359 项冻结生产输入完全匹配。最终 APK 通过 6,101 项包类、隔离与入口检查，统一验收通过；其中两项既有原生 ABI 检查需固定 8.0.80 样本，因样本不可用而跳过。APK 为 4,791,000 字节，SHA-256：`3aad40fba1ba850360e82a9d4349f0a53a2ab5825beeede51069b1668e903471`；同 RC35 v2/v3 测试证书的 V2/V3 签名验证通过，证书 SHA-256：`6fd3b800702081efc3b8aa45dd138e7f56ba02803e02d64682dcc1f5562e2604`。没有在真实微信重新录制；用户仍需确认轻微下拉不变暗、全展开后才出现深色背景，并检查松手、收起和快速反向手势。完整任务栏端点报告为 `verification/outputs/taskbar-shade-gate.json`。

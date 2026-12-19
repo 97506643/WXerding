@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "purpose": "Static evidence for the exact taskbar progress/color callbacks used by the new full-open-only background gate.",
+  "hostApkExecution": false,
+  "deviceRenderingVerified": false,
+  "hosts": {
+    "v8080": {
+      "apkVersionLine": "package: name='com.tencent.mm' versionCode='3220' versionName='8.0.80' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+      "apkSha256": "9d9b6c516e8e07e437c81485fde21fe13ce4f61b37d19e793fff40c71be39c0e",
+      "colorAlphaCallback": "com.tencent.mm.plugin.taskbar.ui.b0->v(FII)V",
+      "panelProgressCallback": "com.tencent.mm.plugin.taskbar.ui.TaskBarContainer->n(FII)V",
+      "drawColorSetter": "com.tencent.mm.plugin.taskbar.ui.TaskBarBottomView->setDrawColor(I)V",
+      "fullOpenEvidence": "progress callback compares current offset p2 with total p3; p2 >= p3 is the completed endpoint",
+      "drawnBackdrop": "TaskBarBottomView uses its color field in onDraw to paint the rounded backdrop",
+      "nativeDarkColorResource": "0x7f060305 = #ff7a7396 (default resource config)",
+      "abiChecks": "passed"
+    },
+    "v8081": {
+      "apkVersionLine": "package: name='com.tencent.mm' versionCode='3240' versionName='8.0.81' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+      "apkSha256": "60d653e1ab015a9f7a186771fcde6f9dfaccb20ef0de7f38bc7a917d157d83db",
+      "colorAlphaCallback": "com.tencent.mm.plugin.taskbar.ui.b0->u(FII)V",
+      "panelProgressCallback": "com.tencent.mm.plugin.taskbar.ui.TaskBarContainer->o(FII)V",
+      "drawColorSetter": "com.tencent.mm.plugin.taskbar.ui.TaskBarBottomView->setDrawColor(I)V",
+      "fullOpenEvidence": "progress callback compares current offset p2 with total p3; p2 >= p3 is the completed endpoint",
+      "drawnBackdrop": "TaskBarBottomView uses its color field in onDraw to paint the rounded backdrop",
+      "nativeDarkColorResource": "0x7f060305 = #ff7a7396 (default resource config)",
+      "abiChecks": "passed"
+    }
+  }
+}

@@ -16,8 +16,9 @@ PRESERVED_STRINGS = (
 # Reviewed new sources have no baseline file and must explicitly declare a null
 # baseline hash in MANIFEST.json. Keep additions separate from replacement scope.
 ADDITIVE_OVERLAYS = frozenset(
-    label + '/app/src/main/java/com/luckycry/blackearstud/ui/ModuleUiStyle.kt'
+    label + '/app/src/main/java/com/luckycry/blackearstud/' + relative
     for label in ('v8080', 'v8081')
+    for relative in ('ui/ModuleUiStyle.kt', 'core/TaskbarShadeGate.kt')
 )
 
 def sha(data): return hashlib.sha256(data).hexdigest()
@@ -72,6 +73,7 @@ def generated():
     for name in ('config/MomentsOptions.kt', 'ui/MomentsForm.kt', 'xposed/MomentsFakeLikeRuntime.kt',
                  'core/GroupMonitorRules.kt', 'xposed/GroupMonitorRuntime.kt',
                  'xposed/LiquidGlassBottomBarDrawable.kt',
+                 'xposed/WechatThemeBackgroundRuntime.kt', 'core/TaskbarShadeGate.kt',
                  'config/WebMenuOptions.kt', 'config/HostSettingsStore.kt', 'config/ModuleColorOptions.kt',
                               'ui/HostSettingsScreen.kt', 'ui/ModuleColorForm.kt',
                               'ui/SettingsHome.kt', 'ui/CapsuleSwitch.kt',
