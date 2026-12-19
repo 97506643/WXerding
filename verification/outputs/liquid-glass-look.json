@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": 20,
+  "versions": [
+    "v8080",
+    "v8081"
+  ],
+  "deviceRenderingVerified": false,
+  "scope": "source-only palette, drawing-order, native-tab and opt-in contracts; no GPU/device pixel validation"
+}

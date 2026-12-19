@@ -71,7 +71,8 @@ def generated():
     for label in ('v8080', 'v8081')
     for name in ('config/MomentsOptions.kt', 'ui/MomentsForm.kt', 'xposed/MomentsFakeLikeRuntime.kt',
                  'core/GroupMonitorRules.kt', 'xposed/GroupMonitorRuntime.kt',
-                              'config/WebMenuOptions.kt', 'config/HostSettingsStore.kt', 'config/ModuleColorOptions.kt',
+                 'xposed/LiquidGlassBottomBarDrawable.kt',
+                 'config/WebMenuOptions.kt', 'config/HostSettingsStore.kt', 'config/ModuleColorOptions.kt',
                               'ui/HostSettingsScreen.kt', 'ui/ModuleColorForm.kt',
                               'ui/SettingsHome.kt', 'ui/CapsuleSwitch.kt',
                               'config/RecallStyleOptions.kt', 'ui/RecallStyleForm.kt', 'xposed/ChatRowRuntime.kt',

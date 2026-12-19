@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "scope": "Native interface styles, independent colors, multiline-safe composer borders, RC35 recall prompts, RC34 monitor/browser features, and independent Moments swipe-menu settings with parent-safe gesture routing",
+  "scope": "Native interface styles, independent colors, multiline-safe composer borders, RC35 recall prompts, RC34 monitor/browser features, and independent Moments swipe-menu settings with parent-safe gesture routing, iOS-inspired Liquid Glass styling for the four native WeChat tabs",
   "files": {
     "v8080/app/src/main/java/com/luckycry/blackearstud/core/GroupMonitorRules.kt": {
       "sha256": "9972695938cd011bbcd90e46cbeab01bcacf266bc2399f7b7cdd1a7f5ac3059d",
@@ -23,7 +23,7 @@
       "baselineSha256": "5be3265443ded01ef40b3409e78c5b81e115abcf240ebd3263bb937283a2b818"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "320c16a7716ad4dbb4de3c700a056c8c4b8c586b2ee821199b4220949b917136",
+      "sha256": "9cfb42b2dce1f04f0c22552cb475128ce13985c5146405e40ade3d99bb955a36",
       "baselineSha256": "bb5004c66991a306c5784463cadb16b8f9fc6beccd0e1aa25f33ba36a81060f7"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/ModuleColorForm.kt": {
@@ -95,7 +95,7 @@
       "baselineSha256": "5be3265443ded01ef40b3409e78c5b81e115abcf240ebd3263bb937283a2b818"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "349003ad6eb4520e70cb00ec294b2007e16613eb1c9492e869f0153618169d71",
+      "sha256": "075a2031221a59565d4edf74114045c4ff63aca185f2eba9829486e0078278fb",
       "baselineSha256": "70871a7c9b953997d28e5ce73fad9abeae590bee5a12503c1b8f7f0d83371dc1"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/ModuleColorForm.kt": {
@@ -145,6 +145,14 @@
     "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/MomentsFakeLikeRuntime.kt": {
       "sha256": "0d98ae3eaf9a6bc9d1a84a76a07501d2493af3494888fae53542e2ea32991349",
       "baselineSha256": "3c9c8a3ee2ceb13d23d4223e0d7edc7ea1c54d1184146e75991fff5d181cec89"
+    },
+    "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/LiquidGlassBottomBarDrawable.kt": {
+      "sha256": "03cff836ffc0b3e5e3ea40fabefd4ac29acb14a844f147c14f70f304c612ad86",
+      "baselineSha256": "573a526f3edf4e8fda4b258fd202786199fcc3a74c5da0151c8e31b790e58823"
+    },
+    "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/LiquidGlassBottomBarDrawable.kt": {
+      "sha256": "03cff836ffc0b3e5e3ea40fabefd4ac29acb14a844f147c14f70f304c612ad86",
+      "baselineSha256": "573a526f3edf4e8fda4b258fd202786199fcc3a74c5da0151c8e31b790e58823"
     }
   }
 }

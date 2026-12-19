@@ -1028,7 +1028,7 @@ object HostSettingsScreen {
             featureSwitch(card, "圆形头像", state.features.roundAvatar, FeatureOptions.KEY_ROUND_AVATAR,
                 "让联系人、公众号及已支持页面的头像圆形显示，不修改原图，也不把聊天图片统一裁圆；不同页面效果仍需验证。")
             featureSwitch(card, "底栏液态玻璃", state.liquidBottomBar, WechatThemeOptions.KEY_LIQUID_BOTTOM_BAR,
-                "主底栏圆角胶囊随滑页移动；保留图标、角标、点击与系统栏。关闭恢复原背景。局部折射另行开启。")
+                "微信、通讯录、发现、我四项原生导航包成半透明浮动玻璃胶囊，保留原图标、角标和点击。默认关闭；局部折射需另行开启。")
             featureSwitch(card, "底栏局部折射", state.liquidRefraction, WechatThemeOptions.KEY_LIQUID_REFRACTION,
                 "默认关闭。需先开底栏液态玻璃和 Android 13+ 硬件绘制；切页时在本机内存重绘底栏后方小块页面，可能包含可见内容，不保存或上传。页面未覆盖底栏、受保护或绘制失败时仅保留高光；会增加耗电。")
             card.addView(navigationRow("微信主题", if (state.wechatThemeEnabled) "已开启 · 管理已保存主题" else "导入 ZIP、选择主题并预览", true) { navigate(Page.WECHAT_THEME) }, LinearLayout.LayoutParams(-1, -2))
