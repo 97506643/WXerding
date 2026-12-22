@@ -235,6 +235,11 @@ class BlackEarStudModule : XposedModule() {
             }.also { runtime -> runtime.install(host.classLoader); chatQuickBarRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "chat_quick_bar.install_failed", IllegalStateException(it.javaClass.name)) }
         runCatching {
+            ConversationDeleteRuntime(this, preferences) { message, error ->
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+            }.install(host.classLoader)
+        }.onFailure { log(Log.ERROR, TAG, "conversation_delete.install_failed", IllegalStateException(it.javaClass.name)) }
+        runCatching {
             // API102 already provides our APK path. Read the single entry asset
             // without depending on WeChat's package-visibility query permissions.
             val bytes = java.util.zip.ZipFile(moduleApplicationInfo.sourceDir).use { apk ->

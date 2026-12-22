@@ -592,6 +592,12 @@ private fun tokenChecks(){
  }
 }
 private fun descendants(v:View):List<View> = listOf(v)+(if(v is ViewGroup)v.children.flatMap(::descendants) else emptyList())
+private fun blend(base:Int,tint:Int,amount:Float):Int {
+ fun channel(v:Int,shift:Int)=(v ushr shift) and 0xff
+ fun mix(a:Int,b:Int)=(a*(1f-amount)+b*amount+.5f).toInt().coerceIn(0,255)
+ return (0xff shl 24) or (mix(channel(base,16),channel(tint,16)) shl 16) or
+  (mix(channel(base,8),channel(tint,8)) shl 8) or mix(channel(base,0),channel(tint,0))
+}
 private fun homeChecks(){
  for(kind in ModuleUiStyle.Kind.values())for(night in listOf(false,true))for(density in listOf(1f,2f)){
   val a=Activity();a.resources.displayMetrics.density=density
@@ -600,28 +606,53 @@ private fun homeChecks(){
   val features=listOf(SettingsHome.Entry("界面风格","五种布局","STYLE"),SettingsHome.Entry("Other","description","OTHER"))
   val accent=0xff123456.toInt();val selected=0xffabcdee.toInt();val t=ModuleUiStyle.tokens(kind,night)
   SettingsHome.moduleStyle=kind
-  SettingsHome.build(a,root,nav,"",0,night,categories,features,{queries+=it},{entered+=it},{tabs+=it},accent,selected)
+  SettingsHome.build(a,root,nav,"",0,night,categories,features,{queries+=it},{entered+=it},{tabs+=it},accent,selected,versionLabel="test-1.2")
   ok(root.backgroundColor==t.background,"actual home background follows ${kind.id}/$night")
-  ok((root.children.first() as TextView).textSize==t.titleSp.toFloat(),"home title follows selected typography")
-  ok((nav.background as GradientDrawable).cornerRadius==t.navRadiusDp*density,"home nav follows selected radius/density")
+  val primary=blend(accent,t.ink,0.15f)
+  val secondary=blend(accent,t.secondary,0.38f)
+  val titleRow=root.children.first() as LinearLayout
+  val title=titleRow.children.first() as TextView
+  ok(title.text=="黑耳钉"&&title.textSize==t.titleSp.toFloat()&&title.textColor==primary,
+     "home title follows selected typography and module theme color")
+  val version=titleRow.children[1] as TextView
+  ok(titleRow.children.size==2&&version.text=="test-1.2"&&version.textSize==13f&&version.textColor==secondary,
+     "small module version label follows the title")
+  ok((nav.background as GradientDrawable).fill==blend(t.surface,accent,0.06f)&&
+     (nav.background as GradientDrawable).cornerRadius==t.navRadiusDp*density,
+     "home nav follows selected radius and accent surface")
   ok(nav.children.size==4,"all four home navigation tabs remain")
   val active=nav.children.first() as LinearLayout
   ok((active.children.last() as TextView).textColor==accent,"custom accent override survives interface style")
   ok(((active.background as RippleDrawable).content as GradientDrawable).fill==selected,"custom selected surface override survives")
+  val inactiveTab=nav.children[1] as LinearLayout
+  ok((inactiveTab.children.last() as TextView).textColor==blend(t.ink,accent,0.50f),
+     "inactive navigation labels are tinted by the module theme color")
   nav.children[3].performClick();ok(tabs==listOf(3),"settings tab preserves callback")
   val search=descendants(root).filterIsInstance<EditText>().single()
   val searchShape=search.parent!!.background as GradientDrawable
-  ok(searchShape.fill==t.search&&searchShape.cornerRadius==t.searchRadiusDp*density,"search palette and geometry follow style")
+  ok(searchShape.fill==blend(t.search,accent,0.15f)&&searchShape.cornerRadius==t.searchRadiusDp*density,
+     "search tint and geometry follow style and module theme color")
+  ok(search.textColor==primary&&search.hintColor==secondary,"search text and hint follow module theme color")
+  val searchIcon=descendants(search.parent as ViewGroup).filterIsInstance<SettingsIcon>().single()
+  ok(searchIcon.kind==SettingsIcon.Kind.SEARCH&&searchIcon.color==accent,"search icon follows module theme color")
+  val sectionLabel=descendants(root).filterIsInstance<TextView>().single{it.text=="实用功能"}
+  ok(sectionLabel.textColor==primary,"section heading follows module theme color")
   val card=root.children.last() as LinearLayout
   val rows=card.children.filterIsInstance<LinearLayout>()
   ok(rows.size==2&&rows.all{it.minimumHeight==(t.rowHeightDp*density).toInt()},"real home rows use token height")
+  val rowTitle=descendants(rows[0]).filterIsInstance<TextView>().single{it.text=="Alpha"}
+  val rowSubtitle=descendants(rows[0]).filterIsInstance<TextView>().single{it.text=="one"}
+  val rowChevron=descendants(rows[0]).filterIsInstance<SettingsIcon>().single()
+  ok(rowTitle.textColor==primary&&rowSubtitle.textColor==secondary&&rowChevron.color==secondary,
+     "home row title, subtitle and chevron follow module theme color")
   if(kind==ModuleUiStyle.Kind.MATERIAL3){
    ok(card.background==null,"Expressive separates row cards")
    val shapes=rows.map{((it.background as RippleDrawable).content as GradientDrawable).cornerRadii!!}
    ok(shapes.all{it.toSet().size==2}&&!shapes[0].contentEquals(shapes[1]),"Expressive alternates asymmetric corners")
   }else{
    val shape=card.background as GradientDrawable
-   ok(shape.fill==t.surface&&shape.cornerRadius==t.cardRadiusDp*density,"grouped card uses style surface/radius")
+   ok(shape.fill==blend(t.surface,accent,0.035f)&&shape.cornerRadius==t.cardRadiusDp*density,
+      "grouped card uses style radius and accent surface")
    if(kind==ModuleUiStyle.Kind.SHADCN)ok(shape.strokeWidth>0&&shape.strokeColor==t.border,"shadcn draws explicit card border")
   }
   ok(card.children.count{it !is LinearLayout}==1.takeIf{t.divider||t.cardGapDp>0}?:0,"divider/gap policy appears in actual view tree")

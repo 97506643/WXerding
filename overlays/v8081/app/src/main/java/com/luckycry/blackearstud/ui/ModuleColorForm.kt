@@ -18,7 +18,7 @@ import com.luckycry.blackearstud.config.ModuleColorOptions
 /** Unsaved raw inputs stay in the session draft; previews never publish module colors. */
 internal object ModuleColorForm {
     enum class Field(val key: String, val title: String, val pickerDefault: String) {
-        ACCENT(ModuleColorOptions.KEY_ACCENT, "模块主题色", "#3480FF"),
+        ACCENT(ModuleColorOptions.KEY_ACCENT, "模块主题色", ModuleColorOptions.DEFAULT_ACCENT),
         TRACK(ModuleColorOptions.KEY_TRACK, "开关滑道颜色", "#3480FF"),
         COMPOSER_CAPSULE(ModuleColorOptions.KEY_COMPOSER_CAPSULE, "聊天输入栏胶囊外圈颜色", ModuleColorOptions.DEFAULT_COMPOSER_CAPSULE)
     }
@@ -105,6 +105,16 @@ internal object ModuleColorForm {
             }
         }, LinearLayout.LayoutParams(-2, dp(48)))
         root.addView(row)
+        if (field == Field.ACCENT) {
+            root.addView(Button(activity).apply {
+                text = "恢复默认（${field.pickerDefault}）"
+                setTextColor(accent); isEnabled = editable
+                setOnClickListener {
+                    if (!editable || activity.isFinishing || activity.isDestroyed) return@setOnClickListener
+                    input.setText(field.pickerDefault)
+                }
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
         root.addView(status)
         save.setOnClickListener {
             val color = draft.normalized()

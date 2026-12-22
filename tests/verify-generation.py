@@ -67,7 +67,7 @@ for label in ['v8080', 'v8081']:
             continue
         expected = original
         if source.name == 'HostSettingsScreen.kt':
-            expected = re.sub(r'黑耳钉 0\.6\.13-rc(?:29|30-8081) · libxposed API 102',
+            expected = re.sub(r'黑耳钉 [0-9A-Za-z.\-]+ · libxposed API 102',
                               '黑耳钉 ' + version + ' · libxposed API 102', original)
         ok(normalized == expected, label + ' effective feature body preserved ' + str(relative))
         before = literals(expected)

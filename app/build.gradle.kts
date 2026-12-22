@@ -24,8 +24,8 @@ android {
         applicationId = "com.luckycry.blackearstud"
         minSdk = 26
         targetSdk = 35
-        versionCode = 65
-        versionName = "0.6.13-rc35"
+        versionCode = 66
+        versionName = "1.0.1"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
     compileOptions {

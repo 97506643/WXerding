@@ -82,7 +82,8 @@ object SettingsHome {
         onEntry: (String) -> Unit,
         onTab: (Int) -> Unit,
         accentOverride: Int? = null,
-        selectedOverride: Int? = null
+        selectedOverride: Int? = null,
+        versionLabel: String = ""
     ) {
         fun dp(value: Int) = (value * activity.resources.displayMetrics.density).roundToInt()
         fun color(light: String, dark: String) = Color.parseColor(if (night) dark else light)
@@ -91,8 +92,6 @@ object SettingsHome {
         val surface = tokens.surface
         val ink = tokens.ink
         val secondary = tokens.secondary
-        val selected = selectedOverride ?: tokens.selected
-        val heading = if (kind == ModuleUiStyle.Kind.MIUIX) color(Styles.LIGHT_HEADING, "#A1A6BA") else secondary
         val ripple = color("#14000000", "#24FFFFFF")
         val accent = accentOverride ?: when (kind) {
             ModuleUiStyle.Kind.WEUI -> color("#07C160", "#5FD98E")
@@ -101,6 +100,20 @@ object SettingsHome {
             ModuleUiStyle.Kind.MIUIX -> color(Styles.LIGHT_ACCENT, "#8AB4F8")
             ModuleUiStyle.Kind.SHADCN -> ink
         }
+        fun blend(base: Int, tint: Int, amount: Float): Int {
+            fun channel(value: Int, shift: Int) = (value ushr shift) and 0xff
+            fun mix(a: Int, b: Int) = (a * (1f - amount) + b * amount + .5f).toInt().coerceIn(0, 255)
+            return (0xff shl 24) or (mix(channel(base, 16), channel(tint, 16)) shl 16) or
+                (mix(channel(base, 8), channel(tint, 8)) shl 8) or mix(channel(base, 0), channel(tint, 0))
+        }
+        // Keep the selected module theme color on every foreground and tinted surface of the home page.
+        val primaryText = blend(accent, ink, 0.15f)
+        val secondaryText = blend(accent, secondary, 0.38f)
+        val inactiveTab = blend(ink, accent, 0.50f)
+        val selected = selectedOverride ?: blend(tokens.selected, accent, 0.25f)
+        val searchFill = blend(tokens.search, accent, 0.15f)
+        val cardFill = blend(surface, accent, 0.035f)
+        val navFill = blend(surface, accent, 0.06f)
         val outlined = kind == ModuleUiStyle.Kind.SHADCN
         val expressive = kind == ModuleUiStyle.Kind.MATERIAL3
         fun rounded(fill: Int, radius: Int, stroke: Boolean = false,
@@ -129,27 +142,38 @@ object SettingsHome {
         root.removeAllViews()
         root.orientation = LinearLayout.VERTICAL
         root.setBackgroundColor(tokens.background)
-        root.addView(label("黑耳钉", tokens.titleSp, ink).apply {
-            val compactHeader = kind == ModuleUiStyle.Kind.WEUI || outlined || expressive
+        val compactHeader = kind == ModuleUiStyle.Kind.WEUI || outlined || expressive
+        val titleRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(Styles.CARD_INNER_HORIZONTAL_DP), dp(if (compactHeader) 32 else Styles.TITLE_TOP_DP),
                 0, dp(Styles.TITLE_BOTTOM_DP))
+        }
+        val title = label("黑耳钉", tokens.titleSp, primaryText).apply {
             if (outlined) typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             if (android.os.Build.VERSION.SDK_INT >= 28) setAccessibilityHeading(true)
-        }, LinearLayout.LayoutParams(-1, -2))
+        }
+        titleRow.addView(title, LinearLayout.LayoutParams(-2, -2))
+        if (versionLabel.isNotBlank()) {
+            titleRow.addView(label(versionLabel, 13, secondaryText).apply {
+                setPadding(dp(8), dp(4), 0, 0)
+            }, LinearLayout.LayoutParams(-2, -2))
+        }
+        root.addView(titleRow, LinearLayout.LayoutParams(-1, -2))
 
         navigation.removeAllViews()
         navigation.orientation = LinearLayout.HORIZONTAL
         navigation.gravity = Gravity.CENTER_VERTICAL
         navigation.elevation = 0f
         navigation.translationZ = 0f
-        navigation.background = rounded(surface, tokens.navRadiusDp, stroke = outlined)
+        navigation.background = rounded(navFill, tokens.navRadiusDp, stroke = outlined)
         navigation.setPadding(dp(3), dp(3), dp(3), dp(3))
         navigation.minimumHeight = dp(Styles.NAV_HEIGHT_DP)
         val tabNames = listOf("实用", "娱乐", "插件", "设置")
         val tabKinds = listOf(SettingsIcon.Kind.GRID, SettingsIcon.Kind.PLAY, SettingsIcon.Kind.PUZZLE, SettingsIcon.Kind.SETTINGS)
         tabNames.forEachIndexed { index, name ->
             val active = index == selectedTab
-            val tabColor = if (active) accent else ink
+            val tabColor = if (active) accent else inactiveTab
             val tab = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -180,10 +204,10 @@ object SettingsHome {
         val searchBox = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = rounded(tokens.search, tokens.searchRadiusDp, stroke = outlined)
+            background = rounded(searchFill, tokens.searchRadiusDp, stroke = outlined)
             setPadding(dp(18), 0, dp(16), 0)
         }
-        searchBox.addView(SettingsIcon(activity, SettingsIcon.Kind.SEARCH, secondary),
+        searchBox.addView(SettingsIcon(activity, SettingsIcon.Kind.SEARCH, accent),
             LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(14) })
         val search = EditText(activity).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP,
@@ -192,8 +216,8 @@ object SettingsHome {
             includeFontPadding = false
             hint = "搜索功能和插件"
             contentDescription = "搜索功能和插件"
-            setTextColor(ink)
-            setHintTextColor(secondary)
+            setTextColor(primaryText)
+            setHintTextColor(secondaryText)
             setSingleLine(true)
             maxLines = 1
             gravity = Gravity.CENTER_VERTICAL
@@ -215,7 +239,7 @@ object SettingsHome {
             keyboard?.showSoftInput(search, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
         }
         root.addView(searchBox, LinearLayout.LayoutParams(-1, dp(if (expressive) 56 else Styles.SEARCH_HEIGHT_DP)))
-        val section = label(if (query.isBlank()) "实用功能" else "搜索结果", Styles.HEADING_SP, heading).apply {
+        val section = label(if (query.isBlank()) "实用功能" else "搜索结果", Styles.HEADING_SP, primaryText).apply {
             setPadding(dp(Styles.CARD_INNER_HORIZONTAL_DP), dp(Styles.HEADING_TOP_DP), 0, dp(Styles.HEADING_BOTTOM_DP))
             if (android.os.Build.VERSION.SDK_INT >= 28) setAccessibilityHeading(true)
         }
@@ -223,7 +247,7 @@ object SettingsHome {
         val card = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             // Expressive uses separated, alternating asymmetric cards instead of a grouped slab.
-            background = if (expressive) null else rounded(surface, tokens.cardRadiusDp, stroke = outlined)
+            background = if (expressive) null else rounded(cardFill, tokens.cardRadiusDp, stroke = outlined)
             clipToOutline = !expressive
             val inset = if (tokens.divider || expressive) 0 else Styles.CARD_VERTICAL_DP
             setPadding(0, dp(inset), 0, dp(inset))
@@ -251,7 +275,7 @@ object SettingsHome {
                     dp(Styles.CARD_INNER_HORIZONTAL_DP), dp(tokens.rowVerticalDp))
                 background = if (expressive) RippleDrawable(
                     ColorStateList.valueOf(ripple),
-                    rounded(surface, tokens.cardRadiusDp, asymmetric = true, reverse = index % 2 != 0),
+                    rounded(cardFill, tokens.cardRadiusDp, asymmetric = true, reverse = index % 2 != 0),
                     rounded(Color.WHITE, tokens.cardRadiusDp, asymmetric = true, reverse = index % 2 != 0)
                 ) else feedback(if (tokens.divider) 0 else tokens.cardRadiusDp)
                 isFocusable = true
@@ -266,16 +290,16 @@ object SettingsHome {
             val labels = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-                addView(label(entry.title, tokens.rowTitleSp, ink).apply {
+                addView(label(entry.title, tokens.rowTitleSp, primaryText).apply {
                     if (outlined || expressive) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     maxLines = 2
                     ellipsize = TextUtils.TruncateAt.END
                 }, LinearLayout.LayoutParams(-1, -2))
-                if (entry.subtitle.isNotBlank()) addView(label(entry.subtitle, Styles.ROW_SUBTITLE_SP, secondary),
+                if (entry.subtitle.isNotBlank()) addView(label(entry.subtitle, Styles.ROW_SUBTITLE_SP, secondaryText),
                     LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(1) })
             }
             row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(12) })
-            row.addView(SettingsIcon(activity, SettingsIcon.Kind.CHEVRON, secondary).apply {
+            row.addView(SettingsIcon(activity, SettingsIcon.Kind.CHEVRON, secondaryText).apply {
                 if (kind == ModuleUiStyle.Kind.COUI) {
                     background = rounded(tokens.search, 14)
                     setPadding(dp(5), dp(5), dp(5), dp(5))
@@ -293,11 +317,11 @@ object SettingsHome {
             }
             entries.forEachIndexed { index, entry -> addEntry(entry, index) }
             if (entries.isEmpty()) card.addView(label(
-                if (needle.isEmpty()) "暂无可用功能" else "没有匹配的功能", Styles.ROW_SUBTITLE_SP, secondary
+                if (needle.isEmpty()) "暂无可用功能" else "没有匹配的功能", Styles.ROW_SUBTITLE_SP, secondaryText
             ).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 minHeight = dp(tokens.rowHeightDp)
-                if (expressive) background = rounded(surface, tokens.cardRadiusDp, asymmetric = true)
+                if (expressive) background = rounded(cardFill, tokens.cardRadiusDp, asymmetric = true)
                 setPadding(dp(Styles.CARD_INNER_HORIZONTAL_DP), dp(tokens.rowVerticalDp),
                     dp(Styles.CARD_INNER_HORIZONTAL_DP), dp(tokens.rowVerticalDp))
             }, LinearLayout.LayoutParams(-1, -2))

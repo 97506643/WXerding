@@ -21,7 +21,8 @@ ADDITIVE_OVERLAYS = frozenset(
     for relative in ('ui/ModuleUiStyle.kt', 'core/TaskbarShadeGate.kt',
                       'core/WechatThemeClubArchive.kt', 'xposed/WechatThemeClubPackage.kt',
                       'xposed/WechatThemeResourceRuntime.kt', 'xposed/WechatThemeClubRowRuntime.kt',
-                      'xposed/WechatThemeClubSurfaceRuntime.kt', 'xposed/ThemeMuseRuntime.kt')
+                      'xposed/WechatThemeClubSurfaceRuntime.kt', 'xposed/ThemeMuseRuntime.kt',
+                      'xposed/ConversationDeleteRuntime.kt')
 )
 
 def sha(data): return hashlib.sha256(data).hexdigest()
@@ -59,7 +60,7 @@ def render(label, relative, text, version):
                             'assets/wechat-entry/' + label + '/classes.dex')
         text = text.replace('moduleApplicationInfo.sourceDir', 'api.moduleApplicationInfo.sourceDir')
     elif relative.name == 'HostSettingsScreen.kt':
-        text, count = re.subn(r'黑耳钉 0\.6\.13-rc(?:29|30-8081) · libxposed API 102',
+        text, count = re.subn(r'黑耳钉 [0-9A-Za-z.\-]+ · libxposed API 102',
                               '黑耳钉 ' + version + ' · libxposed API 102', text)
         assert count == 1
     return text

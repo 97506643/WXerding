@@ -151,7 +151,8 @@ object HostSettingsScreen {
         val momentsTimeDark: String = "#AAAAAA",
         val personalQuickActions: String = ChatQuickActionOptions.encode(ChatQuickActionOptions.default(ChatQuickActionOptions.Kind.PERSONAL)),
         val groupQuickActions: String = ChatQuickActionOptions.encode(ChatQuickActionOptions.default(ChatQuickActionOptions.Kind.GROUP)),
-        val momentsSwipeMenu: Boolean = false
+        val momentsSwipeMenu: Boolean = false,
+        val deleteConversationKeepHistory: Boolean = false
     ) {
         companion object {
             fun read(bundle: Bundle) = State(
@@ -183,7 +184,8 @@ object HostSettingsScreen {
                     bundle.getString(ChatQuickActionOptions.KEY_PERSONAL))),
                 ChatQuickActionOptions.encode(ChatQuickActionOptions.read(ChatQuickActionOptions.Kind.GROUP,
                     bundle.getString(ChatQuickActionOptions.KEY_GROUP))),
-                bundle.getBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, false))
+                bundle.getBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, false),
+                bundle.getBoolean(HostSettingsStore.KEY_DELETE_CONVERSATION_KEEP_HISTORY, false))
         }
     }
 
@@ -231,13 +233,26 @@ object HostSettingsScreen {
         private val surface get() = styleTokens.surface
         private val ink get() = styleTokens.ink
         private val secondary get() = styleTokens.secondary
-        private val accent get() = Color.parseColor(state.colors.accent)
+        private val baseAccent get() = Color.parseColor(state.colors.accent)
+        private val accent get(): Int {
+            val raw = baseAccent
+            val luminance = (Color.red(raw) * 0.299f + Color.green(raw) * 0.587f + Color.blue(raw) * 0.114f) / 255f
+            if (night || luminance <= .72f) return raw
+            val hsv = FloatArray(3)
+            Color.colorToHSV(raw, hsv)
+            hsv[1] = maxOf(hsv[1], .72f)
+            hsv[2] = minOf(hsv[2], .78f)
+            return Color.HSVToColor(hsv)
+        }
         private val switchTrack get() = Color.parseColor(state.colors.track)
         private val selectedSurface get(): Int {
+            val raw = baseAccent
+            val luminance = (Color.red(raw) * 0.299f + Color.green(raw) * 0.587f + Color.blue(raw) * 0.114f) / 255f
+            if (!night && luminance >= .75f) return raw
             val amount = if (night) .24f else .11f
             fun blend(base: Int, value: Int) = (base * (1f - amount) + value * amount + .5f).toInt()
-            return Color.rgb(blend(Color.red(surface), Color.red(accent)),
-                blend(Color.green(surface), Color.green(accent)), blend(Color.blue(surface), Color.blue(accent)))
+            return Color.rgb(blend(Color.red(surface), Color.red(raw)),
+                blend(Color.green(surface), Color.green(raw)), blend(Color.blue(surface), Color.blue(raw)))
         }
         private val editable get() = state.ready && !state.saving && !busy && !styleSaving
         private val styleEditable get() = !closed && !state.saving && !busy && !styleSaving
@@ -540,9 +555,9 @@ object HostSettingsScreen {
 
         private fun renderHome(activity: Activity, root: LinearLayout) {
             val navigation = homeNavigation ?: return
-            val categories = listOf(SettingsHome.Entry("联系人", "3 项功能", "CONTACTS"), SettingsHome.Entry("聊天", "9 项功能", "CHAT"), SettingsHome.Entry("群聊", "4 项功能", "GROUP"),
+            val categories = listOf(SettingsHome.Entry("联系人", "3 项功能", "CONTACTS"), SettingsHome.Entry("聊天", "10 项功能", "CHAT"), SettingsHome.Entry("群聊", "4 项功能", "GROUP"),
                 SettingsHome.Entry("朋友圈", "6 项功能", "MOMENTS"), SettingsHome.Entry("红包转账", "5 项功能", "PAYMENT"), SettingsHome.Entry("美化", "5 项功能", "BEAUTY"), SettingsHome.Entry("其他", "4 项功能", "OTHER"))
-            val features = listOf("阻止消息折叠" to Page.UNFOLD, "消息防撤回" to Page.ANTI_RECALL,
+            val features = listOf("阻止消息折叠" to Page.UNFOLD, "只删会话不删记录" to Page.CHAT, "消息防撤回" to Page.ANTI_RECALL,
                 "消息显示时间" to Page.MESSAGE_TIME, "禁止拍一拍" to Page.DISABLE_PAT, "修改聊天记录" to Page.LOCAL_MESSAGE_EDIT, "语音自动转文本" to Page.AUTO_VOICE_TEXT, "自动查看原图" to Page.AUTO_ORIGINAL_IMAGE, "不发送输入状态" to Page.NO_TYPING_STATUS, "聊天快捷项" to Page.CHAT_QUICK_ACTIONS,
                 "朋友圈发布通知" to Page.MOMENTS_NOTIFY, "朋友圈防撤回" to Page.MOMENTS_RETENTION, "朋友圈伪集赞" to Page.MOMENTS_FAKE, "朋友圈左滑菜单" to Page.MOMENTS_SWIPE_MENU, "去除朋友圈广告" to Page.MOMENTS_ADS, "自定义骰子猜拳" to Page.GAMES,
                 "模拟相机扫码" to Page.FAKE_CAMERA, "屏蔽文章广告" to Page.ARTICLE_ADS, "网页菜单排序" to Page.WEB_MENU, "复制链接置于最前" to Page.WEB_MENU, "网页外部应用栏京东置首" to Page.WEB_MENU, "用京东打开置于最前" to Page.WEB_MENU, "浏览器选择网格京东置首" to Page.WEB_MENU, "圆形头像" to Page.ROUND_AVATAR, "themeMuse 主题" to Page.THEME, "历史发言记录" to Page.GROUP_HISTORY, "群员监控" to Page.GROUP_MONITOR, "邀请详情" to Page.INVITE_DETAILS, "群员头衔" to Page.MEMBER_TITLE, "显示好友/群聊 ID" to Page.PROFILE_ID, "打开详情" to Page.OPEN_DETAILS, "展示添加好友时间" to Page.FRIEND_ADDED_TIME)
@@ -557,12 +572,12 @@ object HostSettingsScreen {
                     else Page.entries.firstOrNull { it.name == id }?.let(::navigate)
                 },
                 onTab = { index -> homeTab = index; render() },
-                accentOverride = accent, selectedOverride = selectedSurface)
+                accentOverride = accent, selectedOverride = selectedSurface, versionLabel = "1.0.1")
             when (homeTab) {
                 1 -> row("自定义骰子猜拳", "固定结果、预设顺序和发送时选择") { navigate(Page.GAMES) }
                 2 -> note("暂未加入脚本插件，现有功能可在实用分类中设置。")
                 3 -> {
-                    note("黑耳钉 0.6.13-rc29 · libxposed API 102\n微信 8.0.80 / 3220 / ARM64")
+                    note("黑耳钉 1.0.1 · libxposed API 102\n微信 8.0.80 / 3220 / ARM64")
                     note("设置直接保存在当前微信的数据目录，各分身独立，不需要连接模块 App。")
                     row("界面风格", if (styleSaving) "正在保存…" else uiStyle.label, styleEditable) { chooseUiStyle() }
                     row(Page.MODULE_ACCENT.title, state.colors.accent, editable) { navigate(Page.MODULE_ACCENT) }
@@ -965,6 +980,9 @@ object HostSettingsScreen {
              featureSwitch(card, "聊天快捷栏", state.chatQuickBar, WechatThemeOptions.KEY_CHAT_QUICK_BAR,
                  "输入框上方显示自选微信原生入口，点击后直接打开；个人/群聊分别设置顺序。不自动选素材或代为发送；关闭可移除。语音视频可能立即呼叫，群聊语音可能直接入会。")
             card.addView(navigationRow("快捷项选择与排序", "个人聊天 / 群聊分别配置", editable) { navigate(Page.CHAT_QUICK_ACTIONS) }, LinearLayout.LayoutParams(-1, -2))
+            featureSwitch(card, "只删会话不删记录", state.deleteConversationKeepHistory,
+                HostSettingsStore.KEY_DELETE_CONVERSATION_KEEP_HISTORY,
+                "长按会话点“删除该聊天”时只从聊天列表移除会话，保留本机聊天记录；可通过搜索找回，不会清空消息。")
             content?.addView(card, LinearLayout.LayoutParams(-1, -2))
         }
 

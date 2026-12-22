@@ -155,6 +155,9 @@ with tempfile.TemporaryDirectory(prefix='blackear-unified-projected-') as tmp:
   case(snap(colorStore).getString(ck.KEY_TRACK)=="#123456"&&snap(colorStore).getString(ck.KEY_ACCENT)=="#123456")
   case(colorStore.call("setModuleColors",extras=data(ck.KEY_ACCENT to "#ABCDEF")).getBoolean("ok"))
   denied{colorStore.call("setModuleColors",extras=data(ck.KEY_ACCENT to "#00123456"))}''')
+     old='case(snap(timeStore).getString(ck.KEY_ACCENT)=="#3480FF"&&snap(timeStore).getBoolean(tk))'
+     assert text.count(old)==1,'pinned fresh accent fixture changed'
+     text=text.replace(old,'case(snap(timeStore).getString(ck.KEY_ACCENT)=="#E7EAFB"&&snap(timeStore).getBoolean(tk))')
      old='for(k in R.allowedKeys)denied{rs.call("setRecallStyle",extras=recallPayload().apply{remove(k)})}'
      assert text.count(old)==1,'pinned legacy recall fixture changed'
      # Only the original size and two colors are mandatory in a legacy transaction.
