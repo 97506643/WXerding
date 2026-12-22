@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "themeZips": 23,
+  "assertionsByHost": {
+    "v8080": 720,
+    "v8081": 720
+  },
+  "assertions": 1440,
+  "scope": "ThemeClub archive/package/resource runtime compiled from v8080 and v8081 overlays with JVM Android substitutes; npTc conversion emulated, not Android rendering",
+  "deviceVerified": false
+}

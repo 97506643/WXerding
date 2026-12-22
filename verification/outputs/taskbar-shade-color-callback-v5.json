@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "version": "v5-local-not-pushed",
+  "purpose": "Explain and record the actual dark-layer source found in the second user recording.",
+  "recordingAnalysis": {
+    "userRecording": "Screenrecorder-2026-12-19-23-47-54-448.mp4",
+    "durationSeconds": 19.040318,
+    "observed": "The list becomes dark while the taskbar/mini-program panel is only partially pulled; it returns to the theme after the panel is released or fully dismissed.",
+    "previousGateMissed": "The v4 gate only hid DynamicBgContainer, GradientColorBackgroundView and TaskBarBottomView alpha. The native b0 color callback still sent a nonzero alpha/color to the background interface during partial drag.",
+    "deviceRenderingVerified": false
+  },
+  "actualNativeCallbacks": {
+    "v8080": {
+      "hostVersion": "8.0.80 / 3220",
+      "shadeColorCallback": "com.tencent.mm.plugin.taskbar.ui.b0->v(FII)V",
+      "panelProgressCallback": "com.tencent.mm.plugin.taskbar.ui.TaskBarContainer->n(FII)V",
+      "bottomViewSetter": "com.tencent.mm.plugin.taskbar.ui.TaskBarBottomView->setDrawColor(I)V",
+      "sampleSha256": "9d9b6c516e8e07e437c81485fde21fe13ce4f61b37d19e793fff40c71be39c0e"
+    },
+    "v8081": {
+      "hostVersion": "8.0.81 / 3240",
+      "shadeColorCallback": "com.tencent.mm.plugin.taskbar.ui.b0->u(FII)V",
+      "panelProgressCallback": "com.tencent.mm.plugin.taskbar.ui.TaskBarContainer->o(FII)V",
+      "bottomViewSetter": "com.tencent.mm.plugin.taskbar.ui.TaskBarBottomView->setDrawColor(I)V",
+      "sampleSha256": "60d653e1ab015a9f7a186771fcde6f9dfaccb20ef0de7f38bc7a917d157d83db"
+    }
+  },
+  "v5Gate": {
+    "partial": "When 0 < currentOffset < fullOffset, proceedWith keeps color and progress arguments but replaces only alpha with 0f.",
+    "full": "When currentOffset >= fullOffset, the original b0 callback proceeds unchanged.",
+    "closed": "At currentOffset <= 0, the original callback proceeds unchanged.",
+    "fullOffsetSource": "The total/fullOffset is cached from the same native TaskBarContainer.n/o(FII) callback, not estimated from View height.",
+    "scope": "Only the registered MainUI page in the same Launcher decor root, with an active theme snapshot and exact taskbar/controller/background identities.",
+    "jvmSourceContracts": 16,
+    "jvmEndpointAssertionsPerHost": 9
+  }
+}

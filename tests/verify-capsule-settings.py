@@ -117,7 +117,9 @@ def verify(host):
     c('only Settings opens style picker', 'row("界面风格"' in settings and
       screen.count('row("界面风格"') == 1 and 'INTERFACE_STYLE' not in screen)
     c('Beauty retains all previous non-color controls', all('"' + s + '"' in parts['beauty']
-      for s in ('圆形头像', '底栏液态玻璃', '底栏局部折射', '微信主题')))
+      for s in ('圆形头像', '底栏液态玻璃', '底栏局部折射')))
+    c('Beauty no longer exposes legacy WeChat theme row', 'navigate(Page.WECHAT_THEME)' not in parts['beauty'])
+    c('Beauty keeps the themeMuse theme row', 'navigate(Page.THEME)' in parts['beauty'])
     c('Beauty count matches controls', 'SettingsHome.Entry("美化","5项功能","BEAUTY")' in p['home'])
     for page, field, prop, title in (('MODULE_ACCENT', 'ACCENT', 'accent', '模块主题色'),
                                      ('SWITCH_TRACK', 'TRACK', 'track', '开关滑道颜色'),

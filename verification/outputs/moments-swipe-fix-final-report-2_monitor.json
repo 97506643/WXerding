@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "scope": "Exact production Kotlin; JVM substitutes record inert Intents. No ART/real layout validation.",
+  "results": [
+    {
+      "host": "v8080",
+      "target": "generated",
+      "sourceHashes": {
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/core/GroupMonitorRules.kt": "d58f2996a6e5c797d0adb465fe2dec781d0254e3e5157d89efd626579e7fdd87",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/xposed/GroupMonitorRuntime.kt": "9ea6cb3557cb6b52baf4a8f20c880392a5f87c4a89b06a27915f8765ed12be69"
+      },
+      "assertions": 271,
+      "actualSDK": "Android37/API102",
+      "nativeViewRegressionDetected": false
+    },
+    {
+      "host": "v8081",
+      "target": "generated",
+      "sourceHashes": {
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/core/GroupMonitorRules.kt": "59ba0a617ccb3c8f9f4bc0b05b76728d8e98be5f2d986db7fba437b775b6d1ff",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/xposed/GroupMonitorRuntime.kt": "1ebde675415bf840b2caed6f801f63e198cf79c49e16d4ee92bd1f46c2e926af"
+      },
+      "assertions": 271,
+      "actualSDK": "Android37/API102",
+      "nativeViewRegressionDetected": false
+    }
+  ]
+}

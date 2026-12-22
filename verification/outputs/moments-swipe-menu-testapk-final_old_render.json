@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "scope": "Exact production Rules/Runtime; queued JVM traversal/layout model. No ART/device rendering validation.",
+  "testHashes": {
+    "tests/verify-monitor-render-timing.py": "8b0eb971c4581c7abb5455d7edca7e5567c635ab93c103a36fa84cb4ac08e7ee",
+    "tests/group-monitor/RenderTimingTest.kt": "2850d23fc50251b5d49e6ad8b85e571069a5bd1dab8682fff3086ac6992ea5bd"
+  },
+  "results": [
+    {
+      "host": "v8080",
+      "target": "overlay",
+      "sourceHashes": {
+        "/root/workspace/BlackEarStud-moments-swipe-menu/BlackEarStud-0.6.13-rc35/tests/reference-rc32/overlays/v8080/app/src/main/java/com/luckycry/blackearstud/core/GroupMonitorRules.kt": "16e108e1fdb764fd9a4779ed7dd37d6c169a26c696f353ca380ad7bd6b52f677",
+        "/root/workspace/BlackEarStud-moments-swipe-menu/BlackEarStud-0.6.13-rc35/tests/reference-rc32/overlays/v8080/app/src/main/java/com/luckycry/blackearstud/xposed/GroupMonitorRuntime.kt": "5a696a71e50b3d0dff2787ffe031db94d2dec2d0e1a098b9ea27cbe7cff3b4e2"
+      },
+      "assertions": 6,
+      "expectedRC32RegressionDetected": true,
+      "actualSDK": "Android37/API102",
+      "nativeMetadata": {
+        "available": true,
+        "path": "/root/workspace/BlackEarStud-moments-swipe-menu/BlackEarStud-0.6.13-rc35/tests/group-monitor/native/8080-neat.smali",
+        "sha256": "576696a30d15825c7460c9598f1c9209e3b115420d81959d03ba1c9cd05f12f6",
+        "evidence": "SPANNABLE copies; e clears d and requests layout; draw skips null d; measure rebuilds d",
+        "limitation": "Native metadata only; layout behavior exercised by JVM model, not a real device"
+      }
+    },
+    {
+      "host": "v8081",
+      "target": "overlay",
+      "sourceHashes": {
+        "/root/workspace/BlackEarStud-moments-swipe-menu/BlackEarStud-0.6.13-rc35/tests/reference-rc32/overlays/v8081/app/src/main/java/com/luckycry/blackearstud/core/GroupMonitorRules.kt": "16e108e1fdb764fd9a4779ed7dd37d6c169a26c696f353ca380ad7bd6b52f677",
+        "/root/workspace/BlackEarStud-moments-swipe-menu/BlackEarStud-0.6.13-rc35/tests/reference-rc32/overlays/v8081/app/src/main/java/com/luckycry/blackearstud/xposed/GroupMonitorRuntime.kt": "05bb5d9c3fabcc07b8461ba2f6124536d3a532b1197a43564d8a4c9bbeb995d7"
+      },
+      "assertions": 6,
+      "expectedRC32RegressionDetected": true,
+      "actualSDK": "Android37/API102",
+      "nativeMetadata": {
+        "available": true,
+        "path": "/root/workspace/BlackEarStud-moments-swipe-menu/BlackEarStud-0.6.13-rc35/tests/group-monitor/native/8081-neat.smali",
+        "sha256": "ed3ee5680fe65c1ede4b8e39c1e1d05b46821cd4a4a55ab3a7a74a381d32c1b2",
+        "evidence": "SPANNABLE copies; e clears d and requests layout; draw skips null d; measure rebuilds d",
+        "limitation": "Native metadata only; layout behavior exercised by JVM model, not a real device"
+      }
+    }
+  ]
+}

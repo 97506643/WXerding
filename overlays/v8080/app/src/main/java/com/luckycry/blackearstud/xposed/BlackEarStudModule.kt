@@ -132,6 +132,8 @@ class BlackEarStudModule : XposedModule() {
         // HostSettingsStore construction/migration or existing feature hooks there.
         if (processName == "$WECHAT_PACKAGE:tools") {
             Thread({
+                runCatching { ThemeMuseRuntime.install(this, host, moduleApplicationInfo.sourceDir) }
+                    .onFailure { log(Log.ERROR, TAG, "thememuse.install_failed", it) }
                 val snapshot = runCatching {
                     host.getSharedPreferences(HostSettingsStore.PREFS_NAME, Context.MODE_PRIVATE)
                 }.getOrNull()
@@ -147,6 +149,8 @@ class BlackEarStudModule : XposedModule() {
         // The only disk read/optional import happens off the host main thread.
         Thread({
             try {
+                runCatching { ThemeMuseRuntime.install(this, host, moduleApplicationInfo.sourceDir) }
+                    .onFailure { log(Log.ERROR, TAG, "thememuse.install_failed", it) }
                 val store = HostSettingsStore(host, legacyPreferences)
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
                     runCatching { installFeatures(host, store) }.onFailure {
@@ -196,15 +200,32 @@ class BlackEarStudModule : XposedModule() {
             val chat = WechatThemeChatRuntime(this, manager::snapshot) { message, error ->
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }
+            val resources = WechatThemeResourceRuntime(this, manager::snapshot) { message, error ->
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+            }
+            val surfaces = WechatThemeClubSurfaceRuntime(this, manager::snapshot) { message, error ->
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+            }
+            val clubRows = WechatThemeClubRowRuntime(this, manager::snapshot, { message, error ->
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+            }, "qm5.d", "xn5.a", "nm5.g", "qw5.s0", "qw5.c")
             backgrounds.install(host.classLoader)
             chat.install(host.classLoader)
-            manager.onVisualsChanged = { backgrounds.refreshVisible(); chat.refreshVisible() }
+            resources.install(host.classLoader)
+            surfaces.install(host.classLoader)
+            clubRows.install(host.classLoader)
+            manager.onVisualsChanged = {
+                backgrounds.refreshVisible(); chat.refreshVisible(); resources.refreshVisible()
+                surfaces.refreshVisible(); clubRows.refreshVisible()
+                liquidBottomBarRuntime?.refreshVisible()
+            }
             manager.install(host.classLoader)
             wechatThemeManager = manager; wechatThemeBackground = backgrounds; wechatThemeChat = chat
             HostSettingsScreen.configureWechatThemes(manager, backgrounds::diagnostics)
         }.onFailure { log(Log.ERROR, TAG, "wechat_theme.install_failed", it) }
         runCatching {
-            WechatLiquidBottomBarRuntime(this, host, store.preferences) { message, error ->
+            WechatLiquidBottomBarRuntime(this, host, store.preferences,
+                { wechatThemeManager?.snapshot() }) { message, error ->
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); liquidBottomBarRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "liquid_bottom_bar.install_failed", IllegalStateException(it.javaClass.name)) }

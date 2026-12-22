@@ -1,0 +1,69 @@
+{
+  "passed": true,
+  "target": "generated",
+  "hosts": [
+    {
+      "host": "v8080",
+      "target": "generated",
+      "passed": true,
+      "sources": {
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/HostSettingsStore.kt": "5d881b6855104911eb207c059ce17f153464194caa27eb1336d8e3bed7dfdfe8",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/FeatureOptions.kt": "40dc24d546c8ff441914ace2802f9466acf62e189acae2e397b55eda06a1c2f8",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/MemberTitleOptions.kt": "11f0b838a463495a96364530e3c3d93b3664dd3abc8747de9b60947e1fad8ca6",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/MomentsOptions.kt": "8b1e368183ce4cdaeffd1589a53671fb22ba5efcc6c7cc22c542854d30b54ed7",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/RecallStyleOptions.kt": "741381592dc927d04d58f36e97e26e8f5dfd16b2c559859cb0a00bda4532b78a",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ModuleTheme.kt": "faafb275af1e97361af130bb2d99bdcf65a092f7b527540de8a11161adeb04d9",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/WechatThemeOptions.kt": "40b774672145a49da7c530e1ee1127889a30b7d7e22b8e48b39f0988442da6db",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ChatQuickActionOptions.kt": "501156561963070adfd47e9dc2275de4336c1dccb022489a07ae1405ebf8e1e1",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/WebMenuOptions.kt": "452fcedf8a9def6233110ab42adf854cff148e2792b0bbe2b6b5d499800b4cc7",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ModuleColorOptions.kt": "9965937e3798bdf8fc30409450ee7387c6af1d127df6bf1b9ea8cb2b900b1b3e",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/MomentsTimeOptions.kt": "d92ca4a791e541b01a7bf0c95303ffc4a0751f1d6845ede8c7c4657533baa289",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/payment/RedPacketSettings.kt": "ee013c97517e3aa48283e6e891bed1c23adfa2eaa1b185ccfc66adc677673335",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/payment/RedPacketRuleConfig.kt": "89771279e1aa030b04cdd6865934078629dba07435f1a7af1aaef30edb99abd2",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/payment/PaymentTemplateTimeFormatter.kt": "2ca4968dd59d242425ff01ba79cc5a4de1c4d31f6d6b2a1d2c5f37a4369aa0eb",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/payment/AutoTransferSettings.kt": "b2b6e42d767ed55ee1ca0b4c9ef160054cdd2800952f7a7019600e4593efdff9",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/payment/TransferRuleConfig.kt": "a9aebffa530d2425860cc6864be2d539fdd8477463e56ed884df41266efedbb2",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/payment/PaymentPreferenceSchema.kt": "a2073aacd4cc7bcc27c1113f3a7b08641305468d13e5c7d8c1966a136c3f7fff",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/payment/PaymentSettingsSnapshot.kt": "06fc5a6e6c2d60fb6673f49d05005999e34eb6e814c7ba475f9faef6d4b4d533"
+      },
+      "stateSha256": "ba31865785c522add9c78b6b09ca9b51ff59a27d6abb04519bcf9858d2923e7f",
+      "installerSha256": "34d5334fe3bdd9cd677f532e5e71bdac86e111b4ba1f3bcddac39399ae58beb9"
+    },
+    {
+      "host": "v8081",
+      "target": "generated",
+      "passed": true,
+      "sources": {
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/HostSettingsStore.kt": "163807f07dd2eae0aae61a58e1317565e4b40f0bd399c0ad6271b020f5711eac",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/FeatureOptions.kt": "b36dcc01cc04609fcddd45641b5f067d38163ef915429bbfb6e4c3843c72afbb",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/MemberTitleOptions.kt": "49f1c35dc23f9a04c7f38110414558f6c98ffffd2fc97b1ecf1f982f0da5e3ea",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/MomentsOptions.kt": "b748601d931815cc48f46f95ac48d3a4afc92b280cf901e7d7857060068b8d6d",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/RecallStyleOptions.kt": "9cb0436de37afff6f711fff79e3a440338676e5fd6aece6dee3c9927c5f6d96d",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ModuleTheme.kt": "d7fe9fc6cc423f98d18f0269d80195b5f162ec2dba8b10f6b0aae9063c08a460",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/WechatThemeOptions.kt": "b91c0fc9feb99cecadcc1f64ce6bf6e5333b57f4904f7023583e85aaeaaf8aba",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ChatQuickActionOptions.kt": "eb3b24cb7e443e9279b15b9cf509a67c10d124e052b7d4287adeff902ec33d81",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/WebMenuOptions.kt": "000934a622d6a662650ca3f7f3ced1c640d2764c296432cfe001fce70988724a",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ModuleColorOptions.kt": "60c2d831c7f794c764d42cbb0de05ba8ded8c5e165c84955cdc8c9687c7a8ae7",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/MomentsTimeOptions.kt": "595d7c75e1456a352719d2801ce8e8d1c8e63d74eaf7d3ab15f81bb88468a7c3",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/payment/RedPacketSettings.kt": "b4aa51685cdb6763830e2eec53cf355ffa6e24b1e567bf51f9d9f14bb8c3ce31",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/payment/RedPacketRuleConfig.kt": "bf41364756a8f69bcf2737e0fcb52040abb4a717faa31f01d715c78aa72f8410",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/payment/PaymentTemplateTimeFormatter.kt": "5aefb0fd8222ab6951b445888eb2ca53abf7872766f48ae770029eb87925d52f",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/payment/AutoTransferSettings.kt": "aff489c497280f1acedb13a1a5310992a5920b63aa05c4799d09ef8a67164d04",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/payment/TransferRuleConfig.kt": "381c504d53e8f2d798857e80a6f26ca24a0d381363167551b75bbec00418e46b",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/payment/PaymentPreferenceSchema.kt": "4a53bcbbe895c251797d6f35a5114ec0d411a4fa16d51abc1028bc574462824f",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/payment/PaymentSettingsSnapshot.kt": "b090fcb2b47fe8f50745b6e9140c92de6b114e24cb90789e95496f8ba8ef1751"
+      },
+      "stateSha256": "ba31865785c522add9c78b6b09ca9b51ff59a27d6abb04519bcf9858d2923e7f",
+      "installerSha256": "34d5334fe3bdd9cd677f532e5e71bdac86e111b4ba1f3bcddac39399ae58beb9"
+    }
+  ],
+  "deviceVerified": false,
+  "coverage": [
+    "independent color saves, legacy updates, invalid payloads and failed commits",
+    "absent/inherit/explicit on/off/corrupt main/tools parity",
+    "confirmed commit failure/restart/legacy",
+    "complete positional State parsing (256 combinations)",
+    "installer (8 combinations)",
+    "three-toggle UI and exact main/tools routing source contracts"
+  ]
+}

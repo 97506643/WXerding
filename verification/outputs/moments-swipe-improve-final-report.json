@@ -1,0 +1,93 @@
+{
+  "version": "0.6.13-rc35",
+  "versionCode": 65,
+  "apk": "/root/workspace/BlackEarStud-moments-swipe-menu/outputs/rc35-moments-swipe-improve-20261219/BlackEarStud-0.6.13-rc35-moments-swipe-improve-20261219.apk",
+  "apkSha256": "0bcabde79d325db2db35d5c5c2a95df03d242b463fdaefc811e88417bcc2331d",
+  "passed": true,
+  "checks": [
+    {
+      "name": "deterministic-generation",
+      "exitCode": 0
+    },
+    {
+      "name": "exact-effective-sources-and-identities",
+      "exitCode": 0
+    },
+    {
+      "name": "exact-routing-and-bootstrap",
+      "exitCode": 0
+    },
+    {
+      "name": "retained-generated-runtime8",
+      "exitCode": 0
+    },
+    {
+      "name": "baseline-native-view-negative",
+      "exitCode": 0
+    },
+    {
+      "name": "effective-native-view-monitor-links",
+      "exitCode": 0
+    },
+    {
+      "name": "rc32-blank-first-draw-negative",
+      "exitCode": 0
+    },
+    {
+      "name": "traversal-safe-render-timing",
+      "exitCode": 0
+    },
+    {
+      "name": "independent-browser-grid-switch",
+      "exitCode": 0
+    },
+    {
+      "name": "nickname-priority-and-both-notice-formats",
+      "exitCode": 0
+    },
+    {
+      "name": "composer-capsule-stroke-and-color",
+      "exitCode": 0
+    },
+    {
+      "name": "custom-recall-prompt-and-style-persistence",
+      "exitCode": 0
+    },
+    {
+      "name": "complete-apk-and-signature",
+      "exitCode": 0
+    },
+    {
+      "name": "all-engine-classes-and-native-row-assets",
+      "exitCode": 0
+    }
+  ],
+  "productionInputs": 353,
+  "productionUnchanged": true,
+  "skippedChecks": [
+    {
+      "name": "both-host-native-monitor-abi",
+      "reason": "Skipped because --skip-host-native-sample-checks was used: the exact pinned WeChat 8.0.80 host APK sample is unavailable in this workspace."
+    },
+    {
+      "name": "both-host-existing-database-nickname-abi",
+      "reason": "Skipped because --skip-host-native-sample-checks was used: the exact pinned WeChat 8.0.80 host APK sample is unavailable in this workspace."
+    }
+  ],
+  "expectedSignerSha256": "6fd3b800702081efc3b8aa45dd138e7f56ba02803e02d64682dcc1f5562e2604",
+  "historicalUnchangedBaselineSuites": 85,
+  "generatedRuntimeSuites": 10,
+  "effectiveMonitorHosts": 2,
+  "effectiveMonitorAssertions": 542,
+  "renderTimingAssertions": 216,
+  "nicknamePriorityAssertions": 856,
+  "composerCapsuleAssertions": 506,
+  "customRecallPromptAssertions": 128,
+  "customRecallPromptHosts": 2,
+  "oldRenderRegressionDetectedHosts": 2,
+  "browserSettingHosts": 2,
+  "routingNamedCases": 130,
+  "routingAssertions": 32855,
+  "deviceVerified": false,
+  "actualHostOperations": false
+}

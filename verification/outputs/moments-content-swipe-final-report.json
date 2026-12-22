@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "date": "2026-12-19",
+  "objective": "把朋友圈左滑识别从更多按钮扩到整条普通动态内容区，并调用当前动态原有的更多按钮点击回调。",
+  "passed": true,
+  "implementation": {
+    "hostVersions": ["微信 8.0.80 / 3220 / ARM64", "微信 8.0.81 / 3240 / ARM64"],
+    "gestureArea": "动态根视图的实际 dispatchTouchEvent 方法；按压仍交给原控件，确认左滑后取消子控件序列，抬手调用该行更多按钮 performClick()。",
+    "settings": "朋友圈分类中的独立即时保存开关，沿用 moments_fake_swipe_menu。"
+  },
+  "verification": {
+    "overlayContracts": {
+      "passed": true,
+      "checks": 54,
+      "command": "python3 tests/verify-moments-swipe-menu.py"
+    },
+    "generatedSources": {
+      "passed": true,
+      "files": 290,
+      "command": "python3 tools/generate-engines.py --check"
+    },
+    "build": {
+      "passed": true,
+      "task": "assembleDebug",
+      "jdk": "21",
+      "kotlin": "2.4.20",
+      "androidSdk": "37",
+      "aapt2": "构建环境提供的 ARM64 AAPT2"
+    },
+    "apk": {
+      "passed": true,
+      "packageName": "com.luckycry.blackearstud",
+      "versionName": "0.6.13-rc35",
+      "versionCode": 65,
+      "bytes": 4766424,
+      "sha256": "6c29cb44bd22bb964be8bd1ae6ad98ac5e1b1443e3a5513c3bfa2e2834e95ed0",
+      "dexCount": 11,
+      "signatureSchemes": ["V2", "V3"],
+      "signerCertificateSha256": "6fd3b800702081efc3b8aa45dd138e7f56ba02803e02d64682dcc1f5562e2604",
+      "artifactFilename": "BlackEarStud-0.6.13-rc35-moments-content-swipe-20261219.apk",
+      "artifactIncludedInSourceZip": false
+    },
+    "packagedEngines": {
+      "passed": true,
+      "checks": 6059,
+      "mainClassDefinitions": 5674
+    }
+  },
+  "deviceVerification": {
+    "performed": false,
+    "details": "未在真实微信或 LSPosed 中安装和触摸；真机手势与原生菜单显示仍需设备确认。"
+  }
+}

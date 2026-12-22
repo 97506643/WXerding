@@ -1,20 +1,27 @@
 package com.luckycry.blackearstud.xposed
 
 import android.app.Activity
+import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.NinePatchDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.view.LayoutInflater
 import android.view.ViewTreeObserver
+import android.view.Window
+import android.view.WindowManager
+import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TableLayout
@@ -38,9 +45,31 @@ internal class WechatThemeBackgroundRuntime(
 ) {
     private data class Page(val key: String, val root: WeakReference<View>, val actual: Boolean = false)
     private data class Changed(val before: WeakReference<Drawable>, val state: Drawable.ConstantState?,
-        val applied: WeakReference<Drawable>, val revision: Long, var recolored: Int? = null)
+        val applied: WeakReference<Drawable>, val revision: Long, val night: Boolean = false, var recolored: Int? = null)
+    private data class StatusBarChanged(
+        val originalColor: Int, var appliedColor: Int,
+        val originalFlags: Int, var appliedFlags: Int,
+        val originalUiVisibility: Int, var appliedUiVisibility: Int,
+        val originalAppearance: Int?, var appliedAppearance: Int?
+    )
+    private class TopIconChanged(original: Drawable?, val state: Drawable.ConstantState?, applied: Drawable,
+        val revision: Long, val night: Boolean) {
+        val original = WeakReference(original)
+        val applied = WeakReference(applied)
+    }
     private val pages = WeakHashMap<Any, Page>() // Values do not retain fragments/activities.
     private val changed = WeakHashMap<View, Changed>()
+    private val statusBars = WeakHashMap<Window, StatusBarChanged>()
+    private val topIcons = WeakHashMap<ImageView, TopIconChanged>()
+    private val topChromeRetries = WeakHashMap<Any, Long>()
+    private val topChromeTargets = WeakHashMap<Window, WeakReference<View>>()
+    private val insetChromeTargets = WeakHashMap<Window, WeakReference<View>>()
+    private val chatTopChromeTargets = WeakHashMap<View, Boolean>()
+    private val activeActivities = WeakHashMap<Activity, Boolean>()
+    private val focusListeners = WeakHashMap<View, Boolean>()
+    private var activityCallbacks: Application.ActivityLifecycleCallbacks? = null
+    private data class ContactScan(val revision: Long, val atMillis: Long)
+    private val contactScans = WeakHashMap<View, ContactScan>()
     private val ownedRows = WeakHashMap<View, WeakReference<View>>()
     // Discover keeps its inner content root; its bounce fill is a sibling outside
     // that subtree, so track this owned role separately without retaining a View.
@@ -50,10 +79,16 @@ internal class WechatThemeBackgroundRuntime(
     private data class TaskbarShadeState(val owner: WeakReference<Any>, val dynamic: WeakReference<View>,
         val gradient: WeakReference<View>, val bottom: WeakReference<View>, var dynamicAlpha: Float,
         var gradientAlpha: Float, var bottomAlpha: Float, var gated: Boolean = false)
+    private data class TaskbarPanelShadeState(val owner: WeakReference<Any>, val background: WeakReference<View>,
+        var nativeAlpha: Float)
     private data class TaskbarShadeApi(val progress: java.lang.reflect.Method,
-        val bottomClass: Class<*>, val bottomField: java.lang.reflect.Field)
+        val panelProgress: java.lang.reflect.Method, val bottomClass: Class<*>,
+        val bottomField: java.lang.reflect.Field, val desktopClass: Class<*>,
+        val desktopContainer: java.lang.reflect.Method, val desktopBackgroundField: java.lang.reflect.Field)
     private val mainReturns = WeakHashMap<Any, MainReturn>()
     private val taskbarShadeStates = WeakHashMap<View, TaskbarShadeState>()
+    private val taskbarPanelShadeStates = WeakHashMap<View, TaskbarPanelShadeState>()
+    private val taskbarShadeFullOffsets = WeakHashMap<View, Int>()
     private var taskbarShadeApi: TaskbarShadeApi? = null
     private lateinit var mainReturnApi: MainReturnApi
 
@@ -80,6 +115,18 @@ internal class WechatThemeBackgroundRuntime(
         val opening = field(controller, "R", Boolean::class.javaPrimitiveType!!)
         val stopped = field(controller, "u", Boolean::class.javaPrimitiveType!!)
         val closedBottom = field(controller, "n", Int::class.javaPrimitiveType!!)
+        val fullOffset = field(controller, "U", Int::class.javaPrimitiveType!!)
+        val currentOffset = controller.getDeclaredMethod(CURRENT_OFFSET_METHOD).apply {
+            check(returnType == Int::class.javaPrimitiveType && !Modifier.isStatic(modifiers)); isAccessible = true
+        }
+        val shadeBackground = controller.getDeclaredMethod(SHADE_BACKGROUND_CALLBACK,
+            Float::class.javaPrimitiveType).apply {
+            check(returnType == Void.TYPE && !Modifier.isStatic(modifiers)); isAccessible = true
+        }
+        val shadeColor = controller.getDeclaredMethod(SHADE_COLOR_CALLBACK,
+            Float::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType).apply {
+            check(returnType == Void.TYPE && !Modifier.isStatic(modifiers)); isAccessible = true
+        }
         val close = controller.getDeclaredMethod("m", Boolean::class.javaPrimitiveType).apply {
             check(returnType == Void.TYPE && !Modifier.isStatic(modifiers))
         }
@@ -87,7 +134,8 @@ internal class WechatThemeBackgroundRuntime(
         val hide = controller.getDeclaredMethod("h").apply { check(returnType == Void.TYPE) }
     }
     private data class ListBinding(val owner: WeakReference<Any>, val root: WeakReference<View>, val key: String,
-        val observer: WeakReference<ViewTreeObserver>, val listener: ViewTreeObserver.OnPreDrawListener)
+        val observer: WeakReference<ViewTreeObserver>, val listener: ViewTreeObserver.OnPreDrawListener,
+        val drawListener: ViewTreeObserver.OnDrawListener?)
     private val lists = WeakHashMap<ViewGroup, ListBinding>()
     private val warnings = ConcurrentHashMap.newKeySet<String>()
     private val counters = ConcurrentHashMap<String, AtomicInteger>()
@@ -133,6 +181,10 @@ internal class WechatThemeBackgroundRuntime(
     private lateinit var bounceContent: java.lang.reflect.Field
     private lateinit var bounceHolder: java.lang.reflect.Field
     private lateinit var bounceDirection: java.lang.reflect.Field
+    private lateinit var bouncePullUpBackground: java.lang.reflect.Field
+    private lateinit var bouncePullUpFallback: java.lang.reflect.Field
+    private lateinit var bouncePullDownBackground: java.lang.reflect.Field
+    private lateinit var bouncePullDownFallback: java.lang.reflect.Field
     private lateinit var nestedScroll: Class<*>
 
     @Synchronized fun install(loader: ClassLoader) {
@@ -185,6 +237,10 @@ internal class WechatThemeBackgroundRuntime(
         bounceContent = bounceBase.getDeclaredField("H").apply { check(type == View::class.java); isAccessible = true }
         bounceHolder = bounceBase.getDeclaredField("I").apply { check(type == FrameLayout::class.java); isAccessible = true }
         bounceDirection = bounceBase.getDeclaredField("N").apply { check(type == Int::class.javaPrimitiveType); isAccessible = true }
+        bouncePullUpBackground = bounceBase.getDeclaredField("J").apply { check(type == Drawable::class.java); isAccessible = true }
+        bouncePullDownBackground = bounceBase.getDeclaredField("K").apply { check(type == Drawable::class.java); isAccessible = true }
+        bouncePullUpFallback = bounceBase.getDeclaredField("L").apply { check(type == Drawable::class.java); isAccessible = true }
+        bouncePullDownFallback = bounceBase.getDeclaredField("M").apply { check(type == Drawable::class.java); isAccessible = true }
         for ((name, key) in TARGETS) {
             val owner = loader.loadClass(name)
             // Discover inherits this one method; all other roots are explicitly declared.
@@ -217,6 +273,30 @@ internal class WechatThemeBackgroundRuntime(
                 if (mainThread() && chain.thisObject?.javaClass == owner) safe("created_$key") { applyPage(chain.thisObject!!) }
                 result
             }
+        }
+        // The chat HeaderComponent configures the same exact `ef` toolbar wrapper
+        // after its native action-bar setup. Run after that setup so its gray fill
+        // cannot replace the selected ThemeClub top artwork.
+        val chatHeader = loader.loadClass("com.tencent.mm.ui.chatting.component.sh")
+        val chatHeaderContainer = chatHeader.getDeclaredField("n").apply {
+            check(type.name == "androidx.appcompat.widget.ActionBarContainer"); isAccessible = true
+        }
+        val chatHeaderSetup = chatHeader.getDeclaredMethod("E0").apply {
+            check(returnType == Void.TYPE && !Modifier.isStatic(modifiers))
+        }
+        installHook("chat_header", chatHeaderSetup) { chain ->
+            val result = chain.proceed()
+            val component = chain.thisObject
+            if (mainThread() && component != null && chatHeader.isInstance(component)) safe("chat_header") {
+                val container = chatHeaderContainer.get(component) as? ViewGroup ?: return@safe
+                val id = runCatching { container.resources.getIdentifier("ef", "id", "com.tencent.mm") }.getOrDefault(0)
+                if (id == 0) { signal("chat_top_resource_missing"); return@safe }
+                val target = runCatching { container.findViewById<View>(id) }.getOrNull()
+                if (target == null) { signal("chat_top_target_missing"); return@safe }
+                chatTopChromeTargets[target] = true
+                applyChatHeaderSurface(target)
+            }
+            result
         }
         // MMFragment.onCreateView returns the controller content/swipe wrapper, not
         // necessarily getLayoutView's inner child. Keep the already working Discover
@@ -327,11 +407,20 @@ internal class WechatThemeBackgroundRuntime(
         }
         if (snapshot("main") == null) restoreTaskbarShades()
         for (owner in pages.keys.toList()) safe("refresh") { applyPage(owner) }
+        for (view in chatTopChromeTargets.keys.toList()) safe("chat_top_refresh") {
+            val activity = activityFor(view)
+            if (activity != null && activeActivities[activity] == true) applyChatHeaderSurface(view)
+        }
         if (runCatching(theme).getOrNull() == null) {
+            val windows = statusBars.keys.toList() + insetChromeTargets.keys.toList() + topChromeTargets.keys.toList()
+            for (window in windows.distinct()) restoreWindow(window)
             for (view in changed.keys.toList()) restore(view)
+            for (view in topIcons.keys.toList()) restoreTopIcon(view)
+            restoreStatusBars()
             ownedRows.clear()
             bounceSurfaces.clear()
             mainReturns.clear()
+            topChromeTargets.clear()
         }
     }
 
@@ -357,6 +446,8 @@ internal class WechatThemeBackgroundRuntime(
             restoreTree(root); return
         }
         ensureBackdrop(root, key, current)
+        applyLauncherChrome(owner, current)
+        scheduleLauncherChromeRetry(owner, current.revision)
         // Native exact list identity per pinned layout; no descendant walk or all-view clearing.
         if (key == "me") clearMeCover(owner, root, current.revision)
         val list = resolveList(owner, root, key)
@@ -377,12 +468,413 @@ internal class WechatThemeBackgroundRuntime(
         }
         root.invalidate()
     }
+
+    /** Launcher ActionBar children may be attached after fragment lifecycle callbacks. */
+    private fun scheduleLauncherChromeRetry(owner: Any, revision: Long) {
+        if (target(owner) == null || !inLauncher(owner)) return
+        val page = pages[owner] ?: return
+        val root = page.root.get() ?: return
+        val token = (topChromeRetries[owner] ?: 0L) + 1L
+        topChromeRetries[owner] = token
+        val weakOwner = WeakReference(owner)
+        val weakRoot = WeakReference(root)
+        for (delay in TOP_CHROME_RETRY_DELAYS_MS) main.postDelayed({
+            val liveOwner = weakOwner.get() ?: return@postDelayed
+            val liveRoot = weakRoot.get() ?: return@postDelayed
+            if (topChromeRetries[liveOwner] != token || pages[liveOwner]?.root?.get() !== liveRoot ||
+                !inLauncher(liveOwner)) return@postDelayed
+            val current = runCatching(theme).getOrNull() ?: return@postDelayed
+            if (current.revision != revision) return@postDelayed
+            safe("top_chrome_retry") { applyLauncherChrome(liveOwner, current) }
+        }, delay)
+    }
     private fun ensureBackdrop(root: View, key: String, current: WechatThemeSnapshot) {
+        val night = root.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val old = changed[root]
-        if (old != null && root.background === old.applied.get() && old.revision == current.revision) return
+        if (old != null && root.background === old.applied.get() && old.revision == current.revision && old.night == night) return
         restore(root)
-        replace(root, BitmapDrawable(root.resources, current.backgrounds.getValue(key)), current.revision)
+        val bitmap = if (night) current.backgroundsDark[key] ?: current.backgrounds.getValue(key)
+            else current.backgrounds[key] ?: current.backgroundsDark.getValue(key)
+        replace(root, BitmapDrawable(root.resources, bitmap), current.revision, night)
         signal("backdrop_applied_$key")
+    }
+
+    /** Launcher-only chrome from ThemeClub artwork; chat/child activities are never traversed. */
+    private fun applyLauncherChrome(owner: Any, current: WechatThemeSnapshot) {
+        val activity = runCatching { getContext.invoke(owner) as? Activity }.getOrNull() ?: return
+        if (activity.javaClass !== launcher || !inLauncher(owner)) return
+        val window = activity.window ?: return
+        ensureActivityCallbacks(activity)
+        val night = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val top = if (night) current.surfaceAssets["home_top_bg_dark.png"] ?: current.surfaceAssets["home_top_bg.png"]
+            else current.surfaceAssets["home_top_bg.png"] ?: current.surfaceAssets["home_top_bg_dark.png"]
+        val validTop = top?.takeUnless { it.isRecycled }
+        val decor = window.decorView
+        val bar = findUniqueActionBar(decor)
+        // ThemeMuse paints home_top_bg on LauncherUI's `ef` toolbar view. `el` is
+        // a separate layout view used for top padding, not the visible toolbar.
+        // Keep the framework fallback only for host builds that omit the exact id.
+        val exactTopId = runCatching { decor.resources.getIdentifier("ef", "id", "com.tencent.mm") }.getOrDefault(0)
+        val topSurface = findResourceView(decor, "ef") ?: if (exactTopId == 0) bar else null
+        val previousTop = topChromeTargets[window]?.get()
+        if (previousTop !== topSurface) {
+            previousTop?.let(::restore)
+            if (topSurface == null) topChromeTargets.remove(window)
+        }
+        if (topSurface != null) {
+            if (validTop != null) {
+                val previous = changed[topSurface]
+                if (previous == null || previous.revision != current.revision || previous.night != night || !stillApplied(topSurface, previous)) {
+                    if (previous != null) restore(topSurface)
+                    replace(topSurface, BitmapDrawable(topSurface.resources, validTop), current.revision, night)
+                }
+                topChromeTargets[window] = WeakReference(topSurface)
+            } else {
+                restore(topSurface)
+                topChromeTargets.remove(window)
+            }
+        }
+        val windowActive = activeActivities[activity] == true || decor.hasWindowFocus()
+        if (windowActive) {
+            if (activeActivities[activity] != true) activeActivities[activity] = true
+            applyInsetChrome(window, validTop, current.revision, night, topSurface)
+        } else restoreInsetChrome(window)
+        if (bar != null) {
+            if (validTop != null) applyTopIcons(bar, current, night)
+            else restoreTopIconsWithin(bar)
+        }
+        if (validTop == null) {
+            restoreInsetChrome(window)
+            restoreStatusBar(window)
+            return
+        }
+        if (windowActive) applyStatusBar(window, validTop) else restoreStatusBar(window)
+    }
+
+    /** Match ThemeMuse's Activity.findViewById lookup for an exact host resource entry. */
+    private fun findResourceView(root: View, entry: String): View? {
+        val id = runCatching { root.resources.getIdentifier(entry, "id", "com.tencent.mm") }.getOrDefault(0)
+        if (id == 0) return null
+        return runCatching { root.findViewById<View>(id) }.getOrNull()
+    }
+
+    private fun applyChatHeaderSurface(view: View) {
+        val current = runCatching(theme).getOrNull()
+        val night = view.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val top = if (night) current?.surfaceAssets?.get("home_top_bg_dark.png") ?: current?.surfaceAssets?.get("home_top_bg.png")
+            else current?.surfaceAssets?.get("home_top_bg.png") ?: current?.surfaceAssets?.get("home_top_bg_dark.png")
+        val activity = activityFor(view)
+        val window = activity?.window
+        if (activity != null) ensureActivityCallbacks(activity)
+        if (current == null || top == null || top.isRecycled) {
+            restore(view)
+            if (window != null) { restoreInsetChrome(window); restoreStatusBar(window) }
+            return
+        }
+        val previous = changed[view]
+        if (previous == null || previous.revision != current.revision || previous.night != night || !stillApplied(view, previous)) {
+            if (previous != null) restore(view)
+            replace(view, BitmapDrawable(view.resources, top), current.revision, night)
+        }
+        if (window != null && (activity?.let { activeActivities[it] == true } == true || window.decorView.hasWindowFocus())) {
+            if (activity != null && activeActivities[activity] != true) activeActivities[activity] = true
+            applyInsetChrome(window, top, current.revision, night, view)
+            applyStatusBar(window, top)
+        }
+        if (changed[view]?.applied?.get()?.let { view.background === it } == true) signal("chat_top_surface_applied")
+        else signal("chat_top_surface_unrestorable")
+    }
+
+    /** Find the Activity behind a themed view without retaining its Context chain. */
+    private fun activityFor(view: View): Activity? {
+        var context: Context? = view.context
+        repeat(8) {
+            when (context) {
+                is Activity -> return context
+                is ContextWrapper -> {
+                    val base = context.baseContext
+                    if (base === context) return null
+                    context = base
+                }
+                else -> return null
+            }
+        }
+        return null
+    }
+
+    /** Re-apply after WeChat's Activity resume/focus code reconfigures the system bars. */
+    private fun ensureActivityCallbacks(activity: Activity) {
+        if (activityCallbacks == null) {
+            val callbacks = object : Application.ActivityLifecycleCallbacks {
+                override fun onActivityCreated(a: Activity, state: Bundle?) = Unit
+                override fun onActivityStarted(a: Activity) = Unit
+                override fun onActivityResumed(a: Activity) {
+                    if (a.javaClass === launcher || chatTopChromeTargets.keys.any { activityFor(it) === a }) {
+                        activeActivities[a] = true
+                        scheduleActivityReapply(a)
+                    }
+                }
+                override fun onActivityPaused(a: Activity) {
+                    activeActivities.remove(a)
+                    restoreWindow(a.window)
+                    for (view in chatTopChromeTargets.keys.toList()) {
+                        if (activityFor(view) === a) restore(view)
+                    }
+                }
+                override fun onActivityStopped(a: Activity) = Unit
+                override fun onActivitySaveInstanceState(a: Activity, state: Bundle) = Unit
+                override fun onActivityDestroyed(a: Activity) {
+                    activeActivities.remove(a)
+                    restoreWindow(a.window)
+                    for (view in chatTopChromeTargets.keys.toList()) {
+                        if (activityFor(view) === a) {
+                            restore(view)
+                            chatTopChromeTargets.remove(view)
+                        }
+                    }
+                }
+            }
+            activity.application.registerActivityLifecycleCallbacks(callbacks)
+            activityCallbacks = callbacks
+        }
+        val decor = activity.window.decorView
+        if (decor.hasWindowFocus() && activeActivities.put(activity, true) != true) {
+            scheduleActivityReapply(activity)
+        }
+        if (focusListeners.put(decor, true) == null) {
+            val weakActivity = WeakReference(activity)
+            decor.viewTreeObserver.addOnWindowFocusChangeListener { focused ->
+                val live = weakActivity.get() ?: return@addOnWindowFocusChangeListener
+                if (focused && live.window.decorView.hasWindowFocus()) {
+                    activeActivities[live] = true
+                    scheduleActivityReapply(live)
+                }
+            }
+        }
+    }
+
+    private fun scheduleActivityReapply(activity: Activity) {
+        val weak = WeakReference(activity)
+        for (delay in TOP_CHROME_RETRY_DELAYS_MS) main.postDelayed({
+            val live = weak.get() ?: return@postDelayed
+            if (activeActivities[live] != true) return@postDelayed
+            safe("activity_reapply") { reapplyActivity(live) }
+        }, delay)
+    }
+
+    private fun reapplyActivity(activity: Activity) {
+        if (activity.javaClass === launcher) {
+            for (owner in pages.keys.toList()) {
+                if (runCatching { getContext.invoke(owner) === activity }.getOrDefault(false)) applyPage(owner)
+            }
+        }
+        for (view in chatTopChromeTargets.keys.toList()) {
+            if (activityFor(view) === activity) applyChatHeaderSurface(view)
+        }
+    }
+
+    private fun restoreWindow(window: Window) {
+        restoreInsetChrome(window)
+        topChromeTargets.remove(window)?.get()?.let(::restore)
+        restoreStatusBar(window)
+    }
+
+    /** Paint the exact `og9` top-inset surface that otherwise remains native white. */
+    private fun applyInsetChrome(window: Window, top: android.graphics.Bitmap?, revision: Long,
+        night: Boolean, excluded: View?) {
+        if (top == null || top.isRecycled) {
+            restoreInsetChrome(window)
+            return
+        }
+        val surface = findResourceView(window.decorView, "og9")?.takeIf { it !== excluded }
+        val previous = insetChromeTargets[window]?.get()
+        if (surface == null) {
+            previous?.let(::restore)
+            insetChromeTargets.remove(window)
+            signal("status_inset_og9_missing")
+            return
+        }
+        if (previous !== surface) {
+            previous?.let(::restore)
+            insetChromeTargets.remove(window)
+        }
+        signal("status_inset_og9_found")
+        val change = changed[surface]
+        if (change == null || change.revision != revision || change.night != night || !stillApplied(surface, change)) {
+            if (change != null) restore(surface)
+            applyInsetBackground(surface, top, revision, night)
+        }
+        insetChromeTargets[window] = WeakReference(surface)
+    }
+
+    private fun applyInsetBackground(surface: View, top: android.graphics.Bitmap, revision: Long, night: Boolean) {
+        val change = changed[surface]
+        if (change != null && change.revision == revision && change.night == night && stillApplied(surface, change)) return
+        if (change != null) restore(surface)
+        val drawable = BitmapDrawable(surface.resources, top).apply {
+            gravity = Gravity.TOP or Gravity.FILL_HORIZONTAL
+            setTargetDensity(surface.resources.displayMetrics)
+        }
+        replace(surface, drawable, revision, night)
+    }
+
+    private fun restoreInsetChrome(window: Window) {
+        val target = insetChromeTargets.remove(window)?.get()
+        if (target != null) restore(target)
+    }
+
+    private fun applyStatusBar(window: Window, top: android.graphics.Bitmap) {
+        val color = top.getPixel(top.width / 2, 0)
+        val decor = window.decorView
+        val currentFlags = window.attributes.flags
+        val currentUi = decor.systemUiVisibility
+        val previous = statusBars[window]
+        val originalFlags = if (previous != null && currentFlags == previous.appliedFlags) previous.originalFlags else currentFlags
+        val originalUi = if (previous != null && currentUi == previous.appliedUiVisibility) previous.originalUiVisibility else currentUi
+        val originalAppearance = if (previous != null && Build.VERSION.SDK_INT >= 30 &&
+            decor.windowInsetsController?.systemBarsAppearance == previous.appliedAppearance) previous.originalAppearance
+            else if (Build.VERSION.SDK_INT >= 30) decor.windowInsetsController?.systemBarsAppearance else null
+        val light = (Color.red(color) * 299 + Color.green(color) * 587 + Color.blue(color) * 114) >= 186000
+        val appliedFlags = (currentFlags or WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS) and
+            WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS.inv()
+        val lightStatus = if (Build.VERSION.SDK_INT >= 23) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else 0
+        val appliedUi = (currentUi and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()) or if (light) lightStatus else 0
+        val controller = if (Build.VERSION.SDK_INT >= 30) decor.windowInsetsController else null
+        val appearanceMask = if (Build.VERSION.SDK_INT >= 30) android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS else 0
+        val appliedAppearance = if (controller != null) {
+            if (light) appearanceMask else 0
+        } else null
+        val now = window.statusBarColor
+        val original = if (previous != null && now == previous.appliedColor) previous.originalColor else now
+        statusBars[window] = StatusBarChanged(original, color, originalFlags, appliedFlags, originalUi, appliedUi,
+            originalAppearance, appliedAppearance)
+        if (currentFlags != appliedFlags) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+            window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
+        }
+        if (currentUi != appliedUi) decor.systemUiVisibility = appliedUi
+        if (controller != null && appliedAppearance != null) controller.setSystemBarsAppearance(appliedAppearance, appearanceMask)
+        if (now != color) window.statusBarColor = color
+        signal("status_window_applied")
+    }
+
+    /** Require a single shallow, visible Android action-bar container under LauncherUI decor. */
+    private fun findUniqueActionBar(root: View): View? {
+        var match: View? = null
+        var ambiguous = false
+        var visited = 0
+        fun visit(node: View, depth: Int) {
+            if (ambiguous || visited >= 1024) return
+            visited++
+            if (node.visibility != View.VISIBLE) return
+            if (node.javaClass.name.endsWith("ActionBarContainer")) {
+                if (match == null) match = node else ambiguous = true
+                return
+            }
+            if (depth >= 16) return
+            val group = node as? ViewGroup ?: return
+            for (index in 0 until group.childCount) {
+                if (ambiguous || visited >= 1024) break
+                visit(group.getChildAt(index), depth + 1)
+            }
+        }
+        visit(root, 0)
+        return if (ambiguous || visited >= 1024) null else match
+    }
+
+    private fun applyTopIcons(bar: View, current: WechatThemeSnapshot, night: Boolean) {
+        val images = findTopActionIcons(bar)
+        if (images.size != 2) { restoreTopIconsWithin(bar); return }
+        val search = current.surfaceAssets["home_top_search.png"]
+        val add = current.surfaceAssets["home_top_add.png"]
+        if (search == null || add == null || search.isRecycled || add.isRecycled) {
+            restoreTopIconsWithin(bar); return
+        }
+        val ordered = images.sortedBy { image ->
+            val location = IntArray(2)
+            image.getLocationInWindow(location)
+            location[0]
+        }
+        applyTopIcon(ordered[0], search, current.revision, night)
+        applyTopIcon(ordered[1], add, current.revision, night)
+        for (image in topIcons.keys.toList()) if (within(image, bar) && image !in ordered) restoreTopIcon(image)
+    }
+
+    /** Candidate collection is bounded to the unique LauncherUI action bar and fails closed on extra images. */
+    private fun findTopActionIcons(bar: View): List<ImageView> {
+        val result = ArrayList<ImageView>(3)
+        var visited = 0
+        fun visit(node: View, depth: Int) {
+            if (visited >= 256 || result.size > 2 || node.visibility != View.VISIBLE) return
+            visited++
+            if (node is ImageView) {
+                val tag = node.tag as? String
+                if (tag == null || !tag.startsWith("immx_")) result += node
+                return
+            }
+            if (depth >= 12) return
+            val group = node as? ViewGroup ?: return
+            for (index in 0 until group.childCount) {
+                if (visited >= 256 || result.size > 2) break
+                visit(group.getChildAt(index), depth + 1)
+            }
+        }
+        visit(bar, 0)
+        return if (visited >= 256 || result.size > 2) emptyList() else result
+    }
+
+    private fun applyTopIcon(view: ImageView, bitmap: android.graphics.Bitmap, revision: Long, night: Boolean) {
+        val previous = topIcons[view]
+        if (previous != null && previous.revision == revision && previous.night == night &&
+            previous.applied.get() === view.drawable) return
+        restoreTopIcon(view)
+        val original = view.drawable
+        val state = original?.constantState
+        if (original != null && state == null) return
+        val applied = BitmapDrawable(view.resources, bitmap).apply { setTargetDensity(view.resources.displayMetrics) }
+        topIcons[view] = TopIconChanged(original, state, applied, revision, night)
+        view.setImageDrawable(applied)
+    }
+
+    private fun restoreTopIconsWithin(root: View) {
+        for (image in topIcons.keys.toList()) if (within(image, root)) restoreTopIcon(image)
+    }
+
+    private fun restoreTopIcon(view: ImageView) {
+        val saved = topIcons.remove(view) ?: return
+        if (view.drawable === saved.applied.get()) {
+            view.setImageDrawable(saved.original.get() ?: saved.state?.newDrawable(view.resources)?.mutate())
+        }
+    }
+
+    private fun restoreStatusBar(window: Window) {
+        val saved = statusBars.remove(window) ?: return
+        if (window.statusBarColor == saved.appliedColor) window.statusBarColor = saved.originalColor
+        val currentFlags = window.attributes.flags
+        val flagMask = WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS or
+            WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+        if ((currentFlags and flagMask) == (saved.appliedFlags and flagMask)) {
+            val restored = (currentFlags and flagMask.inv()) or (saved.originalFlags and flagMask)
+            window.setFlags(restored, flagMask)
+        }
+        val decor = window.decorView
+        val lightMask = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        if (decor.systemUiVisibility == saved.appliedUiVisibility) {
+            decor.systemUiVisibility = (decor.systemUiVisibility and lightMask.inv()) or
+                (saved.originalUiVisibility and lightMask)
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            val controller = decor.windowInsetsController
+            val mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+            if (controller != null && saved.originalAppearance != null &&
+                (controller.systemBarsAppearance and mask) == saved.appliedAppearance) {
+                controller.setSystemBarsAppearance(saved.originalAppearance and mask, mask)
+            }
+        }
+    }
+
+    private fun restoreStatusBars() {
+        for (window in statusBars.keys.toList()) restoreStatusBar(window)
     }
 
     private fun clearMeCover(owner: Any, root: View, revision: Long) {
@@ -410,7 +902,7 @@ internal class WechatThemeBackgroundRuntime(
         return candidate?.takeIf { within(it, root) }
     }
 
-    private fun replace(view: View, applied: Drawable, revision: Long) {
+    private fun replace(view: View, applied: Drawable, revision: Long, night: Boolean = false) {
         val before = view.background
         // ColorDrawable state and even the original object may later be recolored
         // in place by View.setBackgroundColor. Snapshot its value, not that alias.
@@ -425,7 +917,7 @@ internal class WechatThemeBackgroundRuntime(
             copy.constantState ?: return
         }
         // Unknown non-recreatable backgrounds stay native rather than losing restoration.
-        changed[view] = Changed(WeakReference(if (colorSnapshot == null) before else null), state, WeakReference(applied), revision)
+        changed[view] = Changed(WeakReference(if (colorSnapshot == null) before else null), state, WeakReference(applied), revision, night)
         val left = view.paddingLeft; val top = view.paddingTop; val right = view.paddingRight; val bottom = view.paddingBottom
         view.background = applied
         view.setPadding(left, top, right, bottom)
@@ -464,7 +956,19 @@ internal class WechatThemeBackgroundRuntime(
             if (current != null && target != null && current.mainThread()) current.safe("visible_rows") { current.scanRows(target) }
             true // Never cancel or replay the native draw pass.
         }
-        lists[list] = ListBinding(WeakReference(owner), WeakReference(root), key, WeakReference(observer), listener)
+        val weakOwner = WeakReference(owner)
+        val weakRoot = WeakReference(root)
+        val drawListener = if (key == "main") ViewTreeObserver.OnDrawListener {
+            val current = runtime.get()
+            val target = weakList.get()
+            val pageOwner = weakOwner.get()
+            val pageRoot = weakRoot.get()
+            if (current != null && target != null && pageOwner != null && pageRoot != null) {
+                current.safe("main_taskbar_background") { current.enforceMainTaskbarBackgroundHidden(pageOwner, pageRoot, target) }
+            }
+        } else null
+        if (drawListener != null) observer.addOnDrawListener(drawListener)
+        lists[list] = ListBinding(WeakReference(owner), WeakReference(root), key, WeakReference(observer), listener, drawListener)
         observer.addOnPreDrawListener(listener)
     }
 
@@ -488,6 +992,16 @@ internal class WechatThemeBackgroundRuntime(
                 parent = parent.parent as? View
             }
             clearMeCover(owner, root, current.revision)
+        } else if (binding.key == "contacts") {
+            // ThemeMuse clears opaque content layers inside the verified contacts scope.
+            // Limit this pass to light neutral fills so icons, labels and non-background
+            // affordances remain untouched; the exact white-row drawable type is not assumed.
+            var parent = list.parent as? View
+            var depth = 0
+            while (parent != null && parent !== root && depth++ < 8) {
+                clearContactOpaqueSurface(parent, current.revision)
+                parent = parent.parent as? View
+            }
         }
         // Four registered content lists only, bounded visible direct children. Native
         // bind/scroll can replace their backgrounds without changing the list bounds.
@@ -498,6 +1012,7 @@ internal class WechatThemeBackgroundRuntime(
             val row = list.getChildAt(i) ?: continue
             if (ownedRows[row]?.get() !== list) ownedRows[row] = WeakReference(list)
             clearSurface(row, current.revision, allowPanelTexture = true)
+            if (binding.key == "contacts") clearContactOpaqueTree(row, current.revision)
             for (id in CONTENT_LAYERS) (row.findViewById<View>(id) as? ViewGroup)?.let { clearSurface(it, current.revision, allowPanelTexture = true) }
             if (binding.key == "main") row.findViewById<View>(0x7f0a16e7)?.takeIf {
                 it.javaClass.name == "com.tencent.mm.ui.conversation.ConversationFolderItemView"
@@ -515,6 +1030,46 @@ internal class WechatThemeBackgroundRuntime(
                 if (parent != null && within(parent, row)) clearSurface(parent, current.revision, allowPanelTexture = true)
             }
         }
+    }
+
+    private fun clearContactOpaqueTree(root: View, revision: Long) {
+        val now = System.currentTimeMillis()
+        val previous = contactScans[root]
+        if (previous != null && previous.revision == revision && now - previous.atMillis < CONTACT_SCAN_INTERVAL_MS) return
+        contactScans[root] = ContactScan(revision, now)
+        var visited = 0
+        fun visit(view: View, depth: Int) {
+            if (visited >= 96) return
+            visited++
+            if (view !== root) clearContactOpaqueSurface(view, revision)
+            if (depth >= 8) return
+            val group = view as? ViewGroup ?: return
+            for (index in 0 until minOf(group.childCount, 24)) {
+                if (visited >= 96) break
+                visit(group.getChildAt(index), depth + 1)
+            }
+        }
+        visit(root, 0)
+    }
+
+    private fun clearContactOpaqueSurface(view: View, revision: Long) {
+        val background = view.background ?: return
+        val color = contactSolidColor(background) ?: return
+        val red = Color.red(color); val green = Color.green(color); val blue = Color.blue(color)
+        if (Color.alpha(color) != 255 || minOf(red, green, blue) < 220 ||
+            maxOf(red, green, blue) - minOf(red, green, blue) > 28) return
+        if (background is GradientDrawable) {
+            if (background.constantState != null) replace(view, ColorDrawable(Color.TRANSPARENT), revision)
+        } else {
+            clearSurface(view, revision, allowPanelTexture = true)
+        }
+    }
+
+    private fun contactSolidColor(drawable: Drawable): Int? = when (drawable) {
+        is ColorDrawable -> drawable.color
+        is GradientDrawable -> runCatching { drawable.color?.defaultColor }.getOrNull()
+        is StateListDrawable -> runCatching { drawable.current?.let(::contactSolidColor) }.getOrNull()
+        else -> null
     }
 
     private fun mainReturnController(owner: Any, root: View, list: ViewGroup): Any? {
@@ -536,30 +1091,144 @@ internal class WechatThemeBackgroundRuntime(
         return controller
     }
 
-    /** The page background must stay native for a partial pull; reveal its theme/dark taskbar backdrop only at the exact native endpoint. */
+    private fun enforceMainTaskbarBackgroundHidden(owner: Any, root: View, list: ViewGroup) {
+        if (!mainThread()) return
+        val api = mainReturnApi
+        val taskbar = api.listTaskbar.get(list) as? View ?: return
+        if (taskbar.javaClass !== api.taskbar || !within(taskbar, root) || !within(list, root)) return
+        val controller = api.taskbarController.get(taskbar) ?: return
+        if (controller.javaClass !== api.controller || api.controllerTaskbar.get(controller) !== taskbar) return
+        signal("taskbar_draw_tick")
+        val current = api.currentOffset.invoke(controller) as? Int ?: return
+        val cachedFull = taskbarShadeFullOffsets[taskbar] ?: 0
+        val full = if (cachedFull > 0) cachedFull else api.fullOffset.getInt(controller)
+        if (TaskbarShadeGate.isFullyExpanded(current, full)) return
+        val currentSnapshot = snapshot("main") ?: return
+        var hidden = false
+        fun hide(view: View?) {
+            if (view != null && view.alpha != 0f) {
+                view.alpha = 0f
+                hidden = true
+            }
+        }
+        hide(api.pageDynamic.get(owner) as? View)
+        hide(api.pageGradient.get(owner) as? View)
+        hide(api.taskbarDynamic.get(taskbar) as? View)
+        hide(api.taskbarGradient.get(taskbar) as? View)
+        hide(api.controllerDynamic.get(controller) as? View)
+        hide(api.controllerGradient.get(controller) as? View)
+        taskbarShadeApi?.bottomField?.get(taskbar)?.let { if (it is View) hide(it) }
+        val desktop = taskbarShadeApi?.let { runCatching { it.desktopContainer.invoke(taskbar) as? View }.getOrNull() }
+        val background = desktop?.let { d ->
+            taskbarShadeApi?.let { runCatching { it.desktopBackgroundField.get(d) as? View }.getOrNull() }
+        }
+        if (desktop != null && background != null && within(background, desktop)) hide(background)
+        val before = changed[list]?.let { stillApplied(list, it) } ?: false
+        clearSurface(list, currentSnapshot.revision, allowPanelTexture = true)
+        if (!before && changed[list]?.let { stillApplied(list, it) } == true) hidden = true
+        if (hidden) signal("taskbar_draw_hidden")
+    }
+
+    /** Keep page/taskbar backdrops hidden at closed, partial, and invalid offsets; reveal them only at the exact full-open endpoint. */
     private fun installTaskbarShadeHook(loader: ClassLoader) {
         try {
             val bottomClass = loader.loadClass("com.tencent.mm.plugin.taskbar.ui.TaskBarBottomView")
             val bottomField = mainReturnApi.taskbar.getDeclaredField("y").apply {
                 check(type == bottomClass); isAccessible = true
             }
+            val desktopClass = loader.loadClass("com.tencent.mm.plugin.appbrand.widget.desktop.AppBrandDesktopContainerView")
+            val desktopContainer = mainReturnApi.taskbar.getDeclaredMethod("getDesktopContainerView").apply {
+                check(returnType == desktopClass && !Modifier.isStatic(modifiers))
+            }
+            val desktopBackgroundField = desktopClass.getDeclaredField("e").apply {
+                check(type == ViewGroup::class.java); isAccessible = true
+            }
             val progress = mainReturnApi.taskbar.getDeclaredMethod("o",
                 Float::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType).apply {
                 check(returnType == Void.TYPE && !Modifier.isStatic(modifiers))
             }
-            taskbarShadeApi = TaskbarShadeApi(progress, bottomClass, bottomField)
+            val panelProgress = mainReturnApi.controller.getDeclaredMethod(SHADE_PANEL_PROGRESS_CALLBACK,
+                Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType).apply {
+                check(returnType == Void.TYPE && !Modifier.isStatic(modifiers))
+            }
+            installHook("taskbar_shade_background", mainReturnApi.shadeBackground) { chain ->
+                signal("taskbar_shade_background_call")
+                val onMainThread = mainThread()
+                val controller = if (onMainThread) chain.thisObject else null
+                val taskbar = (controller?.let { mainReturnApi.controllerTaskbar.get(it) } as? View)
+                val owner = taskbar?.let { view -> controller?.let { mainTaskbarOwner(it, view) } }
+                val knownMain = onMainThread && taskbar?.let { hasKnownTaskbarShade(it) } == true
+                val hold = onMainThread && (owner != null || knownMain) && snapshot("main") != null
+                if (hold) {
+                    signal("taskbar_shade_background_held")
+                    chain.proceedWith(chain.thisObject, arrayOf<Any>(0f))
+                } else chain.proceed()
+            }
+            taskbarShadeApi = TaskbarShadeApi(progress, panelProgress, bottomClass, bottomField,
+                desktopClass, desktopContainer, desktopBackgroundField)
+            installHook("taskbar_shade_color", mainReturnApi.shadeColor) { chain ->
+                signal("taskbar_shade_color_call")
+                val onMainThread = mainThread()
+                val controller = if (onMainThread) chain.thisObject else null
+                val taskbar = (controller?.let { mainReturnApi.controllerTaskbar.get(it) } as? View)
+                val owner = taskbar?.let { view -> controller?.let { mainTaskbarOwner(it, view) } }
+                val current = chain.args.getOrNull(2) as? Int
+                    ?: (controller?.let { mainReturnApi.currentOffset.invoke(it) } as? Int)
+                val cachedFull = if (onMainThread) taskbar?.let { taskbarShadeFullOffsets[it] } ?: 0 else 0
+                val full = if (cachedFull > 0) cachedFull else controller?.let { mainReturnApi.fullOffset.getInt(it) } ?: 0
+                val knownMain = onMainThread && taskbar?.let { hasKnownTaskbarShade(it) } == true
+                val hold = onMainThread && (owner != null || knownMain) && snapshot("main") != null &&
+                    current != null && TaskbarShadeGate.shouldSuppressUntilFullyExpanded(current, full) &&
+                    chain.args.size >= 3 && chain.args[0] is Float
+                if (hold) {
+                    signal("taskbar_shade_color_held")
+                    chain.proceedWith(chain.thisObject, arrayOf<Any>(0f, chain.args[1]!!, chain.args[2]!!))
+                } else chain.proceed()
+            }
             installHook("taskbar_shade_progress", progress) { chain ->
+                signal("taskbar_shade_progress_call")
                 val result = chain.proceed() // Preserve the original layout/scale callback exactly once.
                 if (mainThread() && chain.thisObject?.javaClass === mainReturnApi.taskbar) safe("taskbar_shade_progress") {
                     val taskbar = chain.thisObject as View
                     val controller = mainReturnApi.taskbarController.get(taskbar) ?: return@safe
-                    val owner = mainTaskbarOwner(controller, taskbar) ?: run {
-                        restoreTaskbarShade(taskbar); return@safe
-                    }
                     if (snapshot("main") == null) { restoreTaskbarShade(taskbar); return@safe }
                     val current = chain.args.getOrNull(1) as? Int ?: run { restoreTaskbarShade(taskbar); return@safe }
                     val total = chain.args.getOrNull(2) as? Int ?: run { restoreTaskbarShade(taskbar); return@safe }
-                    updateTaskbarShade(owner, controller, taskbar, TaskbarShadeGate.isFullyExpanded(current, total))
+                    if (total > 0) taskbarShadeFullOffsets[taskbar] = total
+                    val full = if (total > 0) total else mainReturnApi.fullOffset.getInt(controller)
+                    val owner = mainTaskbarOwner(controller, taskbar)
+                    if (owner == null) {
+                        enforceKnownMainTaskbarShade(taskbar, current, full)
+                        return@safe
+                    }
+                    updateTaskbarShade(owner, controller, taskbar, current, full)
+                }
+                result
+            }
+            installHook("taskbar_shade_panel_progress", panelProgress) { chain ->
+                signal("taskbar_shade_panel_progress_call")
+                val result = chain.proceed() // Native writes the desktop backdrop alpha before this gate.
+                if (mainThread() && chain.thisObject?.javaClass === mainReturnApi.controller) safe("taskbar_shade_panel_progress") {
+                    val controller = chain.thisObject!!
+                    val taskbar = mainReturnApi.controllerTaskbar.get(controller) as? View ?: return@safe
+                    if (snapshot("main") == null) { restoreTaskbarShade(taskbar); return@safe }
+                    val current = mainReturnApi.currentOffset.invoke(controller) as? Int
+                        ?: run { restoreTaskbarShade(taskbar); return@safe }
+                    val cachedFull = taskbarShadeFullOffsets[taskbar] ?: 0
+                    val full = if (cachedFull > 0) cachedFull else mainReturnApi.fullOffset.getInt(controller)
+                    val owner = mainTaskbarOwner(controller, taskbar)
+                    if (owner == null) {
+                        enforceKnownMainTaskbarShade(taskbar, current, full)
+                        return@safe
+                    }
+                    val headerVisible = chain.args.getOrNull(0) == 0
+                    val nativeShadeActive = taskbarShadeActive(controller, taskbar)
+                    if (headerVisible || nativeShadeActive || taskbarShadeStates.containsKey(taskbar) ||
+                        TaskbarShadeGate.shouldSuppressUntilFullyExpanded(current, full)) {
+                        updateTaskbarShade(owner, controller, taskbar, current, full, nativePanelProgress = true)
+                    } else {
+                        updateTaskbarPanelShade(owner, taskbar, current, full, nativeProgress = true)
+                    }
                 }
                 result
             }
@@ -570,31 +1239,123 @@ internal class WechatThemeBackgroundRuntime(
 
     private fun mainTaskbarOwner(controller: Any, taskbar: View): Any? {
         if (controller.javaClass !== mainReturnApi.controller ||
-            mainReturnApi.controllerTaskbar.get(controller) !== taskbar) return null
-        val activity = launcherActivity(taskbar) ?: return null
-        val decor = activity.window?.decorView ?: return null
-        if (!within(taskbar, decor)) return null
+            mainReturnApi.controllerTaskbar.get(controller) !== taskbar) {
+            signal("taskbar_shade_owner_controller_mismatch")
+            return null
+        }
         for ((owner, page) in pages.entries.toList()) {
             if (page.key != "main" || !inLauncher(owner)) continue
             val root = page.root.get() ?: continue
-            if (getContext.invoke(owner) === activity && within(root, decor)) return owner
-        }
-        return null
-    }
-
-    private fun launcherActivity(view: View): Activity? {
-        var context: Context? = view.context
-        repeat(8) {
-            when (val current = context) {
-                is Activity -> return current.takeIf(launcher::isInstance)
-                is ContextWrapper -> context = current.baseContext
-                else -> return null
+            if (within(taskbar, root)) {
+                signal("taskbar_shade_owner_resolved_root")
+                return owner
+            }
+            val activity = runCatching { getContext.invoke(owner) as? Activity }.getOrNull() ?: continue
+            val decor = activity.window?.decorView ?: continue
+            if (within(taskbar, decor) && within(root, decor)) {
+                signal("taskbar_shade_owner_resolved_decor")
+                return owner
             }
         }
+        signal("taskbar_shade_owner_missing")
         return null
     }
 
-    private fun updateTaskbarShade(owner: Any, controller: Any, taskbar: View, fullyExpanded: Boolean) {
+    private fun taskbarShadeActive(controller: Any, taskbar: View): Boolean {
+        val dynamic = mainReturnApi.taskbarDynamic.get(taskbar) as? View ?: return false
+        val gradient = mainReturnApi.taskbarGradient.get(taskbar) as? View ?: return false
+        val controllerDynamic = mainReturnApi.controllerDynamic.get(controller) as? View ?: return false
+        val controllerGradient = mainReturnApi.controllerGradient.get(controller) as? View ?: return false
+        if (dynamic.javaClass !== mainReturnApi.dynamic || gradient.javaClass !== mainReturnApi.gradient ||
+            controllerDynamic !== dynamic || controllerGradient !== gradient) return false
+        val bottom = taskbarShadeApi?.bottomField?.get(taskbar) as? View
+        return dynamic.alpha > 0f || gradient.alpha > 0f || (bottom != null && bottom.alpha > 0f)
+    }
+
+    private fun hasKnownTaskbarShade(taskbar: View): Boolean =
+        taskbarShadeStates.containsKey(taskbar) || taskbarPanelShadeStates.containsKey(taskbar)
+
+    /** Native callbacks run before owner resolution; re-enforce only state previously bound to this exact main taskbar. */
+    private fun enforceKnownMainTaskbarShade(taskbar: View, currentOffset: Int, fullOffset: Int) {
+        if (snapshot("main") == null) { restoreTaskbarShade(taskbar); return }
+        val fullyExpanded = TaskbarShadeGate.isFullyExpanded(currentOffset, fullOffset)
+        val state = taskbarShadeStates[taskbar]
+        var guarded = false
+        if (state != null) {
+            val dynamic = state.dynamic.get()
+            val gradient = state.gradient.get()
+            val bottom = state.bottom.get()
+            if (dynamic == null || gradient == null || bottom == null) {
+                taskbarShadeStates.remove(taskbar)
+            } else {
+                guarded = true
+                if (fullyExpanded) {
+                    if (state.gated) {
+                        dynamic.alpha = state.dynamicAlpha
+                        gradient.alpha = state.gradientAlpha
+                        bottom.alpha = state.bottomAlpha
+                        state.gated = false
+                        signal("taskbar_shade_full")
+                    } else {
+                        state.dynamicAlpha = dynamic.alpha
+                        state.gradientAlpha = gradient.alpha
+                        state.bottomAlpha = bottom.alpha
+                    }
+                } else {
+                    if (!state.gated) {
+                        if (dynamic.alpha > state.dynamicAlpha) state.dynamicAlpha = dynamic.alpha
+                        if (gradient.alpha > state.gradientAlpha) state.gradientAlpha = gradient.alpha
+                        if (bottom.alpha > state.bottomAlpha) state.bottomAlpha = bottom.alpha
+                        state.gated = true
+                        signal("taskbar_shade_held")
+                    } else {
+                        if (dynamic.alpha > state.dynamicAlpha) state.dynamicAlpha = dynamic.alpha
+                        if (gradient.alpha > state.gradientAlpha) state.gradientAlpha = gradient.alpha
+                        if (bottom.alpha > state.bottomAlpha) state.bottomAlpha = bottom.alpha
+                    }
+                    if (dynamic.alpha != 0f) dynamic.alpha = 0f
+                    if (gradient.alpha != 0f) gradient.alpha = 0f
+                    if (bottom.alpha != 0f) bottom.alpha = 0f
+                }
+            }
+        }
+        var panelState = taskbarPanelShadeStates[taskbar]
+        if (panelState == null && state != null) {
+            val api = taskbarShadeApi
+            if (api != null) {
+                val desktop = runCatching { api.desktopContainer.invoke(taskbar) as? View }.getOrNull()
+                val background = desktop?.let { runCatching { api.desktopBackgroundField.get(it) as? View }.getOrNull() }
+                if (desktop != null && background != null && desktop.javaClass === api.desktopClass &&
+                    within(desktop, taskbar) && within(background, desktop)) {
+                    panelState = TaskbarPanelShadeState(state.owner, WeakReference(background), background.alpha)
+                    taskbarPanelShadeStates[taskbar] = panelState
+                }
+            }
+        }
+        if (panelState != null) {
+            val background = panelState.background.get()
+            if (background == null) {
+                taskbarPanelShadeStates.remove(taskbar)
+            } else {
+                guarded = true
+                if (fullyExpanded) {
+                    panelState.nativeAlpha = background.alpha
+                    restoreTaskbarPanelShade(taskbar)
+                } else {
+                    if (currentOffset == 0) signal("taskbar_panel_offset_zero")
+                    else if (currentOffset < 0) signal("taskbar_panel_offset_negative")
+                    panelState.nativeAlpha = background.alpha
+                    if (background.alpha != 0f) background.alpha = 0f
+                    signal("taskbar_panel_background_held")
+                }
+            }
+        }
+        if (guarded) signal("taskbar_shade_ownerless_guard")
+        else signal("taskbar_shade_ownerless_miss")
+    }
+
+    private fun updateTaskbarShade(owner: Any, controller: Any, taskbar: View, currentOffset: Int, fullOffset: Int,
+        nativePanelProgress: Boolean = false) {
         val shadeApi = taskbarShadeApi ?: run { restoreTaskbarShade(taskbar); return }
         val dynamic = mainReturnApi.taskbarDynamic.get(taskbar) as? View ?: run { restoreTaskbarShade(taskbar); return }
         val gradient = mainReturnApi.taskbarGradient.get(taskbar) as? View ?: run { restoreTaskbarShade(taskbar); return }
@@ -607,6 +1368,7 @@ internal class WechatThemeBackgroundRuntime(
             restoreTaskbarShade(taskbar); return
         }
 
+        val fullyExpanded = TaskbarShadeGate.isFullyExpanded(currentOffset, fullOffset)
         var state = taskbarShadeStates[taskbar]
         if (state == null || state.owner.get() !== owner || state.dynamic.get() !== dynamic ||
             state.gradient.get() !== gradient || state.bottom.get() !== bottom) {
@@ -634,24 +1396,71 @@ internal class WechatThemeBackgroundRuntime(
                 state.bottomAlpha = bottom.alpha
                 state.gated = true
                 signal("taskbar_shade_held")
+            } else {
+                // The native gradient/surface background can switch on after the
+                // first drag frame; keep its requested full-open alpha for restore.
+                if (dynamic.alpha > state.dynamicAlpha) state.dynamicAlpha = dynamic.alpha
+                if (gradient.alpha > state.gradientAlpha) state.gradientAlpha = gradient.alpha
+                if (bottom.alpha > state.bottomAlpha) state.bottomAlpha = bottom.alpha
             }
             if (dynamic.alpha != 0f) dynamic.alpha = 0f
             if (gradient.alpha != 0f) gradient.alpha = 0f
             if (bottom.alpha != 0f) bottom.alpha = 0f
         }
+        // Run the desktop backdrop gate last. Creating/replacing TaskbarShadeState
+        // above may restore all taskbar shade states, including this panel backdrop.
+        updateTaskbarPanelShade(owner, taskbar, currentOffset, fullOffset, nativeProgress = nativePanelProgress)
+    }
+
+    private fun updateTaskbarPanelShade(owner: Any, taskbar: View, currentOffset: Int, fullOffset: Int,
+        nativeProgress: Boolean) {
+        val shadeApi = taskbarShadeApi ?: run { restoreTaskbarPanelShade(taskbar); return }
+        val desktop = shadeApi.desktopContainer.invoke(taskbar) as? View
+            ?: run { restoreTaskbarPanelShade(taskbar); return }
+        val background = shadeApi.desktopBackgroundField.get(desktop) as? View
+            ?: run { restoreTaskbarPanelShade(taskbar); return }
+        if (desktop.javaClass !== shadeApi.desktopClass || !within(desktop, taskbar) || !within(background, desktop)) {
+            restoreTaskbarPanelShade(taskbar); return
+        }
+        if (TaskbarShadeGate.shouldSuppressUntilFullyExpanded(currentOffset, fullOffset)) {
+            if (currentOffset == 0) signal("taskbar_panel_offset_zero")
+            else if (currentOffset < 0) signal("taskbar_panel_offset_negative")
+            var state = taskbarPanelShadeStates[taskbar]
+            if (state == null || state.owner.get() !== owner || state.background.get() !== background) {
+                restoreTaskbarPanelShade(taskbar)
+                state = TaskbarPanelShadeState(WeakReference(owner), WeakReference(background), background.alpha)
+                taskbarPanelShadeStates[taskbar] = state
+            } else if (nativeProgress) {
+                state.nativeAlpha = background.alpha
+            }
+            if (background.alpha != 0f) background.alpha = 0f
+            signal("taskbar_panel_background_held")
+        } else {
+            taskbarPanelShadeStates.remove(taskbar)
+        }
     }
 
     private fun restoreTaskbarShade(taskbar: View) {
-        val state = taskbarShadeStates.remove(taskbar) ?: return
-        if (!state.gated) return
-        state.dynamic.get()?.alpha = state.dynamicAlpha
-        state.gradient.get()?.alpha = state.gradientAlpha
-        state.bottom.get()?.alpha = state.bottomAlpha
+        val state = taskbarShadeStates.remove(taskbar)
+        if (state?.gated == true) {
+            state.dynamic.get()?.alpha = state.dynamicAlpha
+            state.gradient.get()?.alpha = state.gradientAlpha
+            state.bottom.get()?.alpha = state.bottomAlpha
+        }
+        restoreTaskbarPanelShade(taskbar)
+    }
+
+    private fun restoreTaskbarPanelShade(taskbar: View) {
+        val state = taskbarPanelShadeStates.remove(taskbar) ?: return
+        state.background.get()?.alpha = state.nativeAlpha
     }
 
     private fun restoreTaskbarShades(owner: Any? = null) {
         for ((taskbar, state) in taskbarShadeStates.entries.toList()) {
             if (owner == null || state.owner.get() === owner) restoreTaskbarShade(taskbar)
+        }
+        for ((taskbar, state) in taskbarPanelShadeStates.entries.toList()) {
+            if (owner == null || state.owner.get() === owner) restoreTaskbarPanelShade(taskbar)
         }
     }
 
@@ -689,14 +1498,25 @@ internal class WechatThemeBackgroundRuntime(
             (!within(bounce, root) && !within(root, content))) return
         val direction = bounceDirection.getInt(bounce)
         if (direction != -1 && direction != 1) return // Native zero-offset null/reset stays native.
-        if (surface.background !is ColorDrawable) return // No unknown textures or business masks.
+        // c(View,int) assigns one of these exact role-specific backgrounds to G.
+        // Check object identity before clearing so a recycled or business drawable
+        // on a similarly-shaped view can never be mistaken for the bounce fill.
+        val expectedBackground = if (direction < 0)
+            (bouncePullDownBackground.get(bounce) as? Drawable) ?: (bouncePullDownFallback.get(bounce) as? Drawable)
+        else (bouncePullUpBackground.get(bounce) as? Drawable) ?: (bouncePullUpFallback.get(bounce) as? Drawable)
+        val activeBackground = surface.background ?: return
+        if (expectedBackground == null || activeBackground !== expectedBackground) return
         val oldSurface = bounceSurfaces[owner]?.get()
         if (oldSurface !== surface) {
             oldSurface?.let(::restore)
             bounceSurfaces[owner] = WeakReference(surface)
         }
         val alreadyValid = changed[surface]?.let { stillApplied(surface, it) } ?: false
-        clearSurface(surface, revision)
+        if (activeBackground is GradientDrawable) {
+            if (!alreadyValid) replace(surface, ColorDrawable(Color.TRANSPARENT), revision)
+        } else {
+            clearSurface(surface, revision)
+        }
         if (!alreadyValid && changed[surface]?.let { stillApplied(surface, it) } == true) signal("bounce_surface_$key")
     }
 
@@ -828,6 +1648,9 @@ internal class WechatThemeBackgroundRuntime(
     private fun stopObserving(list: ViewGroup) {
         val old = lists.remove(list) ?: return
         old.observer.get()?.takeIf { it.isAlive }?.removeOnPreDrawListener(old.listener)
+        old.drawListener?.let { listener ->
+            old.observer.get()?.takeIf { it.isAlive }?.removeOnDrawListener(listener)
+        }
     }
     private fun stillApplied(view: View, own: Changed): Boolean {
         val applied = own.applied.get() ?: return false
@@ -863,6 +1686,7 @@ internal class WechatThemeBackgroundRuntime(
     }
 
     private fun removePage(owner: Any) {
+        topChromeRetries.remove(owner)
         mainReturns.remove(owner)
         restoreTaskbarShades(owner)
         restoreBounce(owner)
@@ -938,6 +1762,12 @@ internal class WechatThemeBackgroundRuntime(
         }
     }
     companion object {
+        private const val SHADE_COLOR_CALLBACK = "u"
+        private const val SHADE_BACKGROUND_CALLBACK = "x"
+        private const val SHADE_PANEL_PROGRESS_CALLBACK = "e"
+        private const val CURRENT_OFFSET_METHOD = "g"
+        private const val CONTACT_SCAN_INTERVAL_MS = 320L
+        private val TOP_CHROME_RETRY_DELAYS_MS = longArrayOf(80L, 240L, 560L)
         // g0.getView content containers: attr gp is a native panel nine-patch,
         // while the outer azm selector retains interaction feedback. Never image/icon IDs.
         private val CONTENT_LAYERS = intArrayOf(0x7f0a1675, 0x7f0a1662, 0x7f0a6b75)

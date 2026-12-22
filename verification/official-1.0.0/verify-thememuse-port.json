@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "checks": 5963,
+  "apk": "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/outputs/apk/debug/app-debug.apk",
+  "apkSha256": "3d6c926d5cb3229aa339eb4742702d7314f0709b07eec7285d7aaa649cdb9250",
+  "themeMuseReferenceSha256": "865b6b03cc375f0f632738c7f115d9afed8b61a921f6cd27f0cf44babae75cb2",
+  "preservedDex": {
+    "classes.dex": "36a6578bafc598e2f8a89de4b2a2c57aeb4827845f23d5c9db376549a01b39c9",
+    "classes2.dex": "e8d5193dba039df04fdf19b2c2a1c961460e010f0f9b7923be4b3af2210e199b",
+    "classes3.dex": "973914d886c137f64e6083555527f80e107ba614a63d99eeebf58fa888608ca6",
+    "classes4.dex": "6e72b688e6496947194b41bc43fa97f15797f79dd752389ece6f64d7e587da2b",
+    "classes5.dex": "3ec917f8a9a8df9695b154463ae17b5a650cf35c5b2703fe1c26c76129da3cc1",
+    "classes6.dex": "346c30b3bffc0ad1352a2f59a012eb07b2432412fb8986f400212a27774a1cc5",
+    "classes7.dex": "24832cd45a445c94769da2fdb8486234648e5ea49bf2d8d66f7e8345df696f4e"
+  },
+  "preservedNativeSha256": "ef7f9702245cea8a8198b4034e980d85e12a80fa627244c6654b60929b3374ee",
+  "rootDexCount": 11,
+  "deviceVerified": false,
+  "scope": "Byte-identical themeMuse DEX/native assets, root class/method descriptors and generated engine wiring; no ART/WeChat runtime execution."
+}

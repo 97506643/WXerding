@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "scope": "Exact RecallStyleOptions source compiled and exercised on JVM Bundle/SharedPreferences fakes; both UI, HostSettingsStore and ChatRowRuntime overlays read-only contract checked. No device, WeChat, rendering, Gradle or real settings write.",
+  "fixtureFile": "tests/recall-prompt/cases.json",
+  "results": [
+    {
+      "host": "v8080",
+      "sourceHashes": {
+        "options": "ea91031457e270af1d79457615b51cfaa6d4b999c0b09cddd3de33ee24f134d8",
+        "form": "1a42fe8619dbec58946d81c0ebafde8a2f52666bfba0aedd94a82ea125371178",
+        "runtime": "378a5ad83423667c290a3060f7aec314b3c7eff5bb663253f5da34b4b216abdb",
+        "store": "8b682427a966f5ad4f4d1c126410868a5fb3f069b8ac763057df5859e1540433"
+      },
+      "staticChecks": 25,
+      "jvmAssertions": 64,
+      "productionBytesUnchanged": true
+    },
+    {
+      "host": "v8081",
+      "sourceHashes": {
+        "options": "ea91031457e270af1d79457615b51cfaa6d4b999c0b09cddd3de33ee24f134d8",
+        "form": "1a42fe8619dbec58946d81c0ebafde8a2f52666bfba0aedd94a82ea125371178",
+        "runtime": "389461e60ca613720c785c5c85286f180efdf9c6dffa55ff67115cd8816b2b3f",
+        "store": "8b682427a966f5ad4f4d1c126410868a5fb3f069b8ac763057df5859e1540433"
+      },
+      "staticChecks": 25,
+      "jvmAssertions": 64,
+      "productionBytesUnchanged": true
+    }
+  ]
+}

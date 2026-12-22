@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "checks": 6055,
+  "mainClassCount": 5670,
+  "moduleEntry": "Lcom/luckycry/blackearstud/xposed/BlackEarStudModule;",
+  "embeddedEntries": {
+    "v8080": {
+      "sha256": "e55db23e9db51d6bf58ab5cbb80cf8e1980d70cd5546203aef86ef532969fb1d",
+      "super": "Lfb4/f;",
+      "methods": [
+        "<init>(Landroidx/appcompat/app/AppCompatActivity;)V",
+        "Q7()Ljava/lang/String;",
+        "R7()Lna4/u;",
+        "S7()Ljava/lang/String;",
+        "T7()I",
+        "U7()Ljava/lang/Class;",
+        "b8()I",
+        "g8(Landroid/content/Context;Landroid/view/View;I)V"
+      ],
+      "fields": [
+        [
+          "frontItem",
+          "Ljava/lang/Class;",
+          9
+        ],
+        [
+          "onOpen",
+          "Ljava/util/function/Consumer;",
+          9
+        ],
+        [
+          "parentGroup",
+          "Ljava/lang/Class;",
+          9
+        ]
+      ],
+      "baselineApkSha256": "a608591467751f4160092fdd3625e0048cbab81c19114721bef0aefe0080e20d"
+    },
+    "v8081": {
+      "sha256": "17bbaf32520342b05dbcec9c611982135f1c38c5ff8053940dcd43691ee1ea60",
+      "super": "Llf4/f;",
+      "methods": [
+        "<init>(Landroidx/appcompat/app/AppCompatActivity;)V",
+        "Z7()Ljava/lang/String;",
+        "a8()Lte4/u;",
+        "b8()Ljava/lang/String;",
+        "c8()I",
+        "d8()Ljava/lang/Class;",
+        "k8()I",
+        "p8(Landroid/content/Context;Landroid/view/View;I)V"
+      ],
+      "fields": [
+        [
+          "frontItem",
+          "Ljava/lang/Class;",
+          9
+        ],
+        [
+          "onOpen",
+          "Ljava/util/function/Consumer;",
+          9
+        ],
+        [
+          "parentGroup",
+          "Ljava/lang/Class;",
+          9
+        ]
+      ],
+      "baselineApkSha256": "c27dc78ea9cd60a808e4d5f6cacddd9d213f3eb5f0d18731594dc7a9adc091a9"
+    }
+  },
+  "apkSha256": "981b9eba0c86e8f81725f71fb204a32c28ade9a689c43f6af3229c158f4acab8",
+  "deviceVerified": false,
+  "scope": "APK declarations and exact assets; no ART or device behavior execution"
+}

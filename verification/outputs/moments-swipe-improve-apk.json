@@ -1,0 +1,157 @@
+{
+  "ok": true,
+  "apk": "/root/workspace/BlackEarStud-moments-swipe-menu/outputs/rc35-moments-swipe-improve-20261219/BlackEarStud-0.6.13-rc35-moments-swipe-improve-20261219.apk",
+  "zipValid": true,
+  "signatureVerified": true,
+  "apiClassDefinitionCheck": "class_def table parsed; framework API classes must not be bundled",
+  "runtimeVerified": false,
+  "bytes": 4774616,
+  "sha256": "0bcabde79d325db2db35d5c5c2a95df03d242b463fdaefc811e88417bcc2331d",
+  "metadata": {
+    "javaEntries": [
+      "com.luckycry.blackearstud.xposed.BlackEarStudModule"
+    ],
+    "scope": [
+      "com.tencent.mm"
+    ],
+    "moduleProperties": {
+      "minApiVersion": "102",
+      "targetApiVersion": "102",
+      "staticScope": "true",
+      "autoHotReload": "false"
+    },
+    "entryClassPresent": true,
+    "serviceProviderClassPresent": false,
+    "settingsBridgeProviderClassPresent": false,
+    "frameworkApiClassesBundled": false,
+    "classDefinitionCount": 5690
+  },
+  "dexCount": 11,
+  "dex": [
+    {
+      "name": "classes.dex",
+      "version": "038",
+      "bytes": 3975000,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes10.dex",
+      "version": "038",
+      "bytes": 776196,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes11.dex",
+      "version": "038",
+      "bytes": 119660,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes2.dex",
+      "version": "038",
+      "bytes": 1660,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes3.dex",
+      "version": "038",
+      "bytes": 885984,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes4.dex",
+      "version": "038",
+      "bytes": 119476,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes5.dex",
+      "version": "038",
+      "bytes": 792288,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes6.dex",
+      "version": "038",
+      "bytes": 937644,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes7.dex",
+      "version": "038",
+      "bytes": 2159680,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes8.dex",
+      "version": "038",
+      "bytes": 157648,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes9.dex",
+      "version": "038",
+      "bytes": 14280,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    }
+  ],
+  "badgingTool": {
+    "command": [
+      "/usr/bin/aapt2",
+      "dump",
+      "badging",
+      "/root/workspace/BlackEarStud-moments-swipe-menu/outputs/rc35-moments-swipe-improve-20261219/BlackEarStud-0.6.13-rc35-moments-swipe-improve-20261219.apk"
+    ],
+    "exitCode": 0,
+    "stdout": "package: name='com.luckycry.blackearstud' versionCode='65' versionName='0.6.13-rc35' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'\nsdkVersion:'26'\ntargetSdkVersion:'35'\napplication-label:'黑耳钉'\napplication-icon-160:'res/drawable/ic_launcher.xml'\napplication: label='黑耳钉' icon='res/drawable/ic_launcher.xml'\napplication-debuggable\nfeature-group: label=''\n  uses-feature: name='android.hardware.faketouch'\n  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'\nsupports-screens: 'small' 'normal' 'large' 'xlarge'\nsupports-any-density: 'true'\nlocales: '--_--'\ndensities: '160'\n",
+    "stderr": ""
+  },
+  "packageName": "com.luckycry.blackearstud",
+  "versionName": "0.6.13-rc35",
+  "versionCode": 65,
+  "minSdk": 26,
+  "targetSdk": 35,
+  "launcherActivity": null,
+  "signatureTool": {
+    "command": [
+      "/root/workspace/blackearstud-build-env/jdk-21/bin/java",
+      "-jar",
+      "/root/workspace/blackearstud-build-env/android-sdk/build-tools/37.0.0/lib/apksigner.jar",
+      "verify",
+      "--verbose",
+      "--print-certs",
+      "--min-sdk-version",
+      "26",
+      "/root/workspace/BlackEarStud-moments-swipe-menu/outputs/rc35-moments-swipe-improve-20261219/BlackEarStud-0.6.13-rc35-moments-swipe-improve-20261219.apk"
+    ],
+    "exitCode": 0,
+    "stdout": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): true\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1\nV3.0 Signer: certificate DN: CN=Android Debug, O=Android, C=US\nV3.0 Signer: certificate SHA-256 digest: 6fd3b800702081efc3b8aa45dd138e7f56ba02803e02d64682dcc1f5562e2604\nV3.0 Signer: certificate SHA-1 digest: af8f6a692e52f1096b54435294e6b177546f22e3\nV3.0 Signer: certificate MD5 digest: cfc4f5a1c596a870e5847ef1b2da2e5c\nV3.0 Signer: key algorithm: RSA\nV3.0 Signer: key size (bits): 2048\nV3.0 Signer: public key SHA-256 digest: 40d621804709e1161c87cffdd5500169d07dba1c9020c2673be2397643bef9f4\nV3.0 Signer: public key SHA-1 digest: c927b99a0d11344b64898ae0791cc5564b2d13e7\nV3.0 Signer: public key MD5 digest: 7f9c19d219db18e74be66f80d899da24\n",
+    "stderr": ""
+  },
+  "signerCertificateSha256": [
+    "6fd3b800702081efc3b8aa45dd138e7f56ba02803e02d64682dcc1f5562e2604"
+  ],
+  "expectedSignerCertificateSha256": "6fd3b800702081efc3b8aa45dd138e7f56ba02803e02d64682dcc1f5562e2604"
+}

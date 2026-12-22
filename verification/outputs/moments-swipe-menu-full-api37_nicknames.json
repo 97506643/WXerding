@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "scope": "Exact production Rules/runtime; queued JVM host substitute. No ART/device, database or network validation.",
+  "testHashes": {
+    "tests/verify-monitor-nicknames.py": "97d1a13e33edb8d6c1bb0aa0e902d9a2517e1e18dabf420dde54b18a07ec5f61",
+    "tests/group-monitor/NicknameTest.kt": "93dfe84873cb8e2d47c99243b841e9ad85a5bc8157f7b32802a102121ca3a883"
+  },
+  "results": [
+    {
+      "host": "v8080",
+      "target": "generated",
+      "sourceHashes": {
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/core/GroupMonitorRules.kt": "d58f2996a6e5c797d0adb465fe2dec781d0254e3e5157d89efd626579e7fdd87",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/xposed/GroupMonitorRuntime.kt": "9ea6cb3557cb6b52baf4a8f20c880392a5f87c4a89b06a27915f8765ed12be69"
+      },
+      "assertions": 428,
+      "actualSDK": "Android37/API102",
+      "contactRows": "inert JVM substitute; no actual DB/host access"
+    },
+    {
+      "host": "v8081",
+      "target": "generated",
+      "sourceHashes": {
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/core/GroupMonitorRules.kt": "59ba0a617ccb3c8f9f4bc0b05b76728d8e98be5f2d986db7fba437b775b6d1ff",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/xposed/GroupMonitorRuntime.kt": "1ebde675415bf840b2caed6f801f63e198cf79c49e16d4ee92bd1f46c2e926af"
+      },
+      "assertions": 428,
+      "actualSDK": "Android37/API102",
+      "contactRows": "inert JVM substitute; no actual DB/host access"
+    }
+  ]
+}

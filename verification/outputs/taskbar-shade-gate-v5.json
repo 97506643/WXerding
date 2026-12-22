@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "sourceContracts": 18,
+  "hosts": {
+    "v8080": {
+      "endpointAssertions": 9,
+      "passed": true
+    },
+    "v8081": {
+      "endpointAssertions": 9,
+      "passed": true
+    }
+  },
+  "deviceRenderingVerified": false,
+  "scope": "source identity/guard checks plus actual TaskbarShadeGate JVM boundary tests; no Android rendering or device validation"
+}

@@ -4,4 +4,7 @@ package com.luckycry.blackearstud.core
 internal object TaskbarShadeGate {
     fun isFullyExpanded(currentOffset: Int, fullOffset: Int): Boolean =
         fullOffset > 0 && currentOffset >= fullOffset
+
+    fun shouldSuppressUntilFullyExpanded(currentOffset: Int, fullOffset: Int): Boolean =
+        !isFullyExpanded(currentOffset, fullOffset)
 }

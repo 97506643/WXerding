@@ -57,6 +57,10 @@ def report_path(name):
 
 run('deterministic-generation', [sys.executable, 'tools/generate-engines.py', '--check'])
 run('exact-effective-sources-and-identities', [sys.executable, 'tests/verify-generation.py'])
+run('themeclub-archive-package-resource-and-surfaces', [sys.executable, 'tests/verify-wechat-theme-club.py',
+    '--report', str(report_path('themeclub'))])
+themeclub = json.loads(report_path('themeclub').read_text())
+assert themeclub['passed'] and themeclub['assertionsByHost'] == {'v8080':720, 'v8081':720}
 run('exact-routing-and-bootstrap', [sys.executable, 'tests/verify-unified-routing.py', '--cache', str(a.cache)])
 run('retained-generated-runtime8', [sys.executable, 'tests/verify-generated-runtime.py', '--cache', str(a.cache),
     '--android-jar', str(a.android_jar), '--report', str(report_path('generated'))])
@@ -109,11 +113,13 @@ run('complete-apk-and-signature', [sys.executable, 'tests/verify-apk.py', str(ap
 run('all-engine-classes-and-native-row-assets', [sys.executable, 'tests/verify-packaged-engines.py', '--apk', str(apk), '--report', str(report_path('packaged'))])
 value = {'version':'0.6.13-rc35', 'versionCode':65, 'apk':str(apk),
          'apkSha256':hashlib.sha256(apk.read_bytes()).hexdigest(),
-         'passed':len(parts) + len(skipped) == 16 and all(x['exitCode'] == 0 for x in parts),
+          'passed':len(parts) + len(skipped) == 17 and all(x['exitCode'] == 0 for x in parts),
          'checks':parts, 'productionInputs':len(expected), 'productionUnchanged':inputs() == expected,
          'skippedChecks':skipped,
-         'expectedSignerSha256':a.expected_signer_sha256.lower(),
-         'historicalUnchangedBaselineSuites':85, 'generatedRuntimeSuites':10,
+          'expectedSignerSha256':a.expected_signer_sha256.lower(),
+          'historicalUnchangedBaselineSuites':85, 'generatedRuntimeSuites':10,
+          'themeClubAssertionsByHost':themeclub['assertionsByHost'],
+          'themeClubAssertions':themeclub['assertions'],
          'effectiveMonitorHosts':2, 'effectiveMonitorAssertions':sum(x['assertions'] for x in monitor['results']),
          'renderTimingAssertions':sum(x['assertions'] for x in render['results']),
          'nicknamePriorityAssertions':sum(x['assertions'] for x in nicknames['results']),

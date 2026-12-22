@@ -51,3 +51,19 @@
 `tests/verify-taskbar-shade.py` 的 9 项端点几何/JVM 测试每版通过，14 项源码/身份契约通过；另外 8.0.80 的色彩/进度回调及 TaskBarBottomView 静态检查、8.0.81 相同检查均通过。APK 样本哈希与方法依据记在 `verification/outputs/taskbar-shade-abi.json`。这只是 APK 静态 ABI 证据，不执行主机代码。
 
 本次双版本 Kotlin/DEX 构建成功；生成源码 292 份匹配，1,547 项覆盖/身份锁定通过，359 项冻结生产输入完全匹配。最终 APK 通过 6,101 项包类、隔离与入口检查，统一验收通过；其中两项既有原生 ABI 检查需固定 8.0.80 样本，因样本不可用而跳过。APK 为 4,791,000 字节，SHA-256：`3aad40fba1ba850360e82a9d4349f0a53a2ab5825beeede51069b1668e903471`；同 RC35 v2/v3 测试证书的 V2/V3 签名验证通过，证书 SHA-256：`6fd3b800702081efc3b8aa45dd138e7f56ba02803e02d64682dcc1f5562e2604`。没有在真实微信重新录制；用户仍需确认轻微下拉不变暗、全展开后才出现深色背景，并检查松手、收起和快速反向手势。完整任务栏端点报告为 `verification/outputs/taskbar-shade-gate.json`。
+
+## v5 实际颜色回调门控
+
+第二段录屏仍显示半展开变暗，静态反汇编确认上一版漏掉了真正来源：8.0.80 的 `com.tencent.mm.plugin.taskbar.ui.b0->v(FII)V` 与 8.0.81 的 `b0->u(FII)V` 在拖动中直接向背景接口发送 alpha+颜色，并调用 `TaskBarBottomView.setDrawColor(I)`。v5 在这两个回调上使用 `proceedWith` 只把半展开的第一个 alpha 入参改为 `0f`；原生逻辑、颜色值、第三进度参数和调用次数不改。主页面身份由 taskbar/controller、主题可用性和同一个 Launcher decor 根链共同守卫，完整端点或回到 0 时放行原始参数。
+
+v5 门控回归通过 16 项双版本源码/身份合同，每版 9 项端点边界 JVM 测试；两份宿主 APK 的 `b0.v/u(FII)`、`TaskBarContainer.n/o`、`TaskBarBottomView.setDrawColor` 静态证据已保存。当前仍未在用户手机实际安装 v5，因此不宣称录屏问题已最终解决。
+
+## v5 本地构建（不上传 GitHub）
+
+用户要求后续完成前不要上传 GitHub；本次没有执行任何 GitHub push/release。v5 local final3 只生成到本地交付目录，APK 大小 4,791,000 字节，SHA-256：`364c24e000ee3fd71e9a68adc8abab466512779918dac16599bfb3d5f3241e11`；源码 ZIP 大小 4,473,652 字节，SHA-256：`54345403558f5a95f42f7017c8b6878dc80520adf4ac1bc7199163dc165dfa8f`。`verify-apk.py`、6,103 项双引擎包检查和 unified final 均通过；359 项冻结输入匹配。v5 相比 v4 新增的是实际 `b0.v/u(FII)` alpha 回调门控，并复用同一原生 n/o(FII) 回调提供的 total 偏移。交付清单、APK/源码校验文件和报告均对应 final3 本地产物；没有 ART、真实微信或真机渲染验证，安装后仍需用户自行重放录屏场景，再决定是否上传。
+
+## ThemeMuse / ThemeClub 录屏差异审查最终构建（2026-12-21）
+
+依据两段录屏、ThemeMuse smali 与微信宿主 DEX/资源表静态证据，加入 LauncherUI 顶部 chrome、ThemeClub 四项底栏图 consumer、精确联系人类别 drawable 映射等有限修复。特别处理了两个宿主版本 `TabIconView` 自定义 `onDraw` 绘制原生 `d/e/f` Bitmap 的交互：清空前暂存、异常时回滚、退出时按字段是否仍由本模块清空而有条件恢复。两个版本在 v15 隔离源内构建；baseline 和 `engines/BASELINES.json` 未修改。
+
+JDK 21 / Android SDK 37 / 本地 ARM64 AAPT2 override 下 `clean assembleDebug` 成功。生成源 302 份匹配；1,567 项覆盖/身份锁定通过，379 项 RC35 生产输入 hash 匹配；ThemeClub JVM suite 每版本 720 项、行 runtime 35 项、打包 APK 6,195 项通过。统一最终验收通过，报告 `verification/outputs/theme-review-final.json`；因本工作区没有精确 pinned 微信 8.0.80 APK，两个历史 host ABI 检查按明确命令行参数跳过。最终 APK 4,034,871 字节，SHA-256 `2bb0e87a40d20ff9eb4791c0c243682128b8a31afc381dc109e319c55ec41b7b`，使用 Android Debug 测试证书且 V2 签名有效。真实微信/LSPosed 未安装、未操作；ThemeClub/JVM、静态 DEX、APK 和构建结果都不代表设备绘制成功。

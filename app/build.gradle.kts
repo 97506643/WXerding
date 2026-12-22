@@ -32,7 +32,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
-    packaging { resources { merges += "META-INF/xposed/*" } }
+    packaging {
+        resources { merges += "META-INF/xposed/*" }
+        jniLibs { useLegacyPackaging = true }
+    }
     sourceSets.getByName("main").java.directories.add(generatedEngines.get().asFile.absolutePath)
     sourceSets.getByName("main").kotlin.directories.add(generatedEngines.get().asFile.absolutePath)
     sourceSets.getByName("main").assets.directories.add(

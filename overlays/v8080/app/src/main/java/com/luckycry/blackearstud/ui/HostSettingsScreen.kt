@@ -8,6 +8,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Build
 import com.luckycry.blackearstud.config.HostSettingsStore
@@ -24,10 +26,12 @@ import android.widget.Spinner
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.view.Gravity
 import com.luckycry.blackearstud.xposed.MomentsSwipeDiagnostics
 import com.luckycry.blackearstud.xposed.ModuleRuntimeLogs
 import com.luckycry.blackearstud.xposed.RuntimeDiagnostics
+import com.luckycry.blackearstud.xposed.ThemeMuseRuntime
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -100,7 +104,7 @@ object HostSettingsScreen {
         MODULE_ACCENT(ModuleColorForm.Field.ACCENT.title), SWITCH_TRACK(ModuleColorForm.Field.TRACK.title),
         COMPOSER_CAPSULE(ModuleColorForm.Field.COMPOSER_CAPSULE.title),
         MOMENTS_TIME_COLOR("发布时间颜色"), MOMENTS("朋友圈"), MOMENTS_NOTIFY("朋友圈发布通知"), MOMENTS_RETENTION("朋友圈防撤回"), MOMENTS_FAKE("朋友圈伪集赞"), MOMENTS_SWIPE_MENU("朋友圈左滑菜单"), MOMENTS_ADS("去除朋友圈广告"), LOCAL_MESSAGE_EDIT("修改聊天记录"), CHAT("聊天"), OTHER("其他"), BEAUTY("美化"), GROUP("群聊"), CONTACTS("联系人"), PROFILE_ID("显示好友/群聊 ID"), OPEN_DETAILS("打开详情"), FRIEND_ADDED_TIME("展示添加好友时间"),
-        ROUND_AVATAR("圆形头像"), WECHAT_THEME("微信主题"), GROUP_HISTORY("历史发言记录"), GROUP_MONITOR("群员监控"), INVITE_DETAILS("邀请详情"), MEMBER_TITLE("群员头衔"),
+        ROUND_AVATAR("圆形头像"), WECHAT_THEME("微信主题"), THEME("主题"), GROUP_HISTORY("历史发言记录"), GROUP_MONITOR("群员监控"), INVITE_DETAILS("邀请详情"), MEMBER_TITLE("群员头衔"),
         CHAT_QUICK_ACTIONS("聊天快捷项"), CHAT_QUICK_ACTIONS_PERSONAL("个人聊天快捷项"), CHAT_QUICK_ACTIONS_GROUP("群聊快捷项"),
         ANTI_RECALL("消息防撤回"), MESSAGE_TIME("消息显示时间"), TIME_OPTIONS("时间显示样式"),
         DISABLE_PAT("禁止拍一拍"), AUTO_VOICE_TEXT("语音自动转文本"), AUTO_ORIGINAL_IMAGE("自动查看原图"), NO_TYPING_STATUS("不发送输入状态"), UNFOLD("阻止消息折叠"), FAKE_CAMERA("模拟相机扫码"), ARTICLE_ADS("屏蔽文章广告"), WEB_MENU("网页菜单排序"), GAMES("自定义骰子猜拳");
@@ -114,6 +118,7 @@ object HostSettingsScreen {
             TIME_OPTIONS -> MESSAGE_TIME
             FAKE_CAMERA, GAMES, ARTICLE_ADS, WEB_MENU -> OTHER
             ROUND_AVATAR, WECHAT_THEME -> BEAUTY
+            THEME -> BEAUTY
             GROUP_HISTORY, GROUP_MONITOR, INVITE_DETAILS, MEMBER_TITLE -> GROUP
             PROFILE_ID, OPEN_DETAILS, FRIEND_ADDED_TIME -> CONTACTS
             MOMENTS_NOTIFY, MOMENTS_RETENTION, MOMENTS_FAKE, MOMENTS_SWIPE_MENU, MOMENTS_ADS -> MOMENTS
@@ -215,6 +220,10 @@ object HostSettingsScreen {
         private var chatQuickActionsDraft: ChatQuickActionOptions.Draft? = null
         private var closed = false
         private var themePickerGeneration = 0L
+        private var themeMuseListener: Any? = null
+        private var themeMusePicker: AlertDialog? = null
+        private var themeMusePreviewPending = false
+        private var themeMuseImportBaseline = ""
         private var lifecycle: Application.ActivityLifecycleCallbacks? = null
         private val night = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         private val styleTokens get() = ModuleUiStyle.tokens(uiStyle, night)
@@ -302,7 +311,11 @@ object HostSettingsScreen {
         private fun close() {
             if (closed) return
             closed = true
+            detachThemeMuse()
             scope.cancel()
+            themeMusePicker?.setOnDismissListener(null)
+            runCatching { themeMusePicker?.dismiss() }
+            themeMusePicker = null
             picker?.setOnDismissListener(null)
             runCatching { picker?.dismiss() }
             picker = null
@@ -361,6 +374,7 @@ object HostSettingsScreen {
             val root = content ?: return
             val activity = owner.get() ?: return close()
             if (closed || activity.isFinishing || activity.isDestroyed) return close()
+            if (page != Page.THEME) detachThemeMuse()
             // Save the page actually on screen, not the destination; don't overwrite a pending restore
             // with the transient 0 produced by removeAllViews or a background settings completion.
             if (scrollRestore == null) renderedPage?.let { previous ->
@@ -429,6 +443,7 @@ object HostSettingsScreen {
                 }
                 Page.BEAUTY -> beautySwitches()
                 Page.WECHAT_THEME -> wechatThemePage()
+                Page.THEME -> themeMusePage()
                 Page.GROUP -> groupSwitches()
                 Page.MEMBER_TITLE -> {
                     toggle("群员头衔", state.features.memberTitle, FeatureOptions.KEY_MEMBER_TITLE)
@@ -530,7 +545,7 @@ object HostSettingsScreen {
             val features = listOf("阻止消息折叠" to Page.UNFOLD, "消息防撤回" to Page.ANTI_RECALL,
                 "消息显示时间" to Page.MESSAGE_TIME, "禁止拍一拍" to Page.DISABLE_PAT, "修改聊天记录" to Page.LOCAL_MESSAGE_EDIT, "语音自动转文本" to Page.AUTO_VOICE_TEXT, "自动查看原图" to Page.AUTO_ORIGINAL_IMAGE, "不发送输入状态" to Page.NO_TYPING_STATUS, "聊天快捷项" to Page.CHAT_QUICK_ACTIONS,
                 "朋友圈发布通知" to Page.MOMENTS_NOTIFY, "朋友圈防撤回" to Page.MOMENTS_RETENTION, "朋友圈伪集赞" to Page.MOMENTS_FAKE, "朋友圈左滑菜单" to Page.MOMENTS_SWIPE_MENU, "去除朋友圈广告" to Page.MOMENTS_ADS, "自定义骰子猜拳" to Page.GAMES,
-                "模拟相机扫码" to Page.FAKE_CAMERA, "屏蔽文章广告" to Page.ARTICLE_ADS, "网页菜单排序" to Page.WEB_MENU, "复制链接置于最前" to Page.WEB_MENU, "网页外部应用栏京东置首" to Page.WEB_MENU, "用京东打开置于最前" to Page.WEB_MENU, "浏览器选择网格京东置首" to Page.WEB_MENU, "圆形头像" to Page.ROUND_AVATAR, "微信主题" to Page.WECHAT_THEME, "历史发言记录" to Page.GROUP_HISTORY, "群员监控" to Page.GROUP_MONITOR, "邀请详情" to Page.INVITE_DETAILS, "群员头衔" to Page.MEMBER_TITLE, "显示好友/群聊 ID" to Page.PROFILE_ID, "打开详情" to Page.OPEN_DETAILS, "展示添加好友时间" to Page.FRIEND_ADDED_TIME)
+                "模拟相机扫码" to Page.FAKE_CAMERA, "屏蔽文章广告" to Page.ARTICLE_ADS, "网页菜单排序" to Page.WEB_MENU, "复制链接置于最前" to Page.WEB_MENU, "网页外部应用栏京东置首" to Page.WEB_MENU, "用京东打开置于最前" to Page.WEB_MENU, "浏览器选择网格京东置首" to Page.WEB_MENU, "圆形头像" to Page.ROUND_AVATAR, "themeMuse 主题" to Page.THEME, "历史发言记录" to Page.GROUP_HISTORY, "群员监控" to Page.GROUP_MONITOR, "邀请详情" to Page.INVITE_DETAILS, "群员头衔" to Page.MEMBER_TITLE, "显示好友/群聊 ID" to Page.PROFILE_ID, "打开详情" to Page.OPEN_DETAILS, "展示添加好友时间" to Page.FRIEND_ADDED_TIME)
                 .map { SettingsHome.Entry(it.first, "点击进入设置", it.second.name) } +
                 paymentEntries().map {
                     SettingsHome.Entry(it.first, "红包转账 · 点击进入设置", "PAYMENT:${it.second}")
@@ -684,11 +699,11 @@ object HostSettingsScreen {
             toggle("启用微信主题", state.wechatThemeEnabled, WechatThemeOptions.KEY_ENABLED)
             val manager = wechatThemes
             note("当前主题：${manager?.name() ?: "服务未就绪"}")
-            note("导入旧微X ZIP，预览后再应用。首版仅主页背景、普通文字气泡及字色；部分原生行和点击底色可能遮挡背景，未完整复刻旧主题。")
+            note("支持旧微X ZIP 与 ThemeClub 主题 ZIP（可多选）。预览会列出本版本识别到的“可用效果”和“未完整适配”项目；具体范围以两份列表为准。预览仅展示解析出的素材，不代表微信宿主实际效果。")
             if (manager != null) {
                 val saved = manager.savedThemes()
                 val active = manager.activeId()
-                note("已保存主题（${saved.size}/10）")
+                note("已保存主题（${saved.size}/${WechatThemeManager.MAX_SAVED}）")
                 val current = saved.firstOrNull { it.id == active }
                 val placeholder = current?.let { "当前：${it.name}（选择其他主题…）" } ?: "请选择已保存主题…"
                 val labels = listOf(placeholder) + saved.map { if (it.id == active) "${it.name}（当前）" else it.name }
@@ -765,8 +780,8 @@ object HostSettingsScreen {
                     request("setBoolean", Bundle().apply { putString("key", WechatThemeOptions.KEY_ENABLED); putBoolean("value", false) })
                 }
             }
-            note("导入成功即保存到主题库，取消预览也会保留；相同 ZIP 不重复占位。最多保存10个，满额导入新主题时自动移除最早导入的未使用主题，保留当前主题；仅移除私有副本，不删除原 ZIP。选择已保存主题只打开预览，仍需点击“应用主题”才切换。")
-            note("移除只删除本模块私有副本，不删除用户原 ZIP；当前使用主题不能移除，请先换用其他主题。恢复微信原样仅停用覆盖，不清空主题库。已缓存页面可能需切换页面或重开微信。")
+            note("导入成功即保存到主题库，取消预览也会保留；相同 ZIP 不重复占位。最多保存${WechatThemeManager.MAX_SAVED}个，满额导入新主题时自动移除最早导入的未使用主题，保留当前主题；仅移除模块私有副本，不删除原 ZIP。选择已保存主题只打开素材预览，仍需点击“应用主题”才切换。")
+            note("移除只删除本模块私有副本，不删除用户原 ZIP；当前使用主题不能移除，请先换用其他主题。恢复微信原样仅停用覆盖，不清空主题库。更换或停用后，微信中已打开页面可能需要切换页面或重开微信再核对；素材预览不代表实际宿主显示。")
             button("主题适配诊断", true) {
                 val details = runCatching { themeDiagnostics?.invoke() ?: "主题诊断尚未就绪" }.getOrDefault("读取诊断失败")
                 val label = TextView(activity).apply {
@@ -1031,7 +1046,7 @@ object HostSettingsScreen {
                 "微信、通讯录、发现、我四项原生导航包成半透明浮动玻璃胶囊，保留原图标、角标和点击。默认关闭；局部折射需另行开启。")
             featureSwitch(card, "底栏局部折射", state.liquidRefraction, WechatThemeOptions.KEY_LIQUID_REFRACTION,
                 "默认关闭。需先开底栏液态玻璃和 Android 13+ 硬件绘制；切页时在本机内存重绘底栏后方小块页面，可能包含可见内容，不保存或上传。页面未覆盖底栏、受保护或绘制失败时仅保留高光；会增加耗电。")
-            card.addView(navigationRow("微信主题", if (state.wechatThemeEnabled) "已开启 · 管理已保存主题" else "导入 ZIP、选择主题并预览", true) { navigate(Page.WECHAT_THEME) }, LinearLayout.LayoutParams(-1, -2))
+            card.addView(navigationRow(Page.THEME.title, "themeMuse 主题包、启动图与自定义字体", true) { navigate(Page.THEME) }, LinearLayout.LayoutParams(-1, -2))
             content?.addView(card, LinearLayout.LayoutParams(-1, -2))
         }
 
@@ -1228,6 +1243,279 @@ object HostSettingsScreen {
         private fun params() = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12 + styleTokens.cardGapDp) }
         private fun dp(value: Int) = (value * app.resources.displayMetrics.density + .5f).toInt()
         private fun toast(value: String) { Toast.makeText(app, value, Toast.LENGTH_SHORT).show() }
+
+        private fun detachThemeMuse() {
+            val listener = themeMuseListener ?: return
+            themeMuseListener = null
+            ThemeMuseRuntime.removeListener(listener)
+        }
+
+        private fun themeMuseRow(title: String, summary: String, click: () -> Unit, longClick: (() -> Unit)? = null): LinearLayout {
+            val activity = requireNotNull(owner.get())
+            return LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(8), dp(16), dp(8)); minimumHeight = dp(styleTokens.rowHeightDp)
+                val labels = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(text(title, styleTokens.rowTitleSp, ink).apply { setPadding(0, 0, 0, 0) })
+                    addView(text(summary, 14, secondary).apply { setPadding(0, dp(2), 0, 0) })
+                }
+                addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+                setOnClickListener { if (!closed) click() }
+                if (longClick != null) setOnLongClickListener { if (closed) false else { longClick(); true } }
+            }
+        }
+
+        private fun themeMuseSwitch(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+            val activity = owner.get() ?: return
+            val card = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(styleTokens.rowVerticalDp), dp(12), dp(styleTokens.rowVerticalDp)); background = rounded()
+                minimumHeight = dp(styleTokens.rowHeightDp)
+            }
+            card.addView(text(title, styleTokens.rowTitleSp, ink).apply { setPadding(0, 0, 0, 0) },
+                LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+            val control = CapsuleSwitch(activity).apply {
+                onColor = switchTrack
+                setConfirmedChecked(checked); isEnabled = !closed; contentDescription = title
+                onToggle = { value ->
+                    if (!closed) {
+                        onChange(value)
+                        if (!closed) render()
+                    }
+                }
+            }
+            card.addView(control, LinearLayout.LayoutParams(dp(56), dp(48)))
+            card.setOnClickListener { if (!closed) control.performClick() }
+            content?.addView(card, params())
+        }
+
+        private fun themeMusePage() {
+            val activity = owner.get() ?: return
+            if (themeMuseListener == null) {
+                themeMuseListener = ThemeMuseRuntime.addListener {
+                    val act = owner.get()
+                    if (act != null) act.runOnUiThread {
+                        if (!closed && page == Page.THEME) {
+                            render()
+                            maybePreviewImportedTheme(act)
+                        }
+                    }
+                }
+            }
+            val saved = ThemeMuseRuntime.savedThemes()
+            if (saved.isNotEmpty()) {
+                note("选择过的主题（${saved.size}/${ThemeMuseRuntime.MAX_SAVED}）")
+                val active = saved.firstOrNull { it.active }
+                content?.addView(navigationRow(active?.name ?: "选择已保存主题",
+                    if (active != null) "当前主题 · 点按切换" else "点按选择一个已保存主题", true) {
+                    if (ThemeMuseRuntime.isImporting()) toast("正在导入，请稍候")
+                    else showThemeMusePicker(activity, saved)
+                }.apply { background = rounded() }, params())
+            }
+            content?.addView(themeMuseRow("导入主题", ThemeMuseRuntime.themeStatus(), {
+                startThemeImport(activity)
+            }, {
+                AlertDialog.Builder(activity)
+                    .setTitle("清除主题")
+                    .setMessage("清除后微信将恢复默认主题外观。")
+                    .setPositiveButton("清除") { _, _ ->
+                        ThemeMuseRuntime.clearTheme(activity)
+                        toast("已清除主题")
+                        if (!closed) render()
+                    }
+                    .setNegativeButton("取消", null)
+                    .show()
+            }).apply { background = rounded() }, params())
+            if (ThemeMuseRuntime.currentThemeName().isNotEmpty()) {
+                content?.addView(themeMuseRow("预览当前主题", "查看已导入主题的素材缩略图", {
+                    if (ThemeMuseRuntime.isImporting()) toast("正在导入，请稍候")
+                    else safeShowThemePreview(activity)
+                }).apply { background = rounded() }, params())
+            }
+            themeMuseSwitch("启动图", ThemeMuseRuntime.splashEnabled()) { ThemeMuseRuntime.setSplash(it) }
+            themeMuseSwitch("自定义字体", ThemeMuseRuntime.fontEnabled()) { ThemeMuseRuntime.setFontEnabled(it) }
+            content?.addView(themeMuseRow("字体文件", ThemeMuseRuntime.fontStatus(), {
+                if (!ThemeMuseRuntime.pickFont(activity)) toast("没有可用的文件选择器")
+            }, {
+                ThemeMuseRuntime.clearFont()
+                toast("已清除字体")
+                if (!closed) render()
+            }).apply { background = rounded() }, params())
+            note("直接选择单个主题 zip 导入即可；ThemeClub 主题已内置密钥，无需填写授权 JSON。\n外层「全部主题.zip」请先解压，再选择里面的单个主题包。")
+        }
+
+        private fun startThemeImport(activity: Activity) {
+            if (ThemeMuseRuntime.isImporting()) {
+                toast("正在导入，请稍候")
+                return
+            }
+            val baseline = ThemeMuseRuntime.currentThemeKey()
+            if (!ThemeMuseRuntime.pickTheme(activity)) {
+                toast("没有可用的文件选择器")
+                return
+            }
+            themeMuseImportBaseline = baseline
+            themeMusePreviewPending = true
+        }
+
+        private fun showThemeMusePicker(activity: Activity, saved: List<ThemeMuseRuntime.SavedTheme>) {
+            if (saved.isEmpty() || closed) return
+            val theme = if (night) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+            val scroll = ScrollView(activity)
+            val box = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(16), dp(8), dp(16), dp(12))
+            }
+            box.addView(text("选择已保存主题", 19, ink).apply { setPadding(0, 0, 0, dp(2)) })
+            box.addView(text("共 ${saved.size}/${ThemeMuseRuntime.MAX_SAVED} 个主题，点按切换当前主题。", 13, secondary).apply {
+                setPadding(0, 0, 0, dp(4))
+            })
+            var pickerDialog: AlertDialog? = null
+            val weak = WeakReference(this)
+            for (entry in saved) {
+                val row = LinearLayout(activity).apply {
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                    background = rounded().apply {
+                        setColor(if (entry.active) selectedSurface else surface)
+                        setStroke(dp(1), if (entry.active) accent else styleTokens.border)
+                    }
+                    setPadding(dp(14), dp(12), dp(12), dp(12))
+                }
+                val labels = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+                labels.addView(text(entry.name, 16, if (entry.active) accent else ink).apply { setPadding(0, 0, 0, 0) })
+                labels.addView(text(if (entry.active) "当前正在使用" else "点按切换为当前主题", 13, secondary).apply {
+                    setPadding(0, dp(2), 0, 0)
+                })
+                row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+                row.addView(SettingsIcon(activity, SettingsIcon.Kind.CHEVRON, if (entry.active) accent else secondary),
+                    LinearLayout.LayoutParams(dp(18), dp(20)))
+                row.setOnClickListener {
+                    pickerDialog?.dismiss()
+                    val session = weak.get()?.takeUnless { it.closed } ?: return@setOnClickListener
+                    if (session.page != Page.THEME) return@setOnClickListener
+                    if (ThemeMuseRuntime.isImporting()) {
+                        session.toast("正在导入，请稍候")
+                        return@setOnClickListener
+                    }
+                    if (entry.active) {
+                        session.render()
+                        return@setOnClickListener
+                    }
+                    val ok = ThemeMuseRuntime.selectSavedTheme(entry.id)
+                    session.toast(if (ok) "已切换主题：${entry.name}" else "切换主题失败")
+                    session.render()
+                }
+                box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            }
+            scroll.addView(box)
+            val dlg = AlertDialog.Builder(activity, theme)
+                .setView(scroll)
+                .setNegativeButton("取消", null)
+                .create()
+            pickerDialog = dlg
+            dlg.setOnDismissListener { if (themeMusePicker === dlg) themeMusePicker = null }
+            themeMusePicker = dlg
+            runCatching { dlg.show() }.onFailure {
+                if (themeMusePicker === dlg) themeMusePicker = null
+                toast("主题列表打开失败")
+            }
+        }
+
+        private fun maybePreviewImportedTheme(activity: Activity) {
+            if (!themeMusePreviewPending || ThemeMuseRuntime.isImporting()) return
+            val key = ThemeMuseRuntime.currentThemeKey()
+            if (key.isEmpty()) {
+                themeMusePreviewPending = false
+                return
+            }
+            themeMusePreviewPending = false
+            if (key == themeMuseImportBaseline) return
+            val weak = WeakReference(this)
+            activity.window?.decorView?.postDelayed({
+                val session = weak.get() ?: return@postDelayed
+                if (session.closed || session.page != Page.THEME || !session.isShowing()) return@postDelayed
+                session.safeShowThemePreview(activity)
+            }, 400L)
+        }
+
+        private fun safeShowThemePreview(activity: Activity) {
+            if (closed || page != Page.THEME || !isShowing()) return
+            if (activity.isFinishing || (Build.VERSION.SDK_INT >= 17 && activity.isDestroyed)) return
+            val act = owner.get()
+            if (act !== activity) return
+            runCatching { showThemePreview(activity) }.onFailure {
+                android.util.Log.w("BlackEarStud", "thememuse.preview_failed", it)
+                toast("主题预览打开失败")
+            }
+        }
+
+        private fun loadPreviewBitmap(path: String): Bitmap? = try {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(path, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) null else {
+                var sample = 1
+                while (bounds.outWidth / sample > 512 || bounds.outHeight / sample > 512) sample *= 2
+                BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
+            }
+        } catch (_: Throwable) {
+            null
+        }
+
+        private fun showThemePreview(activity: Activity) {
+            if (activity.isFinishing || (Build.VERSION.SDK_INT >= 17 && activity.isDestroyed)) return
+            val preview = ThemeMuseRuntime.previewCurrentTheme()
+            if (preview == null) {
+                toast("当前主题没有可预览的素材")
+                return
+            }
+            val scroll = ScrollView(activity)
+            val box = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(16), dp(4), dp(16), dp(16))
+            }
+            box.addView(text("主题：${preview.name}", 17, ink))
+            box.addView(text("共 ${preview.resourceCount} 个资源；以下为已解密素材缩略图，不代表微信实际效果。", 13, secondary))
+            if (preview.assets.isEmpty()) {
+                box.addView(text("没有找到常见预览素材。", 14, secondary))
+            }
+            for (rowAssets in preview.assets.chunked(2)) {
+                val row = LinearLayout(activity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(0, dp(8), 0, 0)
+                }
+                rowAssets.forEachIndexed { index, asset ->
+                    val cell = LinearLayout(activity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        background = rounded()
+                        setPadding(dp(8), dp(8), dp(8), dp(8))
+                        addView(ImageView(activity).apply {
+                            scaleType = ImageView.ScaleType.FIT_CENTER
+                            setImageBitmap(loadPreviewBitmap(asset.path))
+                            contentDescription = asset.label
+                        }, LinearLayout.LayoutParams(-1, dp(132)))
+                        addView(text(asset.label, 13, secondary).apply {
+                            gravity = Gravity.CENTER_HORIZONTAL
+                            setPadding(0, dp(4), 0, 0)
+                        })
+                    }
+                    row.addView(cell, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                        if (index == 0 && rowAssets.size > 1) marginEnd = dp(8)
+                    })
+                }
+                if (rowAssets.size == 1) row.addView(View(activity), LinearLayout.LayoutParams(0, 1, 1f))
+                box.addView(row)
+            }
+            box.addView(text("完整主题资源共 ${preview.resourceCount} 个；这里只预览常用素材。", 12, secondary))
+            scroll.addView(box)
+            val dialogTheme = if (night) android.R.style.Theme_DeviceDefault_Dialog_Alert
+                else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+            AlertDialog.Builder(activity, dialogTheme)
+                .setTitle("主题预览")
+                .setView(scroll)
+                .setPositiveButton("完成", null)
+                .show()
+        }
 
         private fun request(method: String, extras: Bundle? = null) {
             if (closed || busy || styleSaving) return

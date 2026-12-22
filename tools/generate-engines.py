@@ -18,7 +18,10 @@ PRESERVED_STRINGS = (
 ADDITIVE_OVERLAYS = frozenset(
     label + '/app/src/main/java/com/luckycry/blackearstud/' + relative
     for label in ('v8080', 'v8081')
-    for relative in ('ui/ModuleUiStyle.kt', 'core/TaskbarShadeGate.kt')
+    for relative in ('ui/ModuleUiStyle.kt', 'core/TaskbarShadeGate.kt',
+                      'core/WechatThemeClubArchive.kt', 'xposed/WechatThemeClubPackage.kt',
+                      'xposed/WechatThemeResourceRuntime.kt', 'xposed/WechatThemeClubRowRuntime.kt',
+                      'xposed/WechatThemeClubSurfaceRuntime.kt', 'xposed/ThemeMuseRuntime.kt')
 )
 
 def sha(data): return hashlib.sha256(data).hexdigest()
@@ -76,9 +79,12 @@ def generated():
                  'xposed/WechatThemeBackgroundRuntime.kt', 'core/TaskbarShadeGate.kt',
                  'config/WebMenuOptions.kt', 'config/HostSettingsStore.kt', 'config/ModuleColorOptions.kt',
                               'ui/HostSettingsScreen.kt', 'ui/ModuleColorForm.kt',
-                              'ui/SettingsHome.kt', 'ui/CapsuleSwitch.kt',
+                               'ui/SettingsHome.kt', 'ui/CapsuleSwitch.kt', 'ui/WechatThemePanel.kt',
                               'config/RecallStyleOptions.kt', 'ui/RecallStyleForm.kt', 'xposed/ChatRowRuntime.kt',
-                              'xposed/BlackEarStudModule.kt', 'xposed/ChatQuickBarRuntime.kt')}
+                               'xposed/BlackEarStudModule.kt', 'xposed/ChatQuickBarRuntime.kt',
+                                'xposed/WechatThemeManager.kt', 'xposed/WechatThemeSnapshot.kt',
+                                'xposed/WechatLiquidBottomBarRuntime.kt',
+                               'xposed/WechatThemeChatRuntime.kt', 'ui/WechatThemePanel.kt')}
     assert set(overlays) <= permitted | ADDITIVE_OVERLAYS, 'overlay outside reviewed settings and runtime scope'
     actual_overlays = {str(p.relative_to(ROOT / 'overlays')) for p in (ROOT / 'overlays').rglob('*')
                        if p.is_file() and p.suffix in {'.kt', '.java'}}
