@@ -1,20 +1,22 @@
-# 黑耳钉 1.0.0 正式版
+# 黑耳钉 1.0.2 正式版
 
-**首个正式版**：基于 BlackEarStud 0.6.13-rc35 统一包，面向微信 8.0.80 / 8.0.81 的本地功能模块，覆盖聊天、群聊、朋友圈、红包转账、美化等；本版完整移植 themeMuse 主题，并把入口放进 **美化 → 主题**。
+**最新正式版**：基于 BlackEarStud 0.6.13-rc35 统一包，面向微信 8.0.80 / 8.0.81 的本地功能模块，覆盖聊天、群聊、朋友圈、红包转账、美化等；完整移植 themeMuse 主题，并把入口放进 **美化 → 主题**。本版将模块主题色默认值改为 `#1D1B20`，并保留 1.0.1 的“恢复默认”按钮、设置主页主题色跟随与聊天“只删会话不删记录”开关。
 
-- 内部版本：`versionName 0.6.13-rc35` / `versionCode 65`（为保证与已测试 APK 的哈希一致，本正式版未修改 APK 内部版本字段）
+- 内部版本：`versionName 1.0.2` / `versionCode 67`
 - 支持：微信 8.0.80 / 3220 / ARM64 与 8.0.81 / 3240 / ARM64；modern libxposed API 102
 - 包名：`com.luckycry.blackearstud`；minSdk 26 / targetSdk 35；仅 arm64-v8a
-- 正式版 APK SHA-256：`3d6c926d5cb3229aa339eb4742702d7314f0709b07eec7285d7aaa649cdb9250`（6210359 字节）
+- 最新正式版 APK SHA-256：`c68bc56a9914547660d613f8e8090f91e04e17659b3f785a757ff8566274d71d`（6,217,379 字节）
 - 签名证书 SHA-256：`c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06`（与 v19 基底一致的 Android Debug 证书；不能覆盖原签名版本，安装前请备份）
 
 ## 下载
 
-请在本仓库 **Releases → v1.0.0** 下载：
+请在本仓库 **Releases → v1.0.2** 下载：
 
-- `BlackEarStud-1.0.0-themeMuse-debug.apk`
-- `BlackEarStud-1.0.0-themeMuse-source.zip`（源码快照）及对应 `.sha256` 校验文件
-- `verify-unified-final.json`、`verify-apk.json`、`verify-packaged-engines.json`、`verify-thememuse-port.json`
+- `BlackEarStud-1.0.2-dark-default-debug.apk`
+- `BlackEarStud-1.0.2-source.zip`（源码快照）及对应 `.sha256` 校验文件
+- `README-VERIFICATION.txt`（交付说明）与 `verify-unified-final.json`、`verify-apk.json`、`verify-packaged-engines.json`、`verify-thememuse-port.json`
+
+历史版本：[v1.0.1](https://github.com/97506643/heijerding/releases/tag/v1.0.1) · [v1.0.0](https://github.com/97506643/heijerding/releases/tag/v1.0.0) · [全部版本号与更新说明](CHANGELOG.md)
 
 ## 功能简介
 
@@ -37,6 +39,7 @@
 - **自动查看原图**：打开聊天图片时请求可用原图，可能增加流量；不后台批量下载，不绕过权限或流量确认。
 - **不发送输入状态**：只阻止向对方上报“正在输入”，不影响输入框、语音或正常消息发送。
 - **聊天快捷栏**：输入框上方显示自选微信原生入口；个人聊天与群聊分别配置项目和顺序，不自动选素材或代为发送，关闭可移除；部分入口可能直接发起呼叫或入会。
+- **只删会话不删记录**：聊天分类里的独立开关（默认关闭）。开启后长按会话点“删除该聊天”改走微信原生“不显示该聊天”流程，只把会话从聊天列表移除、保留本机聊天记录，可通过搜索找回；关闭后恢复原生删除行为。不是新增长按菜单项。
 
 ### 群聊
 
@@ -79,7 +82,7 @@
 
 ### 界面与日志
 
-- **界面风格、模块主题色、开关滑道颜色**：在黑耳钉底部“设置”标签中分别调整和保存。
+- **界面风格、模块主题色、开关滑道颜色**：在黑耳钉底部“设置”标签中分别调整和保存。模块主题色默认 `#1D1B20`，设置主页的标题、版本号、搜索框、卡片、序号圆牌和底部导航会跟随主题色；“模块主题色”页提供“恢复默认（#1D1B20）”按钮，点击后填入默认值，仍需点“保存”生效。
 - **运行状态 / 模块日志**：查看模块运行摘要和本机环形日志（最多 240 条，仅阶段代码、异常类型和时间；不记录聊天内容、评论、账号或消息正文，进程结束清空；复制/分享由你主动操作）。
 
 ### 主题功能（themeMuse）
@@ -94,9 +97,9 @@
 
 ## 验证与边界
 
-- clean `assembleDebug` 成功；`verify-thememuse-port`（5963 项）、`verify-packaged-engines`（6309 项）、`verify-unified-final`（15 项通过，2 项固定宿主样本检查按参数跳过）及生成引擎、胶囊、液态玻璃、朋友圈左滑、浏览器设置等回归均通过。
+- 1.0.2 clean `assembleDebug` 成功；`verify-thememuse-port`（5975 项）、`verify-packaged-engines`（6321 项，主 classes 5936）、`verify-apk`（versionName 1.0.2 / versionCode 67）、`verify-unified-final`（15 项通过，2 项固定宿主样本检查按参数跳过）、`verify-conversation-delete`（28 项）及生成引擎、胶囊、液态玻璃、朋友圈左滑、浏览器设置等回归均通过。
 - themeMuse 的 7 个原始 DEX 与 libdexkit.so 按字节级打包；APK 签名、Xposed 元数据、类隔离和入口检查通过。
-- **未在真机安装或在微信/LSPosed 中运行**，本仓库不宣称已通过真机渲染验收；主题应用效果、文件选择器回调、预览弹窗、旧主题引擎共存、支付自动化、各页面视觉与手势等均需自行实机确认。完整边界见 [BUILD_REPORT_1.0.0.md](BUILD_REPORT_1.0.0.md) 和 [FEATURES_1.0.0_THEMEMUSE.md](FEATURES_1.0.0_THEMEMUSE.md)。
+- **未在真机安装或在微信/LSPosed 中运行**，本仓库不宣称已通过真机渲染验收；主题应用效果、文件选择器回调、预览弹窗、旧主题引擎共存、支付自动化、各页面视觉与手势、模块主题色 `#1D1B20` 的实际观感、聊天“只删会话不删记录”的真实行为等均需自行实机确认。完整边界见 [BUILD_REPORT_1.0.2.md](BUILD_REPORT_1.0.2.md)、[FEATURES_1.0.2.md](FEATURES_1.0.2.md)、[FEATURES_1.0.1.md](FEATURES_1.0.1.md) 和 [FEATURES_1.0.0_THEMEMUSE.md](FEATURES_1.0.0_THEMEMUSE.md)。
 
 ## 构建
 
@@ -108,10 +111,14 @@ python3 tools/generate-engines.py --check
 bash ./gradlew assembleDebug
 ```
 
-如果使用 ARM64 环境且 Gradle 自带 AAPT2 不可运行，可通过 `-Pandroid.aapt2FromMavenOverride=<aapt2路径>` 指定本机 AAPT2。详细构建与测试记录见 [BUILD_REPORT_1.0.0.md](BUILD_REPORT_1.0.0.md) 和 [SOURCE_PACKAGE.md](SOURCE_PACKAGE.md)。
+如果使用 ARM64 环境且 Gradle 自带 AAPT2 不可运行，可通过 `-Pandroid.aapt2FromMavenOverride=<aapt2路径>` 指定本机 AAPT2。详细构建与测试记录见 [BUILD_REPORT_1.0.2.md](BUILD_REPORT_1.0.2.md)、[BUILD_REPORT_1.0.0.md](BUILD_REPORT_1.0.0.md) 和 [SOURCE_PACKAGE.md](SOURCE_PACKAGE.md)。
 
 ## 文档
 
+- [全部版本号与更新说明（CHANGELOG）](CHANGELOG.md)
+- [1.0.2 更新说明](FEATURES_1.0.2.md)
+- [1.0.2 构建与验证报告](BUILD_REPORT_1.0.2.md)
+- [1.0.1 更新说明](FEATURES_1.0.1.md)
 - [1.0.0 themeMuse 功能与边界](FEATURES_1.0.0_THEMEMUSE.md)
 - [1.0.0 构建与验证报告](BUILD_REPORT_1.0.0.md)
 - [源码包说明](SOURCE_PACKAGE.md)

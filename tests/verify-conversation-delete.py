@@ -34,9 +34,9 @@ for label in ('v8080', 'v8081'):
     ok('delete_conversation_keep_history_enabled' in runtime and 'getItemId' in runtime, label + ' pref key and proxy id')
     ok('恢复默认' in form and 'input.setText(field.pickerDefault)' in form and 'field == Field.ACCENT' in form,
        label + ' module accent reset-to-default button')
-    ok('DEFAULT_ACCENT = "#E7EAFB"' in options and 'accent: String = DEFAULT_ACCENT' in options
+    ok('DEFAULT_ACCENT = "#1D1B20"' in options and 'accent: String = DEFAULT_ACCENT' in options
        and 'ModuleColorOptions.DEFAULT_ACCENT' in form,
-       label + ' accent default is #E7EAFB')
+       label + ' accent default is #1D1B20')
     ok('baseAccent' in ui and 'selectedSurface' in ui and 'Color.HSVToColor' in ui,
        label + ' pale default accent keeps readable foreground and lavender selected surface')
     gen = ROOT / 'app/build/generated/source/engines/com/luckycry/blackearstud' / label / 'xposed/ConversationDeleteRuntime.kt'

@@ -572,12 +572,12 @@ object HostSettingsScreen {
                     else Page.entries.firstOrNull { it.name == id }?.let(::navigate)
                 },
                 onTab = { index -> homeTab = index; render() },
-                accentOverride = accent, selectedOverride = selectedSurface, versionLabel = "1.0.1")
+                accentOverride = accent, selectedOverride = selectedSurface, versionLabel = "1.0.2")
             when (homeTab) {
                 1 -> row("自定义骰子猜拳", "固定结果、预设顺序和发送时选择") { navigate(Page.GAMES) }
                 2 -> note("暂未加入脚本插件，现有功能可在实用分类中设置。")
                 3 -> {
-                    note("黑耳钉 1.0.1 · libxposed API 102\n微信 8.0.81 / 3240 / ARM64")
+                    note("黑耳钉 1.0.2 · libxposed API 102\n微信 8.0.81 / 3240 / ARM64")
                     note("设置直接保存在当前微信的数据目录，各分身独立，不需要连接模块 App。")
                     row("界面风格", if (styleSaving) "正在保存…" else uiStyle.label, styleEditable) { chooseUiStyle() }
                     row(Page.MODULE_ACCENT.title, state.colors.accent, editable) { navigate(Page.MODULE_ACCENT) }

@@ -7,7 +7,7 @@
       "baselineSha256": "e7a3b63dc6a274e0b1b37c37526a8377e1db669277831b98141499b6859d7ba5"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt": {
-      "sha256": "b78eb71df6720b3b48c66b1f88bcb645d7465a7ef674aad756ae24bf1ef925ab",
+      "sha256": "c0c39ce1923c4fb0a954e4bcfbdb216f5bdf0e8e4926a5b034d292c25faafe11",
       "baselineSha256": "5be3265443ded01ef40b3409e78c5b81e115abcf240ebd3263bb937283a2b818"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/config/MomentsOptions.kt": {
@@ -39,7 +39,7 @@
       "baselineSha256": "5a91a626bf30f366f1f09d6fc08f05bfa8b7b633f2c91dc6bfa479219a251c6a"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "99b65641218b11a663ceb4fe535dcc018b0742763c3f748c032014d7363f558f",
+      "sha256": "2ebb4a6ab3354c76c4fe9027b136bafe385ddf1e8098c348db126c5eee0f50ba",
       "baselineSha256": "bb5004c66991a306c5784463cadb16b8f9fc6beccd0e1aa25f33ba36a81060f7"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/ModuleColorForm.kt": {
@@ -123,7 +123,7 @@
       "baselineSha256": "e7a3b63dc6a274e0b1b37c37526a8377e1db669277831b98141499b6859d7ba5"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt": {
-      "sha256": "b78eb71df6720b3b48c66b1f88bcb645d7465a7ef674aad756ae24bf1ef925ab",
+      "sha256": "c0c39ce1923c4fb0a954e4bcfbdb216f5bdf0e8e4926a5b034d292c25faafe11",
       "baselineSha256": "5be3265443ded01ef40b3409e78c5b81e115abcf240ebd3263bb937283a2b818"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/config/MomentsOptions.kt": {
@@ -155,7 +155,7 @@
       "baselineSha256": "5a91a626bf30f366f1f09d6fc08f05bfa8b7b633f2c91dc6bfa479219a251c6a"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "a63f6e45fe5f3af9eaa2b7cc313666da4a0a1a8659f38fc77901088adf009c95",
+      "sha256": "8bce402472e7065d85b541bdf0dd709e8bb5cd171c5a4821925bb5a5dbf38627",
       "baselineSha256": "70871a7c9b953997d28e5ce73fad9abeae590bee5a12503c1b8f7f0d83371dc1"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/ModuleColorForm.kt": {

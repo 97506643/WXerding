@@ -1,0 +1,157 @@
+{
+  "ok": true,
+  "apk": "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/outputs/apk/debug/app-debug.apk",
+  "zipValid": true,
+  "signatureVerified": true,
+  "apiClassDefinitionCheck": "class_def table parsed; framework API classes must not be bundled",
+  "runtimeVerified": false,
+  "bytes": 6217363,
+  "sha256": "d0dd4682701174316a3dac299526aa83e0bbf6cbb6511c04e0645ae03b97ae84",
+  "metadata": {
+    "javaEntries": [
+      "com.luckycry.blackearstud.xposed.BlackEarStudModule"
+    ],
+    "scope": [
+      "com.tencent.mm"
+    ],
+    "moduleProperties": {
+      "minApiVersion": "102",
+      "targetApiVersion": "102",
+      "staticScope": "true",
+      "autoHotReload": "false"
+    },
+    "entryClassPresent": true,
+    "serviceProviderClassPresent": false,
+    "settingsBridgeProviderClassPresent": false,
+    "frameworkApiClassesBundled": false,
+    "classDefinitionCount": 5936
+  },
+  "dexCount": 11,
+  "dex": [
+    {
+      "name": "classes.dex",
+      "version": "038",
+      "bytes": 3975000,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes10.dex",
+      "version": "038",
+      "bytes": 816944,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes11.dex",
+      "version": "038",
+      "bytes": 119660,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes2.dex",
+      "version": "038",
+      "bytes": 1660,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes3.dex",
+      "version": "038",
+      "bytes": 942944,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes4.dex",
+      "version": "038",
+      "bytes": 136192,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes5.dex",
+      "version": "038",
+      "bytes": 792288,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes6.dex",
+      "version": "038",
+      "bytes": 937980,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes7.dex",
+      "version": "038",
+      "bytes": 2668068,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes8.dex",
+      "version": "038",
+      "bytes": 157984,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes9.dex",
+      "version": "038",
+      "bytes": 14280,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    }
+  ],
+  "badgingTool": {
+    "command": [
+      "/root/workspace/blackearstud-build-env/bin/aapt2-override/aapt2",
+      "dump",
+      "badging",
+      "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/outputs/apk/debug/app-debug.apk"
+    ],
+    "exitCode": 0,
+    "stdout": "package: name='com.luckycry.blackearstud' versionCode='66' versionName='1.0.1' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'\nminSdkVersion:'26'\ntargetSdkVersion:'35'\napplication-label:'黑耳钉'\napplication-icon-160:'res/drawable/ic_launcher.xml'\napplication: label='黑耳钉' icon='res/drawable/ic_launcher.xml'\napplication-debuggable\nfeature-group: label=''\n  uses-feature: name='android.hardware.faketouch'\n  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'\nsupports-screens: 'small' 'normal' 'large' 'xlarge'\nsupports-any-density: 'true'\nlocales: '--_--'\ndensities: '160'\nnative-code: 'arm64-v8a'\n",
+    "stderr": ""
+  },
+  "packageName": "com.luckycry.blackearstud",
+  "versionName": "1.0.1",
+  "versionCode": 66,
+  "minSdk": 26,
+  "targetSdk": 35,
+  "launcherActivity": null,
+  "signatureTool": {
+    "command": [
+      "/usr/bin/java",
+      "-jar",
+      "/root/workspace/blackearstud-build-env/android-sdk/build-tools/37.0.0/lib/apksigner.jar",
+      "verify",
+      "--verbose",
+      "--print-certs",
+      "--min-sdk-version",
+      "26",
+      "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/outputs/apk/debug/app-debug.apk"
+    ],
+    "exitCode": 0,
+    "stdout": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1\nV2 Signer: certificate DN: C=US, O=Android, CN=Android Debug\nV2 Signer: certificate SHA-256 digest: c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06\nV2 Signer: certificate SHA-1 digest: 7d96c56ff59c6c416bbcdb15f623c7273dcffcd4\nV2 Signer: certificate MD5 digest: 729482045bd87fff2073003e92331372\nV2 Signer: key algorithm: RSA\nV2 Signer: key size (bits): 2048\nV2 Signer: public key SHA-256 digest: 01e6374ca99c78485845ae4d4f6a45d94eee5e1821145d0181430c8f33038327\nV2 Signer: public key SHA-1 digest: d2a5f82f7def37486ed4eea723918a737ec6c7e7\nV2 Signer: public key MD5 digest: f40a2ef27a826f80670db6c3d7ea9e06\n",
+    "stderr": ""
+  },
+  "signerCertificateSha256": [
+    "c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06"
+  ],
+  "expectedSignerCertificateSha256": "c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06"
+}

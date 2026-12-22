@@ -39,7 +39,7 @@ data class ModuleColorOptions(
 
     companion object {
         const val KEY_ACCENT = "module_accent_color"
-        const val DEFAULT_ACCENT = "#E7EAFB"
+        const val DEFAULT_ACCENT = "#1D1B20"
         const val KEY_TRACK = "module_switch_track_color"
         const val KEY_COMPOSER_CAPSULE = "composer_capsule_color"
         const val DEFAULT_COMPOSER_CAPSULE = "#BFC7D5"

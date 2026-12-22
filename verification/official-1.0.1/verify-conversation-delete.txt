@@ -1,0 +1,1 @@
+PASS 28 static checks: conversation delete-only + accent reset default

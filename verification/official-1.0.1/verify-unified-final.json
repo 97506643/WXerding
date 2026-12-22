@@ -1,0 +1,102 @@
+{
+  "version": "1.0.1",
+  "versionCode": 66,
+  "apk": "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/outputs/apk/debug/app-debug.apk",
+  "apkSha256": "d0dd4682701174316a3dac299526aa83e0bbf6cbb6511c04e0645ae03b97ae84",
+  "passed": true,
+  "checks": [
+    {
+      "name": "deterministic-generation",
+      "exitCode": 0
+    },
+    {
+      "name": "exact-effective-sources-and-identities",
+      "exitCode": 0
+    },
+    {
+      "name": "themeclub-archive-package-resource-and-surfaces",
+      "exitCode": 0
+    },
+    {
+      "name": "exact-routing-and-bootstrap",
+      "exitCode": 0
+    },
+    {
+      "name": "retained-generated-runtime8",
+      "exitCode": 0
+    },
+    {
+      "name": "baseline-native-view-negative",
+      "exitCode": 0
+    },
+    {
+      "name": "effective-native-view-monitor-links",
+      "exitCode": 0
+    },
+    {
+      "name": "rc32-blank-first-draw-negative",
+      "exitCode": 0
+    },
+    {
+      "name": "traversal-safe-render-timing",
+      "exitCode": 0
+    },
+    {
+      "name": "independent-browser-grid-switch",
+      "exitCode": 0
+    },
+    {
+      "name": "nickname-priority-and-both-notice-formats",
+      "exitCode": 0
+    },
+    {
+      "name": "composer-capsule-stroke-and-color",
+      "exitCode": 0
+    },
+    {
+      "name": "custom-recall-prompt-and-style-persistence",
+      "exitCode": 0
+    },
+    {
+      "name": "complete-apk-and-signature",
+      "exitCode": 0
+    },
+    {
+      "name": "all-engine-classes-and-native-row-assets",
+      "exitCode": 0
+    }
+  ],
+  "productionInputs": 391,
+  "productionUnchanged": true,
+  "skippedChecks": [
+    {
+      "name": "both-host-native-monitor-abi",
+      "reason": "Skipped because --skip-host-native-sample-checks was used: the exact pinned WeChat 8.0.80 host APK sample is unavailable in this workspace."
+    },
+    {
+      "name": "both-host-existing-database-nickname-abi",
+      "reason": "Skipped because --skip-host-native-sample-checks was used: the exact pinned WeChat 8.0.80 host APK sample is unavailable in this workspace."
+    }
+  ],
+  "expectedSignerSha256": "c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06",
+  "historicalUnchangedBaselineSuites": 85,
+  "generatedRuntimeSuites": 10,
+  "themeClubAssertionsByHost": {
+    "v8080": 720,
+    "v8081": 720
+  },
+  "themeClubAssertions": 1440,
+  "effectiveMonitorHosts": 2,
+  "effectiveMonitorAssertions": 542,
+  "renderTimingAssertions": 216,
+  "nicknamePriorityAssertions": 856,
+  "composerCapsuleAssertions": 506,
+  "customRecallPromptAssertions": 128,
+  "customRecallPromptHosts": 2,
+  "oldRenderRegressionDetectedHosts": 2,
+  "browserSettingHosts": 2,
+  "routingNamedCases": 130,
+  "routingAssertions": 32855,
+  "deviceVerified": false,
+  "actualHostOperations": false
+}
