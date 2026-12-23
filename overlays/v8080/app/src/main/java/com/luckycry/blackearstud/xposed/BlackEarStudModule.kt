@@ -379,6 +379,25 @@ class BlackEarStudModule : XposedModule() {
             }.also { runtime -> runtime.install(host.classLoader); noTypingStatusRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "noTypingStatusRuntime.install_failed", it) }
         installPayments(host, store)
+        runCatching {
+            val pluginRuntime = com.luckycry.plugin.PluginRuntime(this, host, moduleApplicationInfo.sourceDir) { message, error ->
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+            }.also { it.install() }
+            HostSettingsScreen.configurePlugins(
+                master = { pluginRuntime.masterEnabled() },
+                entries = { pluginRuntime.entries().map { entry ->
+                    HostSettingsScreen.PluginEntry(entry.id, entry.name, entry.author, entry.version,
+                        entry.process, entry.enabled, entry.hasSettings, entry.readme, entry.error, entry.directory)
+                } },
+                setMaster = { pluginRuntime.setMaster(it) },
+                setEnabled = { id, enabled -> pluginRuntime.setEnabled(id, enabled) },
+                pick = { activity, callback -> pluginRuntime.pickImport(activity, callback) },
+                delete = { pluginRuntime.delete(it) },
+                openSettings = { pluginRuntime.openSettings(it) },
+                reload = { pluginRuntime.reload() },
+                status = { pluginRuntime.status() },
+                root = { pluginRuntime.rootPath() })
+        }.onFailure { log(Log.ERROR, TAG, "plugin_runtime.install_failed", IllegalStateException(it.javaClass.name)) }
         HostSettingsScreen.configureMoments(
             pick = { activity, initial, include, selected ->
                 MomentsContactPicker.show(activity, host.classLoader, initial, include, selected)

@@ -24,8 +24,8 @@ android {
         applicationId = "com.luckycry.blackearstud"
         minSdk = 26
         targetSdk = 35
-        versionCode = 67
-        versionName = "1.0.2"
+        versionCode = 70
+        versionName = "1.0.5"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
     compileOptions {
@@ -48,6 +48,7 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 dependencies {
     compileOnly("io.github.libxposed:api:102.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("com.jakewharton.android.repackaged:dalvik-dx:16.0.1")
 }
 
 // Keep framework callbacks in the sole root module. Compile both reviewed engines

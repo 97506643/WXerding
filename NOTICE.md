@@ -7,3 +7,5 @@
 - UI参考用户截图的分类与开关结构，未打包截图、第三方字体或Hchat图标。游戏表情资源文件未放入工程；微信宿主只提供编译外反射访问，不包含微信APK、SO或账号资料。
 
 - themeMuse（`com.thememuse` 0.1.0）的 7 个原始 DEX 与 `libdexkit.so` 来自用户提供的参考 APK，按字节原样打包用于兼容移植；相关权利归原作者。本仓库只说明技术来源，不代表原作者对本正式版背书或授予额外许可。
+- 脚本插件运行时复用 [Hchat alt-entry](https://github.com/Hchat-dev/Hchat-alt-entry) 的 BeanShell-Rust 解释器桥接与预处理源码（`bshrs/*`、`me/yun/bsh/rust/*`、`plugin/engine/*`）及 `libbsh_rs.so` 原生库；Hchat 部分 Copyright (c) 2026 Hchat contributors，MIT 许可（见 LICENSE-HCHAT-MIT）；BeanShell-Rust 源自 LSPilot/BeanShell-Rust，Apache License 2.0（见 LICENSE-BSHRUST-APACHE2 与 APK 内 assets/notices/BeanShell-Rust-Apache2.txt）。
+- 脚本类生成使用 `com.jakewharton.android.repackaged:dalvik-dx:16.0.1`（Gradle 依赖，Apache License 2.0；上游 dalvik/dx）。脚本插件当前提供 Hchat/WA 风格文件格式与 API 子集，不代表与原 Hchat 完全兼容。

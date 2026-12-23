@@ -248,7 +248,7 @@ def source_checks(sources, components_only):
     tabs = declarations['renderHome'].split('when (homeTab)', 1)
     check(len(tabs) == 2 and 'INTERFACE_STYLE' not in host and '界面风格' not in tabs[0],
           'The search entries and handler have no interface style shortcut')
-    check(sequence(tabs[1].split('3 -> {', 1)[1], 'row', '(', '"界面风格"'),
+    check(sequence(tabs[1].split('2 -> {', 1)[1], 'row', '(', '"界面风格"'),
           'The Settings tab owns the interface style row')
     check(any(sequence(body, field, '.', 'label') for _, body in owners),
           'Entry displays the confirmed selection label')
@@ -347,23 +347,56 @@ class Typeface {companion object {
  fun create(base:Typeface,style:Int)=Typeface()
  fun create(name:String,style:Int)=Typeface()
 }}
+class ColorFilter
+open class Shader { enum class TileMode { CLAMP, REPEAT, MIRROR } }
+class LinearGradient(x0:Float,y0:Float,x1:Float,y1:Float,colors:IntArray,stops:FloatArray?,tile:Shader.TileMode):Shader()
+object PixelFormat { const val TRANSLUCENT=-3 }
+class Rect { var left=0;var top=0;var right=0;var bottom=0
+ fun width()=right-left;fun height()=bottom-top
+}
+class RectF { var left=0f;var top=0f;var right=0f;var bottom=0f
+ constructor()
+ constructor(l:Float,t:Float,r:Float,b:Float){left=l;top=t;right=r;bottom=b}
+ fun set(l:Float,t:Float,r:Float,b:Float){left=l;top=t;right=r;bottom=b}
+ fun set(other:RectF){left=other.left;top=other.top;right=other.right;bottom=other.bottom}
+ fun inset(dx:Float,dy:Float){left+=dx;top+=dy;right-=dx;bottom-=dy}
+ fun offset(dx:Float,dy:Float){left+=dx;right+=dx;top+=dy;bottom+=dy}
+ fun width()=right-left;fun height()=bottom-top
+}
 class Paint(flags:Int) {
  enum class Style {FILL,STROKE}
  var color=0;var alpha=255;var style=Style.FILL;var strokeWidth=0f
+ var shader:Shader?=null;var colorFilter:ColorFilter?=null
  companion object {const val ANTI_ALIAS_FLAG=1}
 }
 class Canvas {
  data class Op(val kind:String,val values:List<Float>,val color:Int,val alpha:Int,val style:Paint.Style,val stroke:Float)
  val ops=mutableListOf<Op>()
  fun drawRoundRect(l:Float,t:Float,r:Float,b:Float,rx:Float,ry:Float,p:Paint){ops+=Op("track",listOf(l,t,r,b,rx,ry),p.color,p.alpha,p.style,p.strokeWidth)}
+ fun drawRoundRect(rect:RectF,rx:Float,ry:Float,p:Paint){ops+=Op("rect",listOf(rect.left,rect.top,rect.right,rect.bottom,rx,ry),p.color,p.alpha,p.style,p.strokeWidth)}
  fun drawCircle(x:Float,y:Float,r:Float,p:Paint){ops+=Op("thumb",listOf(x,y,r),p.color,p.alpha,p.style,p.strokeWidth)}
+ fun save():Int=0
+ fun restoreToCount(count:Int){}
+ fun translate(dx:Float,dy:Float){}
+ fun clipRect(l:Float,t:Float,r:Float,b:Float){}
 }
 ''',
     'Drawable.kt': r'''package android.graphics.drawable
 import android.content.res.ColorStateList
-open class Drawable
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Rect
+open class Drawable {
+ var bounds=Rect()
+ fun invalidateSelf(){}
+ open fun draw(canvas:Canvas){}
+ open fun setAlpha(alpha:Int){}
+ open fun setColorFilter(filter:ColorFilter?){}
+ open fun getOpacity():Int=0
+}
 class GradientDrawable:Drawable() {
- var fill=0;var cornerRadius=0f;var cornerRadii:FloatArray?=null;var strokeWidth=0;var strokeColor=0
+ companion object { const val RECTANGLE=0; const val OVAL=1 }
+ var fill=0;var shape=RECTANGLE;var colors:IntArray?=null;var cornerRadius=0f;var cornerRadii:FloatArray?=null;var strokeWidth=0;var strokeColor=0
  fun setColor(color:Int){fill=color}
  fun setStroke(width:Int,color:Int){strokeWidth=width;strokeColor=color}
 }
@@ -620,14 +653,14 @@ private fun homeChecks(){
   ok((nav.background as GradientDrawable).fill==blend(t.surface,accent,0.06f)&&
      (nav.background as GradientDrawable).cornerRadius==t.navRadiusDp*density,
      "home nav follows selected radius and accent surface")
-  ok(nav.children.size==4,"all four home navigation tabs remain")
+  ok(nav.children.size==3,"three home navigation tabs remain")
   val active=nav.children.first() as LinearLayout
   ok((active.children.last() as TextView).textColor==accent,"custom accent override survives interface style")
   ok(((active.background as RippleDrawable).content as GradientDrawable).fill==selected,"custom selected surface override survives")
   val inactiveTab=nav.children[1] as LinearLayout
   ok((inactiveTab.children.last() as TextView).textColor==blend(t.ink,accent,0.50f),
      "inactive navigation labels are tinted by the module theme color")
-  nav.children[3].performClick();ok(tabs==listOf(3),"settings tab preserves callback")
+  nav.children[2].performClick();ok(tabs==listOf(2),"settings tab preserves callback")
   val search=descendants(root).filterIsInstance<EditText>().single()
   val searchShape=search.parent!!.background as GradientDrawable
   ok(searchShape.fill==blend(t.search,accent,0.15f)&&searchShape.cornerRadius==t.searchRadiusDp*density,

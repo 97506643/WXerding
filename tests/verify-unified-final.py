@@ -111,7 +111,7 @@ apk = (a.apk or (root / 'app/build/outputs/apk/debug/app-debug.apk')).resolve()
 run('complete-apk-and-signature', [sys.executable, 'tests/verify-apk.py', str(apk),
     '--expected-signer-sha256', a.expected_signer_sha256])
 run('all-engine-classes-and-native-row-assets', [sys.executable, 'tests/verify-packaged-engines.py', '--apk', str(apk), '--report', str(report_path('packaged'))])
-value = {'version':'1.0.2', 'versionCode':67, 'apk':str(apk),
+value = {'version':'1.0.5', 'versionCode':70, 'apk':str(apk),
          'apkSha256':hashlib.sha256(apk.read_bytes()).hexdigest(),
           'passed':len(parts) + len(skipped) == 17 and all(x['exitCode'] == 0 for x in parts),
          'checks':parts, 'productionInputs':len(expected), 'productionUnchanged':inputs() == expected,

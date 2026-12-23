@@ -41,6 +41,7 @@ data class ModuleColorOptions(
         const val KEY_ACCENT = "module_accent_color"
         const val DEFAULT_ACCENT = "#1D1B20"
         const val KEY_TRACK = "module_switch_track_color"
+        const val KEY_NAV_GLASS = "module_nav_liquid_glass_enabled"
         const val KEY_COMPOSER_CAPSULE = "composer_capsule_color"
         const val DEFAULT_COMPOSER_CAPSULE = "#BFC7D5"
         val allowedKeys = setOf(KEY_ACCENT, KEY_TRACK, KEY_COMPOSER_CAPSULE)

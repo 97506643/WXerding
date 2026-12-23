@@ -113,7 +113,7 @@ def verify(host):
       and 'homeTab' not in parts['navigate'])
     c("back uses current page parent", "elsenavigate(page.parent())" in p["back"])
     search, tabs = parts['home'].split('when (homeTab)', 1)
-    settings = compact(block(tabs, '3 ->'))
+    settings = compact(block(tabs, '2 ->'))
     c('only Settings opens style picker', 'row("界面风格"' in settings and
       screen.count('row("界面风格"') == 1 and 'INTERFACE_STYLE' not in screen)
     c('Beauty retains all previous non-color controls', all('"' + s + '"' in parts['beauty']

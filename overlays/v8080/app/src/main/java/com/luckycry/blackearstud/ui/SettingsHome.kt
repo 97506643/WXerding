@@ -2,8 +2,16 @@ package com.luckycry.blackearstud.ui
 
 import android.app.Activity
 import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.text.Editable
@@ -17,6 +25,162 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import kotlin.math.roundToInt
+
+/** Translucent floating capsule used by the module home navigation. */
+private class LiquidGlassNavDrawable(
+    private val density: Float,
+    private val dark: Boolean,
+    private val tint: Int,
+    private val accent: Int
+) : Drawable() {
+    // Layered frosted material adapted from WeChat_LiquidGlass v0.2.8:
+    // translucent surface, tint wash, top gloss, specular edge and soft ambient shadow.
+    private val body = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val wash = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val gloss = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val highlight = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val innerRim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val shadow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val nearShadow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rect = RectF()
+    private val shadowRect = RectF()
+    private var alphaValue = 255
+    private var filter: ColorFilter? = null
+    private fun dp(value: Float) = value * density
+    private fun palette(height: Float) {
+        body.color = if (dark) 0x66121212 else 0x66FAFAFA.toInt()
+        wash.color = if (dark) 0x33000000 else 0x33FFFFFF
+        gloss.shader = LinearGradient(0f, 0f, 0f, height * .45f,
+            if (dark) intArrayOf(0x14FFFFFF, 0x00FFFFFF) else intArrayOf(0x40FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+        highlight.shader = LinearGradient(0f, 0f, 0f, height,
+            if (dark) intArrayOf(0x00FFFFFF, 0x14FFFFFF, 0x00FFFFFF)
+            else intArrayOf(0x00FFFFFF, 0x2EFFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+        rim.color = if (dark) 0x1FFFFFFF else 0x2EFFFFFF
+        rim.strokeWidth = if (dp(.8f) > .75f) dp(.8f) else .75f
+        innerRim.color = if (dark) 0x14FFFFFF else 0x24FFFFFF
+        innerRim.strokeWidth = dp(.75f)
+        shadow.color = if (dark) 0x33000000 else 0x1A000000
+        nearShadow.color = if (dark) 0x22000000 else 0x14000000
+    }
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        if (b.width() <= 0 || b.height() <= 0) return
+        val height = b.height().toFloat()
+        val width = b.width().toFloat()
+        palette(height)
+        val save = canvas.save()
+        canvas.translate(b.left.toFloat(), b.top.toFloat())
+        canvas.clipRect(0f, 0f, width, height)
+        val unit = dp(1f)
+        rect.set(unit * 1.5f, unit * 1.5f, width - unit * 1.5f, height - unit * 1.5f)
+        val radius = rect.height() * .5f
+        rim.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
+            if (dark) intArrayOf(0x55FFFFFF, 0x14FFFFFF, 0x33FFFFFF, 0x22FFFFFF)
+            else intArrayOf(0xB8FFFFFF.toInt(), 0x44FFFFFF, 0x88FFFFFF.toInt(), 0x22FFFFFF), null, Shader.TileMode.CLAMP)
+        shadowRect.set(rect); shadowRect.inset(-dp(2.5f), -dp(1.5f)); shadowRect.offset(0f, dp(3.5f))
+        canvas.drawRoundRect(shadowRect, radius + dp(2.5f), radius + dp(2.5f), shadow)
+        shadowRect.set(rect); shadowRect.inset(-dp(1f), -dp(.5f)); shadowRect.offset(0f, dp(1.5f))
+        canvas.drawRoundRect(shadowRect, radius + dp(1f), radius + dp(1f), nearShadow)
+        canvas.drawRoundRect(rect, radius, radius, body)
+        canvas.drawRoundRect(rect, radius, radius, wash)
+        canvas.drawRoundRect(rect, radius, radius, gloss)
+        val inner = RectF(); inner.set(rect); inner.inset(dp(1f), dp(1f))
+        canvas.drawRoundRect(inner, inner.height() * .5f, inner.height() * .5f, highlight)
+        canvas.drawRoundRect(rect, radius, radius, rim)
+        inner.set(rect); inner.inset(dp(1.5f), dp(1.5f))
+        canvas.drawRoundRect(inner, inner.height() * .5f, inner.height() * .5f, innerRim)
+        canvas.restoreToCount(save)
+    }
+    override fun setAlpha(alpha: Int) {
+        alphaValue = alpha.coerceIn(0, 255)
+        listOf(body, wash, gloss, highlight, rim, innerRim, shadow, nearShadow).forEach { it.alpha = alphaValue }
+        invalidateSelf()
+    }
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        filter = colorFilter
+        listOf(body, wash, gloss, highlight, rim, innerRim, shadow, nearShadow).forEach { it.colorFilter = filter }
+        invalidateSelf()
+    }
+    @Deprecated("Deprecated by Android Drawable API") override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
+/** Glass selected-tab pill that shares the capsule tint and accent. */
+private class LiquidGlassPillDrawable(
+    private val density: Float,
+    private val dark: Boolean,
+    private val tint: Int,
+    private val accent: Int
+) : Drawable() {
+    private val body = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val wash = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val gloss = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val highlight = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val innerRim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val shadow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rect = RectF()
+    private val shadowRect = RectF()
+    private var alphaValue = 255
+    private var filter: ColorFilter? = null
+    private fun dp(value: Float) = value * density
+    private fun palette(height: Float) {
+        body.color = if (dark) 0x99121212.toInt() else 0x99FAFAFA.toInt()
+        wash.color = if (dark) 0x40000000 else 0x40FFFFFF
+        gloss.shader = LinearGradient(0f, 0f, 0f, height * .45f,
+            if (dark) intArrayOf(0x24FFFFFF, 0x00FFFFFF) else intArrayOf(0x66FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+        highlight.shader = LinearGradient(0f, 0f, 0f, height,
+            if (dark) intArrayOf(0x00FFFFFF, 0x24FFFFFF, 0x00FFFFFF)
+            else intArrayOf(0x00FFFFFF, 0x52FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+        rim.color = if (dark) 0x55FFFFFF else 0x80FFFFFF.toInt()
+        rim.strokeWidth = if (dp(.8f) > .75f) dp(.8f) else .75f
+        innerRim.color = if (dark) 0x24FFFFFF else 0x3CFFFFFF
+        innerRim.strokeWidth = dp(.75f)
+        shadow.color = if (dark) 0x40000000 else 0x26000000
+        glow.color = if (dark) 0x22000000 else 0x18000000
+    }
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        if (b.width() <= 0 || b.height() <= 0) return
+        val height = b.height().toFloat()
+        val width = b.width().toFloat()
+        palette(height)
+        val save = canvas.save()
+        canvas.translate(b.left.toFloat(), b.top.toFloat())
+        canvas.clipRect(0f, 0f, width, height)
+        val unit = dp(1f)
+        rect.set(unit * .8f, unit * .8f, width - unit * .8f, height - unit * 1.4f)
+        val radius = rect.height() * .5f
+        rim.shader = LinearGradient(rect.left, rect.top, rect.right, rect.bottom,
+            if (dark) intArrayOf(0x66FFFFFF, 0x18FFFFFF, 0x3CFFFFFF, 0x22FFFFFF)
+            else intArrayOf(0xD0FFFFFF.toInt(), 0x55FFFFFF, 0xA0FFFFFF.toInt(), 0x33FFFFFF), null, Shader.TileMode.CLAMP)
+        shadowRect.set(rect); shadowRect.inset(-dp(1.2f), -dp(.8f)); shadowRect.offset(0f, dp(2.2f))
+        canvas.drawRoundRect(shadowRect, radius + dp(1.2f), radius + dp(1.2f), shadow)
+        shadowRect.set(rect); shadowRect.inset(-dp(.4f), -dp(.2f)); shadowRect.offset(0f, dp(1f))
+        canvas.drawRoundRect(shadowRect, radius + dp(.4f), radius + dp(.4f), glow)
+        canvas.drawRoundRect(rect, radius, radius, body)
+        canvas.drawRoundRect(rect, radius, radius, wash)
+        canvas.drawRoundRect(rect, radius, radius, gloss)
+        val inner = RectF(); inner.set(rect); inner.inset(dp(1f), dp(1f))
+        canvas.drawRoundRect(inner, inner.height() * .5f, inner.height() * .5f, highlight)
+        canvas.drawRoundRect(rect, radius, radius, rim)
+        inner.set(rect); inner.inset(dp(1.5f), dp(1.5f))
+        canvas.drawRoundRect(inner, inner.height() * .5f, inner.height() * .5f, innerRim)
+        canvas.restoreToCount(save)
+    }
+    override fun setAlpha(alpha: Int) {
+        alphaValue = alpha.coerceIn(0, 255)
+        listOf(body, wash, gloss, highlight, rim, innerRim, shadow, glow).forEach { it.alpha = alphaValue }
+        invalidateSelf()
+    }
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        filter = colorFilter
+        listOf(body, wash, gloss, highlight, rim, innerRim, shadow, glow).forEach { it.colorFilter = filter }
+        invalidateSelf()
+    }
+    @Deprecated("Deprecated by Android Drawable API") override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
 
 /** Native, resource-independent home surface. Routes/data are always supplied by the caller. */
 object SettingsHome {
@@ -83,7 +247,8 @@ object SettingsHome {
         onTab: (Int) -> Unit,
         accentOverride: Int? = null,
         selectedOverride: Int? = null,
-        versionLabel: String = ""
+        versionLabel: String = "",
+        bottomGlass: Boolean = false
     ) {
         fun dp(value: Int) = (value * activity.resources.displayMetrics.density).roundToInt()
         fun color(light: String, dark: String) = Color.parseColor(if (night) dark else light)
@@ -106,6 +271,7 @@ object SettingsHome {
             return (0xff shl 24) or (mix(channel(base, 16), channel(tint, 16)) shl 16) or
                 (mix(channel(base, 8), channel(tint, 8)) shl 8) or mix(channel(base, 0), channel(tint, 0))
         }
+        val border = tokens.border
         // Keep the selected module theme color on every foreground and tinted surface of the home page.
         val primaryText = blend(accent, ink, 0.15f)
         val secondaryText = blend(accent, secondary, 0.38f)
@@ -116,6 +282,8 @@ object SettingsHome {
         val navFill = blend(surface, accent, 0.06f)
         val outlined = kind == ModuleUiStyle.Kind.SHADCN
         val expressive = kind == ModuleUiStyle.Kind.MATERIAL3
+        val glassDark = night
+        val glassTint = tokens.background
         fun rounded(fill: Int, radius: Int, stroke: Boolean = false,
                     asymmetric: Boolean = false, reverse: Boolean = false) = GradientDrawable().apply {
             setColor(fill)
@@ -125,7 +293,7 @@ object SettingsHome {
                 cornerRadii = if (reverse) floatArrayOf(small, small, large, large, small, small, large, large)
                     else floatArrayOf(large, large, small, small, large, large, small, small)
             } else cornerRadius = dp(radius).toFloat()
-            if (stroke) setStroke(dp(1).coerceAtLeast(1), tokens.border)
+            if (stroke) setStroke(dp(1).coerceAtLeast(1), border)
         }
         fun feedback(radius: Int) = RippleDrawable(
             ColorStateList.valueOf(ripple), null, rounded(Color.WHITE, radius)
@@ -164,13 +332,15 @@ object SettingsHome {
         navigation.removeAllViews()
         navigation.orientation = LinearLayout.HORIZONTAL
         navigation.gravity = Gravity.CENTER_VERTICAL
-        navigation.elevation = 0f
+        navigation.elevation = if (bottomGlass) dp(4).toFloat() else 0f
         navigation.translationZ = 0f
-        navigation.background = rounded(navFill, tokens.navRadiusDp, stroke = outlined)
+        navigation.background = if (bottomGlass)
+            LiquidGlassNavDrawable(activity.resources.displayMetrics.density, glassDark, glassTint, accent)
+        else rounded(navFill, tokens.navRadiusDp, stroke = outlined)
         navigation.setPadding(dp(3), dp(3), dp(3), dp(3))
         navigation.minimumHeight = dp(Styles.NAV_HEIGHT_DP)
-        val tabNames = listOf("实用", "娱乐", "插件", "设置")
-        val tabKinds = listOf(SettingsIcon.Kind.GRID, SettingsIcon.Kind.PLAY, SettingsIcon.Kind.PUZZLE, SettingsIcon.Kind.SETTINGS)
+        val tabNames = listOf("实用", "插件", "设置")
+        val tabKinds = listOf(SettingsIcon.Kind.GRID, SettingsIcon.Kind.PUZZLE, SettingsIcon.Kind.SETTINGS)
         tabNames.forEachIndexed { index, name ->
             val active = index == selectedTab
             val tabColor = if (active) accent else inactiveTab
@@ -181,9 +351,14 @@ object SettingsHome {
                 isFocusable = true
                 contentDescription = name
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                val activeBackground: Drawable? = when {
+                    !active -> null
+                    bottomGlass -> LiquidGlassPillDrawable(
+                        activity.resources.displayMetrics.density, glassDark, glassTint, accent)
+                    else -> rounded(selected, tokens.navRadiusDp)
+                }
                 background = RippleDrawable(
-                    ColorStateList.valueOf(ripple),
-                    if (active) rounded(selected, tokens.navRadiusDp) else null,
+                    ColorStateList.valueOf(ripple), activeBackground,
                     rounded(Color.WHITE, tokens.navRadiusDp)
                 )
                 setOnClickListener { onTab(index) }

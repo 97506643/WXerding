@@ -20,7 +20,8 @@ for label in ('v8080', 'v8081'):
     runtime = (base / 'xposed/ConversationDeleteRuntime.kt').read_text()
     form = (base / 'ui/ModuleColorForm.kt').read_text()
     ok(KEY in store and 'KEY_DELETE_CONVERSATION_KEEP_HISTORY' in store, label + ' store key declared')
-    ok('KEY_DELETE_CONVERSATION_KEEP_HISTORY)' in store and 'putBoolean(KEY_DELETE_CONVERSATION_KEEP_HISTORY' in store,
+    ok('KEY_DELETE_CONVERSATION_KEEP_HISTORY' in store.split('private val booleanKeys', 1)[1].split('}', 1)[0]
+       and 'putBoolean(KEY_DELETE_CONVERSATION_KEEP_HISTORY' in store,
        label + ' store boolean key and snapshot registered')
     ok('deleteConversationKeepHistory' in ui and 'HostSettingsStore.KEY_DELETE_CONVERSATION_KEEP_HISTORY' in ui,
        label + ' UI State reads the new switch')

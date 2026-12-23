@@ -89,6 +89,27 @@ object HostSettingsScreen {
     internal fun configureMoments(pick: (Activity, Set<String>, Boolean, (Set<String>) -> Unit) -> Unit, clear: () -> Boolean) {
         pickMomentsUsers = pick; clearMomentsFake = clear
     }
+    data class PluginEntry(val id: String, val name: String, val author: String, val version: String,
+        val process: String, val enabled: Boolean, val hasSettings: Boolean, val readme: String,
+        val error: String?, val directory: String)
+    private var pluginMaster: (() -> Boolean)? = null
+    private var pluginEntries: (() -> List<PluginEntry>)? = null
+    private var pluginSetMaster: ((Boolean) -> Boolean)? = null
+    private var pluginSetEnabled: ((String, Boolean) -> Boolean)? = null
+    private var pluginPick: ((Activity, (String?) -> Unit) -> Unit)? = null
+    private var pluginDelete: ((String) -> Boolean)? = null
+    private var pluginOpenSettings: ((String) -> Boolean)? = null
+    private var pluginReload: (() -> Unit)? = null
+    private var pluginStatus: (() -> String)? = null
+    private var pluginRoot: (() -> String)? = null
+    internal fun configurePlugins(master: () -> Boolean, entries: () -> List<PluginEntry>,
+        setMaster: (Boolean) -> Boolean, setEnabled: (String, Boolean) -> Boolean,
+        pick: (Activity, (String?) -> Unit) -> Unit, delete: (String) -> Boolean,
+        openSettings: (String) -> Boolean, reload: () -> Unit, status: () -> String, root: () -> String) {
+        pluginMaster = master; pluginEntries = entries; pluginSetMaster = setMaster
+        pluginSetEnabled = setEnabled; pluginPick = pick; pluginDelete = delete
+        pluginOpenSettings = openSettings; pluginReload = reload; pluginStatus = status; pluginRoot = root
+    }
 
     /** Call from the injected WeChat main-thread settings-row click handler. */
     @JvmStatic fun show(activity: Activity) {
@@ -152,7 +173,8 @@ object HostSettingsScreen {
         val personalQuickActions: String = ChatQuickActionOptions.encode(ChatQuickActionOptions.default(ChatQuickActionOptions.Kind.PERSONAL)),
         val groupQuickActions: String = ChatQuickActionOptions.encode(ChatQuickActionOptions.default(ChatQuickActionOptions.Kind.GROUP)),
         val momentsSwipeMenu: Boolean = false,
-        val deleteConversationKeepHistory: Boolean = false
+        val deleteConversationKeepHistory: Boolean = false,
+        val moduleNavGlass: Boolean = false
     ) {
         companion object {
             fun read(bundle: Bundle) = State(
@@ -185,7 +207,8 @@ object HostSettingsScreen {
                 ChatQuickActionOptions.encode(ChatQuickActionOptions.read(ChatQuickActionOptions.Kind.GROUP,
                     bundle.getString(ChatQuickActionOptions.KEY_GROUP))),
                 bundle.getBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, false),
-                bundle.getBoolean(HostSettingsStore.KEY_DELETE_CONVERSATION_KEEP_HISTORY, false))
+                bundle.getBoolean(HostSettingsStore.KEY_DELETE_CONVERSATION_KEEP_HISTORY, false),
+                bundle.getBoolean(ModuleColorOptions.KEY_NAV_GLASS, false))
         }
     }
 
@@ -229,10 +252,11 @@ object HostSettingsScreen {
         private var lifecycle: Application.ActivityLifecycleCallbacks? = null
         private val night = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         private val styleTokens get() = ModuleUiStyle.tokens(uiStyle, night)
-        private val background get() = styleTokens.background
-        private val surface get() = styleTokens.surface
-        private val ink get() = styleTokens.ink
-        private val secondary get() = styleTokens.secondary
+        private val background get(): Int = styleTokens.background
+        private val surface get(): Int = styleTokens.surface
+        private val ink get(): Int = styleTokens.ink
+        private val secondary get(): Int = styleTokens.secondary
+        private val border get(): Int = styleTokens.border
         private val baseAccent get() = Color.parseColor(state.colors.accent)
         private val accent get(): Int {
             val raw = baseAccent
@@ -249,7 +273,10 @@ object HostSettingsScreen {
             val raw = baseAccent
             val luminance = (Color.red(raw) * 0.299f + Color.green(raw) * 0.587f + Color.blue(raw) * 0.114f) / 255f
             if (!night && luminance >= .75f) return raw
-            val amount = if (night) .24f else .11f
+            val amount = when {
+                night -> .24f
+                else -> .11f
+            }
             fun blend(base: Int, value: Int) = (base * (1f - amount) + value * amount + .5f).toInt()
             return Color.rgb(blend(Color.red(surface), Color.red(raw)),
                 blend(Color.green(surface), Color.green(raw)), blend(Color.blue(surface), Color.blue(raw)))
@@ -549,7 +576,9 @@ object HostSettingsScreen {
                 ?: ModuleColorForm.Draft(field, initial).also { moduleColorDraft = it }
             fun current() = !closed && editable && moduleColorDraft === draft
             ModuleColorForm.build(activity, root, field, draft, editable, ink, secondary, accent, surface,
-                onSave = { if (current()) request("setModuleColors", it) },
+                onSave = {
+                    if (current()) request("setModuleColors", it)
+                },
                 onCancel = { if (current()) back() })
         }
 
@@ -572,16 +601,17 @@ object HostSettingsScreen {
                     else Page.entries.firstOrNull { it.name == id }?.let(::navigate)
                 },
                 onTab = { index -> homeTab = index; render() },
-                accentOverride = accent, selectedOverride = selectedSurface, versionLabel = "1.0.2")
+                accentOverride = accent, selectedOverride = selectedSurface, versionLabel = "1.0.5",
+                bottomGlass = state.moduleNavGlass)
             when (homeTab) {
-                1 -> row("自定义骰子猜拳", "固定结果、预设顺序和发送时选择") { navigate(Page.GAMES) }
-                2 -> note("暂未加入脚本插件，现有功能可在实用分类中设置。")
-                3 -> {
-                    note("黑耳钉 1.0.2 · libxposed API 102\n微信 8.0.80 / 3220 / ARM64")
+                1 -> pluginPage()
+                2 -> {
+                    note("黑耳钉 1.0.5 · libxposed API 102\n微信 8.0.80 / 3220 / ARM64")
                     note("设置直接保存在当前微信的数据目录，各分身独立，不需要连接模块 App。")
                     row("界面风格", if (styleSaving) "正在保存…" else uiStyle.label, styleEditable) { chooseUiStyle() }
                     row(Page.MODULE_ACCENT.title, state.colors.accent, editable) { navigate(Page.MODULE_ACCENT) }
                     row(Page.SWITCH_TRACK.title, state.colors.track, editable) { navigate(Page.SWITCH_TRACK) }
+                    toggle("底部液态玻璃", state.moduleNavGlass, ModuleColorOptions.KEY_NAV_GLASS)
                     if (failureCode != null) note("本机设置状态：$failureCode")
                     if (migrationNotice != null) note("旧版设置未能导入，可直接在本页重新设置。旧数据未删除。")
                     row("运行状态", RuntimeDiagnostics.summary()) { render() }
@@ -589,6 +619,143 @@ object HostSettingsScreen {
                     button("返回微信设置", true) { close() }
                 }
             }
+        }
+
+        private fun pluginPage() {
+            val activity = owner.get() ?: return
+            val master = runCatching { pluginMaster?.invoke() ?: false }.getOrDefault(false)
+            pluginSwitch("启用脚本插件", master,
+                "插件总开关，默认关闭。开启后加载已启用插件；只运行在微信主进程。") { checked ->
+                if (!closed) {
+                    if (pluginSetMaster?.invoke(checked) != true) toast("插件开关保存失败")
+                    render()
+                }
+            }
+            note("支持 Hchat / WA 风格脚本：插件目录下每个文件夹包含 main.java，可选 info.prop、README.md、config.prop。本版提供生命周期、配置、日志、toast、反射与 Hook API、onHandleMsg 消息监听及 onClickSendBtn 发送按钮拦截；Hchat 的全部联系人/发送等 API 尚未完整兼容，导入的脚本需自行确认所用接口。")
+            val status = runCatching { pluginStatus?.invoke() }.getOrNull()
+            if (!status.isNullOrBlank()) note(status)
+            val entries = runCatching { pluginEntries?.invoke() }.getOrNull().orEmpty()
+            if (entries.isEmpty()) {
+                note("还没有脚本插件。")
+            } else {
+                for (item in entries) pluginEntryRow(item)
+            }
+            val directory = runCatching { pluginRoot?.invoke() }.getOrNull()
+            if (!directory.isNullOrBlank()) note("插件目录：$directory\n旧版 Hchat/脚本插件 会在首次读取时尝试迁移到本目录；迁移失败时保留并继续支持旧路径。")
+            button("导入插件（main.java / ZIP）", !closed) {
+                val pick = pluginPick ?: return@button
+                if (closed) return@button
+                pick(activity) { message ->
+                    if (!closed) {
+                        toast(message ?: "插件导入成功")
+                        render()
+                    }
+                }
+            }
+            button("刷新插件", !closed) {
+                if (closed) return@button
+                runCatching { pluginReload?.invoke() }
+                toast("正在重新加载插件")
+                render()
+            }
+            if (!master) note("插件总开关未开启，已启用插件不会加载或执行。")
+        }
+
+        private fun pluginSwitch(title: String, checked: Boolean, description: String, onChange: (Boolean) -> Unit) {
+            val activity = owner.get() ?: return
+            val entry = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(styleTokens.rowVerticalDp), dp(12), dp(styleTokens.rowVerticalDp))
+                minimumHeight = dp(styleTokens.rowHeightDp); background = rounded()
+            }
+            val labels = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(text(title, styleTokens.rowTitleSp, ink).apply { setPadding(0, 0, 0, 0) })
+                addView(text(description, 14, secondary).apply { setPadding(0, dp(4), 0, 0) })
+            }
+            entry.addView(labels, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(10) })
+            entry.addView(CapsuleSwitch(activity).apply {
+                onColor = switchTrack; setConfirmedChecked(checked); isEnabled = !closed
+                contentDescription = title
+                onToggle = { value -> if (!closed) onChange(value) }
+            }, LinearLayout.LayoutParams(dp(56), dp(48)))
+            content?.addView(entry, params())
+        }
+
+        private fun pluginEntryRow(item: PluginEntry) {
+            val activity = owner.get() ?: return
+            val entry = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(styleTokens.rowVerticalDp), dp(12), dp(styleTokens.rowVerticalDp))
+                minimumHeight = dp(styleTokens.rowHeightDp); background = rounded()
+            }
+            val title = item.name + if (item.version.isNotBlank()) "  v${item.version}" else ""
+            val summaryParts = ArrayList<String>()
+            if (item.author.isNotBlank()) summaryParts += item.author
+            if (item.process.isNotBlank() && item.process != "main") summaryParts += "process=${item.process}"
+            summaryParts += if (item.enabled) "已启用" else "已关闭"
+            if (!item.error.isNullOrBlank()) summaryParts += "错误：${item.error.take(120)}"
+            val labels = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(text(title, styleTokens.rowTitleSp, ink).apply { setPadding(0, 0, 0, 0) })
+                addView(text(summaryParts.joinToString(" · "), 14, secondary).apply { setPadding(0, dp(4), 0, 0) })
+                contentDescription = "$title，点击查看插件说明"
+                setOnClickListener { showPluginDetail(activity, item) }
+                isFocusable = true
+            }
+            entry.addView(labels, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(10) })
+            entry.addView(CapsuleSwitch(activity).apply {
+                onColor = switchTrack; setConfirmedChecked(item.enabled); isEnabled = !closed
+                contentDescription = "启用或关闭插件 ${item.name}"
+                onToggle = { value ->
+                    if (!closed) {
+                        if (pluginSetEnabled?.invoke(item.id, value) != true) toast("插件开关保存失败")
+                        render()
+                    }
+                }
+            }, LinearLayout.LayoutParams(dp(56), dp(48)))
+            content?.addView(entry, params())
+        }
+
+        private fun showPluginDetail(activity: Activity, item: PluginEntry) {
+            val theme = if (night) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+            val message = buildString {
+                val meta = ArrayList<String>()
+                if (item.author.isNotBlank()) meta += "作者：${item.author}"
+                if (item.version.isNotBlank()) meta += "版本：${item.version}"
+                meta += "进程：${item.process.ifBlank { "main" }}"
+                append(meta.joinToString("\n"))
+                if (!item.error.isNullOrBlank()) append("\n\n最近错误：${item.error}")
+                append("\n\n")
+                append(item.readme.ifBlank { "（没有 README.md）" }.take(4000))
+            }
+            val dialog = AlertDialog.Builder(activity, theme)
+                .setTitle(item.name)
+                .setMessage(message)
+                .setNeutralButton("删除") { _, _ -> confirmDeletePlugin(activity, item) }
+            if (item.hasSettings) {
+                dialog.setPositiveButton("打开设置") { _, _ ->
+                    if (pluginOpenSettings?.invoke(item.id) != true) toast("插件未加载或没有 openSettings()")
+                }
+                dialog.setNegativeButton("关闭", null)
+            } else {
+                dialog.setPositiveButton("关闭", null)
+            }
+            dialog.create().also { it.show() }
+        }
+
+        private fun confirmDeletePlugin(activity: Activity, item: PluginEntry) {
+            val theme = if (night) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+            AlertDialog.Builder(activity, theme)
+                .setTitle("删除插件")
+                .setMessage("将删除插件“${item.name}”整个目录（main.java、config.prop、README.md、log.txt 等），无法恢复。")
+                .setPositiveButton("删除") { _, _ ->
+                    val ok = pluginDelete?.invoke(item.id) == true
+                    toast(if (ok) "插件已删除" else "删除插件失败")
+                    render()
+                }
+                .setNegativeButton("取消", null)
+                .create().also { it.show() }
         }
 
         private fun paymentEntries() = listOf(
@@ -663,7 +830,8 @@ object HostSettingsScreen {
                 pickTargets = paymentTargets?.let { pick -> { selected, done -> pick(activity,selected,done) } },
                 statistics = paymentStatistics, pickSound = paymentSound, pickMedia = paymentMedia, pickFavorite = paymentFavorite,
                 isCurrent=::currentAccount,
-                receiveAccounts={if(currentAccount())paymentReceiveAccounts?.invoke().orEmpty() else emptyList()})
+                receiveAccounts={if(currentAccount())paymentReceiveAccounts?.invoke().orEmpty() else emptyList()},
+                )
         }
 
         private fun chooseUiStyle() {
@@ -1146,7 +1314,7 @@ object HostSettingsScreen {
             }, LinearLayout.LayoutParams(dp(56), dp(48)))
             // The title/description have no click action: only the right control toggles.
             if (styleTokens.divider && card.childCount > 0) card.addView(View(activity).apply {
-                setBackgroundColor(styleTokens.border)
+                setBackgroundColor(border)
             }, LinearLayout.LayoutParams(-1, dp(1)).apply { marginStart = dp(16) })
             card.addView(entry, LinearLayout.LayoutParams(-1, -2))
         }
@@ -1177,7 +1345,8 @@ object HostSettingsScreen {
                 FeatureOptions.KEY_ANTI_RECALL to "保留符合条件的已接收消息并显示撤回提示",
                 FeatureOptions.KEY_FAKE_CAMERA_SCAN to "将已支持的相册识码来源标记为相机",
                 "unfold_long_text_enabled" to "在本机直接显示完整的长消息",
-                "game_emoji_enabled" to "固定结果、预设顺序或发送前选择")
+                "game_emoji_enabled" to "固定结果、预设顺序或发送前选择",
+                ModuleColorOptions.KEY_NAV_GLASS to "让设置页底部导航显示半透明浮动玻璃胶囊效果")
             val card = LinearLayout(activity).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(16), dp(styleTokens.rowVerticalDp), dp(12), dp(styleTokens.rowVerticalDp)); background = rounded()
@@ -1256,7 +1425,7 @@ object HostSettingsScreen {
             val radius = dp(styleTokens.cardRadiusDp).toFloat()
             if (uiStyle == ModuleUiStyle.Kind.MATERIAL3) cornerRadii = floatArrayOf(radius, radius, radius, radius, radius * .55f, radius * .55f, radius, radius)
             else cornerRadius = radius
-            if (uiStyle == ModuleUiStyle.Kind.SHADCN) setStroke(dp(1), styleTokens.border)
+            if (uiStyle == ModuleUiStyle.Kind.SHADCN) setStroke(dp(1), border)
         }
         private fun params() = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12 + styleTokens.cardGapDp) }
         private fun dp(value: Int) = (value * app.resources.displayMetrics.density + .5f).toInt()
@@ -1396,7 +1565,7 @@ object HostSettingsScreen {
                     orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                     background = rounded().apply {
                         setColor(if (entry.active) selectedSurface else surface)
-                        setStroke(dp(1), if (entry.active) accent else styleTokens.border)
+                        setStroke(dp(1), if (entry.active) accent else border)
                     }
                     setPadding(dp(14), dp(12), dp(12), dp(12))
                 }

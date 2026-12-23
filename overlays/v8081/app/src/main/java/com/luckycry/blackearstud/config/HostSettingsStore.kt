@@ -28,7 +28,8 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
             WechatThemeOptions.KEY_ENABLED, WechatThemeOptions.KEY_LIQUID_BOTTOM_BAR, WechatThemeOptions.KEY_LIQUID_REFRACTION, WechatThemeOptions.KEY_CHAT_QUICK_BAR,
             WebMenuOptions.KEY_JD_FIRST, WebMenuOptions.KEY_BROWSER_JD_FIRST, WebMenuOptions.KEY_COPY_FIRST,
             MomentsTimeOptions.KEY_ENABLED, MomentsOptions.KEY_FAKE_SWIPE_MENU,
-            KEY_DELETE_CONVERSATION_KEEP_HISTORY)
+            KEY_DELETE_CONVERSATION_KEEP_HISTORY,
+            ModuleColorOptions.KEY_NAV_GLASS)
     }
 
     private val lock = Any()
@@ -432,6 +433,7 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
         MomentsOptions.fromPreferences(preferences).writeTo(this)
         putBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, preferences.getBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, false))
         putBoolean(KEY_DELETE_CONVERSATION_KEEP_HISTORY, preferences.getBoolean(KEY_DELETE_CONVERSATION_KEEP_HISTORY, false))
+        putBoolean(ModuleColorOptions.KEY_NAV_GLASS, preferences.getBoolean(ModuleColorOptions.KEY_NAV_GLASS, false))
         RecallStyleOptions.fromPreferences(preferences).writeTo(this)
         putString(ModuleTheme.KEY, preferences.getString(ModuleTheme.KEY, ModuleTheme.DEFAULT))
         putBoolean(WechatThemeOptions.KEY_ENABLED, preferences.getBoolean(WechatThemeOptions.KEY_ENABLED, false))

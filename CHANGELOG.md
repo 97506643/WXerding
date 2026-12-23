@@ -2,6 +2,21 @@
 
 本文件汇总所有已发布的版本号与更新说明；各版本 APK、源码和验证报告见对应的 GitHub Release。
 
+## v1.0.5（2026-12-23）
+
+- 彻底移除“模块背景色”：删除设置开关、颜色选择页、存储键、`setModuleBackgroundColor` 操作及自定义背景派生配色，恢复首页、插件页、设置页、支付设置面板和卡片的原界面配色。
+- 保留模块主题色、开关滑道颜色、聊天输入栏胶囊外圈颜色以及底部液态玻璃开关。
+- 插件默认目录改为 `Android/media/com.tencent.mm/BlackEarStud/脚本插件/`；首次读取时尝试迁移旧 `Hchat/脚本插件` 目录，同名插件不覆盖，迁移失败时继续兼容读取旧目录。
+- 参照 [WeChat_LiquidGlass v0.2.8](https://github.com/AieXile/WeChat_LiquidGlass/releases/tag/v0.2.8) 重做设置页底栏液态玻璃：增加半透明表面、染色层、顶部光泽、高光描边和柔和阴影；沿用原生 Canvas，不引入 Compose Backdrop 依赖，默认关闭。
+- 保留 1.0.4 的插件中文元数据/脚本编码修复，以及既有 themeMuse、脚本插件、聊天和微信双版本支持。
+- 版本号升级：`versionName 1.0.5` / `versionCode 70`。
+- clean `assembleDebug`、生成引擎锁定检查、JVM/源码验证、APK 打包检查和 `verify-unified-final` 均通过；未在真实微信/LSPosed/真机中运行。
+
+Release：https://github.com/97506643/heijerding/releases/tag/v1.0.5
+APK：`BlackEarStud-1.0.5-plugin-path-glass-debug.apk`
+APK SHA-256：`7a4a8487028fe14b48e196c14f5fb4af95dd2c588cb526e701b1e1f325969910`（7,409,141 字节）
+详细说明：[FEATURES_1.0.5.md](FEATURES_1.0.5.md)
+
 ## v1.0.2（2026-12-23）
 
 - 模块主题色默认值改为 `#1D1B20`。
