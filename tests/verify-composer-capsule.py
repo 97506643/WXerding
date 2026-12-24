@@ -67,6 +67,12 @@ def fixture_stubs(label, generated):
         'fun putString(key:String,value:String?){values[key]=value};fun putInt(key:String,value:Int){values[key]=value};'
         'fun get(key:String):Any?=values[key];fun containsKey(key:String)=values.containsKey(key)}',
         'Bundle methods')
+    stubs['Resources.kt'] = replace_once(
+        stubs['Resources.kt'],
+        'class Configuration {var uiMode=0;companion object {const val UI_MODE_NIGHT_MASK=48;const val UI_MODE_NIGHT_YES=32}}',
+        'class Configuration {var uiMode=0;companion object {const val UI_MODE_NIGHT_MASK=48;const val UI_MODE_NIGHT_YES=32}}\n'
+        'class ColorStateList(val defaultColor:Int){companion object{fun valueOf(color:Int)=ColorStateList(color)}}',
+        'ColorStateList fixture')
 
     drawable = '''package android.graphics.drawable
 import android.graphics.Canvas
@@ -112,7 +118,7 @@ class GradientDrawable:Drawable() {
 '''
     stubs['Drawable.kt'] = drawable
     stubs['Graphics.kt'] = '''package android.graphics
-object Color {const val TRANSPARENT=0;const val WHITE=-1}
+ object Color {const val TRANSPARENT=0;const val WHITE=-1;fun parseColor(value:String):Int{val raw=value.removePrefix("#");return (0xff000000L or raw.toLong(16)).toInt()}}
 class Outline {var rounds=0;var clears=0;var lastRect=intArrayOf();var radius=0f;fun setEmpty(){clears++};fun setRoundRect(l:Int,t:Int,r:Int,b:Int,radius:Float){rounds++;lastRect=intArrayOf(l,t,r,b);this.radius=radius}}
 class Rect
 class RectF(var left:Float=0f,var top:Float=0f,var right:Float=0f,var bottom:Float=0f){
@@ -203,6 +209,11 @@ open class ViewOutlineProvider''', 'ViewOverlay fixture')
     stubs['Widget.kt'] += '''
 open class TextView(c:Context):View(c) {
  var lineCount=1
+ var hint:CharSequence?=null
+ var hintTextColors=android.content.res.ColorStateList.valueOf(0xff777777.toInt())
+ val currentHintTextColor get()=hintTextColors.defaultColor
+ fun setHintTextColor(color:Int){hintTextColors=android.content.res.ColorStateList.valueOf(color)}
+ fun setHintTextColor(colors:android.content.res.ColorStateList){hintTextColors=colors}
  val compoundPaddingLeft get()=paddingLeft
  val compoundPaddingRight get()=paddingRight
  val totalPaddingTop get()=paddingTop
@@ -216,12 +227,15 @@ open class TextView(c:Context):View(c) {
         'class NativeEdit(c:Context):TextView(c) {var text:Any=StringBuilder("unsent draft");'
         'var inputConnection:Any=Any();var inputType=147457;var imeOptions=4;var textColorState:Any=Any()}',
         'native edit input state')
-    native = replace_once(native, 'val input=android.view.View(c)', 'val input=NativeEdit(c)', 'native edit type')
+    native = replace_once(native, 'val input=android.view.View(c).apply{id=' + contract['edit'] + '}',
+        'val input=NativeEdit(c).apply{id=' + contract['edit'] + '}\n'
+        '  val innerInput=TextView(c).apply{hint="可按住 转文字"}', 'native edit type')
     wrapper_type = contract['inputPackage'] + '.i'
-    wrapper_body = ('object:' + wrapper_type + '{override fun i():android.view.View=input;override fun ' +
+    wrapper_body = ('object:' + wrapper_type + '{override fun i():android.view.View=innerInput;override fun ' +
                     contract['inputMethod'] + '():android.view.View=input}')
     native = replace_once(native,
-        'fun getToSendEt():' + wrapper_type + '=' + wrapper_body,
+        'fun getToSendEt():' + wrapper_type + '=object:' + wrapper_type +
+        '{override fun i():android.view.View=input;override fun ' + contract['inputMethod'] + '():android.view.View=input}',
         '@JvmField val Q:' + wrapper_type + '=' + wrapper_body + ';fun getToSendEt():' + wrapper_type + '=Q',
         'persistent Q wrapper')
     native = replace_once(native,
@@ -241,7 +255,7 @@ open class TextView(c:Context):View(c) {
         'transcribe decoy')
     native = replace_once(native,
         'init {inputSurface.addView(input,android.view.ViewGroup.LayoutParams(300,44));for(v in listOf(inputSurface,voiceInput,transcribeInput))addView(v,android.view.ViewGroup.LayoutParams(300,44))}',
-        'init {inputSurface.addView(input,android.view.ViewGroup.LayoutParams(300,44));transcribeInput.addView(innerTranscribe,android.view.ViewGroup.LayoutParams(40,30));'
+        'init {inputSurface.addView(input,android.view.ViewGroup.LayoutParams(300,44));inputSurface.addView(innerInput,android.view.ViewGroup.LayoutParams(300,44));transcribeInput.addView(innerTranscribe,android.view.ViewGroup.LayoutParams(40,30));'
         'for(v in listOf(inputSurface,voiceInput,transcribeInput,plusButton,audioButton))addView(v,android.view.ViewGroup.LayoutParams(300,44))}',
         'native child tree')
     stubs['Native.kt'] = native
@@ -266,16 +280,27 @@ private const val CAPSULE="composer_capsule_color"
 private const val DEFAULT_CAPSULE="#BFC7D5"
 private fun argb(rgb:String)=((0xFF000000L or rgb.toLong(16)).toInt())
 private class Prefs:SharedPreferences {
- var quick=false;var corruptCapsuleType=false
+ var quick=false;var corruptCapsuleType=false;val booleans=mutableMapOf<String,Boolean>()
  val strings=mutableMapOf<String,String?>()
  val listeners=mutableListOf<SharedPreferences.OnSharedPreferenceChangeListener>()
  val reads=mutableListOf<String>()
- override fun getBoolean(key:String,defaultValue:Boolean):Boolean {check(key==WechatThemeOptions.KEY_CHAT_QUICK_BAR);return quick}
- override fun getString(key:String,defaultValue:String?):String? {reads+=key;if(key==CAPSULE&&corruptCapsuleType)throw ClassCastException("INERT_PREFERENCE_TYPE");return if(strings.containsKey(key))strings[key] else defaultValue}
+ override fun getBoolean(key:String,defaultValue:Boolean):Boolean {
+  if(key==WechatThemeOptions.KEY_CHAT_QUICK_BAR)return quick
+  if(key==ComposerHintOptions.KEY_ENABLED)return booleans[key]?:defaultValue
+  error("Unexpected boolean preference key")
+ }
+ override fun getString(key:String,defaultValue:String?):String? {
+  reads+=key
+  if(key==CAPSULE&&corruptCapsuleType)throw ClassCastException("INERT_PREFERENCE_TYPE")
+  return if(strings.containsKey(key))strings[key] else defaultValue
+ }
  override fun registerOnSharedPreferenceChangeListener(l:SharedPreferences.OnSharedPreferenceChangeListener){listeners+=l}
  override fun unregisterOnSharedPreferenceChangeListener(l:SharedPreferences.OnSharedPreferenceChangeListener){listeners.remove(l)}
  fun setQuickBar(value:Boolean){quick=value;listeners.toList().forEach{it.onSharedPreferenceChanged(this,WechatThemeOptions.KEY_CHAT_QUICK_BAR)}}
  fun setColor(value:String?){strings[CAPSULE]=value;listeners.toList().forEach{it.onSharedPreferenceChanged(this,CAPSULE)}}
+ fun setHintEnabled(value:Boolean){booleans[ComposerHintOptions.KEY_ENABLED]=value;listeners.toList().forEach{it.onSharedPreferenceChanged(this,ComposerHintOptions.KEY_ENABLED)}}
+ fun setHintText(value:String){strings[ComposerHintOptions.KEY_TEXT]=value;listeners.toList().forEach{it.onSharedPreferenceChanged(this,ComposerHintOptions.KEY_TEXT)}}
+ fun setHintColor(value:String){strings[ComposerHintOptions.KEY_COLOR]=value;listeners.toList().forEach{it.onSharedPreferenceChanged(this,ComposerHintOptions.KEY_COLOR)}}
 }
 private class Engine:X {
  val hooks=linkedMapOf<Method,X.Hooker>();val ids=mutableListOf<String>();var attempts=0;var failAt=0;var unhooks=0
@@ -423,18 +448,43 @@ private fun mainColorOptionChecks(){
   ok(!invalid.validated()&&invalid.normalized()==null,"actual options fail closed for invalid capsule $raw")
  }
 }
-fun main(){
-  mainColorOptionChecks()
+private fun mainComposerHintChecks(){
+  val defaults=ComposerHintOptions()
+  ok(defaults.text==ComposerHintOptions.DEFAULT_TEXT&&defaults.color==ComposerHintOptions.DEFAULT_COLOR,"composer hint defaults preserve the native prompt and capsule color")
+  ok(ComposerHintOptions.normalizeText("  按住说话  ")=="  按住说话  ","composer hint text preserves surrounding whitespace")
+  ok(ComposerHintOptions.normalizeText("\u0000") == null&&ComposerHintOptions.normalizeText(" ")==null,"composer hint rejects controls and blank text")
+  ok(ComposerHintOptions.normalizeText("x".repeat(49))==null,"composer hint enforces the 48-character limit")
+  val options=ComposerHintOptions("按住说话转文字","#ff123456").normalized()
+  ok(options==ComposerHintOptions("按住说话转文字","#123456"),"composer hint normalizes text and opaque HEX color")
+  val bundle=Bundle();ComposerHintOptions("按住说话","#123456").writeTo(bundle)
+  ok(ComposerHintOptions.fromBundle(bundle)==ComposerHintOptions("按住说话","#123456"),"composer hint Bundle round-trip preserves both fields")
+  val wrong=Bundle().apply{putInt(ComposerHintOptions.KEY_TEXT,7)}
+  ok(runCatching{ComposerHintOptions.fromBundle(wrong)}.exceptionOrNull() is IllegalArgumentException,"composer hint rejects non-string Bundle primitives")
+  val prefs=Prefs();prefs.strings[ComposerHintOptions.KEY_TEXT]="偏好提示";prefs.strings[ComposerHintOptions.KEY_COLOR]="#abcdef"
+  ok(ComposerHintOptions.fromPreferences(prefs)==ComposerHintOptions("偏好提示","#ABCDEF"),"composer hint reads and normalizes preference text/color")
+}
+ fun main(){
+   mainColorOptionChecks()
+   mainComposerHintChecks()
   val prefs=Prefs();val f=Fixture(prefs);val tree=Tree();val backgrounds=setupNative(tree)
   val nativeQ=addNativeOverlay(tree.footer.inputSurface);val nativeVoice=addNativeOverlay(tree.footer.voiceInput)
   val nativeQLayout=nativeLayout(tree.footer.inputSurface);val nativeVoiceLayout=nativeLayout(tree.footer.voiceInput)
   val nativeDraw=nativePredraw(tree.footer)
   val initialNativeState=NativeState(tree)
   val nativeQClick=tree.footer.inputSurface.click;val nativeVoiceClick=tree.footer.voiceInput.click
-  val nativeQTouch=tree.footer.inputSurface.touchListener;val nativeVoiceTouch=tree.footer.voiceInput.touchListener
-  val nativeEditOutline=tree.footer.inputSurface.outlineProvider;val nativeVoiceOutline=tree.footer.nativeVoiceOutline
-  f.attach(tree)
-  ok(tree.bars().isEmpty(),"capsule installs while chat quick-bar preference is disabled")
+   val nativeQTouch=tree.footer.inputSurface.touchListener;val nativeVoiceTouch=tree.footer.voiceInput.touchListener
+   val nativeEditOutline=tree.footer.inputSurface.outlineProvider;val nativeVoiceOutline=tree.footer.nativeVoiceOutline
+   val nativeHint=tree.footer.innerInput.hint;val nativeHintColors=tree.footer.innerInput.hintTextColors
+   f.attach(tree)
+   ok(tree.footer.innerInput.hint==nativeHint&&tree.footer.innerInput.hintTextColors===nativeHintColors,"custom composer prompt is disabled by default and leaves native editor state untouched")
+   prefs.setHintEnabled(true);Handler.drain()
+   ok(tree.footer.innerInput.hint==ComposerHintOptions.DEFAULT_TEXT&&tree.footer.innerInput.currentHintTextColor==0xffBFC7D5.toInt(),"enabled composer prompt applies default text and color to the inner native editor")
+   ok(tree.footer.input.hint==null,"composer prompt does not write the outer flex-edit wrapper")
+   prefs.setHintText("按住说话转文字");prefs.setHintColor("#123456");Handler.drain()
+   ok(tree.footer.innerInput.hint=="按住说话转文字"&&tree.footer.innerInput.currentHintTextColor==0xff123456.toInt(),"composer prompt text/color preferences update the live editor")
+   prefs.setHintEnabled(false);Handler.drain()
+   ok(tree.footer.innerInput.hint==nativeHint&&tree.footer.innerInput.hintTextColors===nativeHintColors,"disabling composer prompt restores the original native editor state")
+   ok(tree.bars().isEmpty(),"capsule installs while chat quick-bar preference is disabled")
   ok(tree.footer.inputSurface.outlineProvider===nativeEditOutline&&tree.footer.voiceInput.outlineProvider===nativeVoiceOutline,"no native outline substitution")
   ok(!tree.footer.inputSurface.clipToOutline&&!tree.footer.voiceInput.clipToOutline,"native editor and voice keep their clipping policy")
   ok(capsules(tree).size==2,"exact Q surface and native voice/+p get two strokes in common footer overlay")
@@ -784,6 +834,7 @@ def source_paths(label, target):
     names = [
         Path('xposed/ChatQuickBarRuntime.kt'),
         Path('config/ModuleColorOptions.kt'),
+        Path('config/ComposerHintOptions.kt'),
         Path('config/ModuleTheme.kt'),
         Path('config/ChatQuickActionOptions.kt'),
         Path('config/WechatThemeOptions.kt'),
@@ -797,7 +848,8 @@ def source_paths(label, target):
         paths = []
         for name in names:
             candidate = overlay_base / name
-            if name == Path('xposed/ChatQuickBarRuntime.kt') or name == Path('config/ModuleColorOptions.kt'):
+            if name in {Path('xposed/ChatQuickBarRuntime.kt'), Path('config/ModuleColorOptions.kt'),
+                        Path('config/ComposerHintOptions.kt')}:
                 if not candidate.is_file():
                     raise AssertionError('overlay target requires reviewed source: ' + str(candidate))
                 paths.append(candidate)

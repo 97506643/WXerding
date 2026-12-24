@@ -42,6 +42,7 @@ import com.luckycry.blackearstud.config.RecallStyleOptions
 import com.luckycry.blackearstud.config.MomentsOptions
 import com.luckycry.blackearstud.config.ModuleTheme
 import com.luckycry.blackearstud.config.ModuleColorOptions
+import com.luckycry.blackearstud.config.ComposerHintOptions
 import com.luckycry.blackearstud.config.WechatThemeOptions
 import com.luckycry.blackearstud.config.ChatQuickActionOptions
 import com.luckycry.blackearstud.config.WebMenuOptions
@@ -124,13 +125,14 @@ object HostSettingsScreen {
         HOME("黑耳钉"), PAYMENT("红包转账"), MODULE_LOGS("模块日志"),
         MODULE_ACCENT(ModuleColorForm.Field.ACCENT.title), SWITCH_TRACK(ModuleColorForm.Field.TRACK.title),
         COMPOSER_CAPSULE(ModuleColorForm.Field.COMPOSER_CAPSULE.title),
+        COMPOSER_HINT("转文字提示样式"),
         MOMENTS_TIME_COLOR("发布时间颜色"), MOMENTS("朋友圈"), MOMENTS_NOTIFY("朋友圈发布通知"), MOMENTS_RETENTION("朋友圈防撤回"), MOMENTS_FAKE("朋友圈伪集赞"), MOMENTS_SWIPE_MENU("朋友圈左滑菜单"), MOMENTS_ADS("去除朋友圈广告"), LOCAL_MESSAGE_EDIT("修改聊天记录"), CHAT("聊天"), OTHER("其他"), BEAUTY("美化"), GROUP("群聊"), CONTACTS("联系人"), PROFILE_ID("显示好友/群聊 ID"), OPEN_DETAILS("打开详情"), FRIEND_ADDED_TIME("展示添加好友时间"),
         ROUND_AVATAR("圆形头像"), WECHAT_THEME("微信主题"), THEME("主题"), GROUP_HISTORY("历史发言记录"), GROUP_MONITOR("群员监控"), INVITE_DETAILS("邀请详情"), MEMBER_TITLE("群员头衔"),
         CHAT_QUICK_ACTIONS("聊天快捷项"), CHAT_QUICK_ACTIONS_PERSONAL("个人聊天快捷项"), CHAT_QUICK_ACTIONS_GROUP("群聊快捷项"),
         ANTI_RECALL("消息防撤回"), MESSAGE_TIME("消息显示时间"), TIME_OPTIONS("时间显示样式"),
         DISABLE_PAT("禁止拍一拍"), AUTO_VOICE_TEXT("语音自动转文本"), AUTO_ORIGINAL_IMAGE("自动查看原图"), NO_TYPING_STATUS("不发送输入状态"), UNFOLD("阻止消息折叠"), FAKE_CAMERA("模拟相机扫码"), ARTICLE_ADS("屏蔽文章广告"), WEB_MENU("网页菜单排序"), GAMES("自定义骰子猜拳");
         fun parent() = when (this) {
-            ANTI_RECALL, MESSAGE_TIME, UNFOLD, DISABLE_PAT, LOCAL_MESSAGE_EDIT, AUTO_VOICE_TEXT, AUTO_ORIGINAL_IMAGE, NO_TYPING_STATUS, CHAT_QUICK_ACTIONS -> CHAT
+            ANTI_RECALL, MESSAGE_TIME, UNFOLD, DISABLE_PAT, LOCAL_MESSAGE_EDIT, AUTO_VOICE_TEXT, AUTO_ORIGINAL_IMAGE, NO_TYPING_STATUS, CHAT_QUICK_ACTIONS, COMPOSER_HINT -> CHAT
             CHAT_QUICK_ACTIONS_PERSONAL, CHAT_QUICK_ACTIONS_GROUP -> CHAT_QUICK_ACTIONS
             MODULE_ACCENT, SWITCH_TRACK -> HOME
             MODULE_LOGS -> HOME
@@ -174,7 +176,9 @@ object HostSettingsScreen {
         val groupQuickActions: String = ChatQuickActionOptions.encode(ChatQuickActionOptions.default(ChatQuickActionOptions.Kind.GROUP)),
         val momentsSwipeMenu: Boolean = false,
         val deleteConversationKeepHistory: Boolean = false,
-        val moduleNavGlass: Boolean = false
+        val moduleNavGlass: Boolean = false,
+        val composerHintEnabled: Boolean = false,
+        val composerHint: ComposerHintOptions = ComposerHintOptions()
     ) {
         companion object {
             fun read(bundle: Bundle) = State(
@@ -208,7 +212,9 @@ object HostSettingsScreen {
                     bundle.getString(ChatQuickActionOptions.KEY_GROUP))),
                 bundle.getBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, false),
                 bundle.getBoolean(HostSettingsStore.KEY_DELETE_CONVERSATION_KEEP_HISTORY, false),
-                bundle.getBoolean(ModuleColorOptions.KEY_NAV_GLASS, false))
+                bundle.getBoolean(ModuleColorOptions.KEY_NAV_GLASS, false),
+                bundle.getBoolean(ComposerHintOptions.KEY_ENABLED, false),
+                runCatching { ComposerHintOptions.fromBundle(bundle).normalized() }.getOrNull() ?: ComposerHintOptions())
         }
     }
 
@@ -240,6 +246,7 @@ object HostSettingsScreen {
         private var failureCode: String? = null
         private var migrationNotice: String? = null
         private var moduleColorDraft: ModuleColorForm.Draft? = null
+        private var composerHintDraft: ComposerHintForm.Draft? = null
         private var momentsTimeLightDraft: String? = null
         private var momentsTimeDarkDraft: String? = null
         private var chatQuickActionsDraft: ChatQuickActionOptions.Draft? = null
@@ -454,6 +461,7 @@ object HostSettingsScreen {
                 Page.MODULE_ACCENT -> colorEditor(ModuleColorForm.Field.ACCENT, state.colors.accent)
                 Page.SWITCH_TRACK -> colorEditor(ModuleColorForm.Field.TRACK, state.colors.track)
                 Page.COMPOSER_CAPSULE -> colorEditor(ModuleColorForm.Field.COMPOSER_CAPSULE, state.colors.composerCapsule)
+                Page.COMPOSER_HINT -> composerHintEditor()
                 Page.MOMENTS_TIME_COLOR -> momentsTimeColors()
                 Page.MOMENTS -> momentsSwitches()
                 Page.MOMENTS_NOTIFY -> momentsPage(MomentsForm.Section.NOTIFY, state.features.momentsNotify, FeatureOptions.KEY_MOMENTS_NOTIFY)
@@ -584,9 +592,9 @@ object HostSettingsScreen {
 
         private fun renderHome(activity: Activity, root: LinearLayout) {
             val navigation = homeNavigation ?: return
-            val categories = listOf(SettingsHome.Entry("联系人", "3 项功能", "CONTACTS"), SettingsHome.Entry("聊天", "10 项功能", "CHAT"), SettingsHome.Entry("群聊", "4 项功能", "GROUP"),
+            val categories = listOf(SettingsHome.Entry("联系人", "3 项功能", "CONTACTS"), SettingsHome.Entry("聊天", "11 项功能", "CHAT"), SettingsHome.Entry("群聊", "4 项功能", "GROUP"),
                 SettingsHome.Entry("朋友圈", "6 项功能", "MOMENTS"), SettingsHome.Entry("红包转账", "5 项功能", "PAYMENT"), SettingsHome.Entry("美化", "5 项功能", "BEAUTY"), SettingsHome.Entry("其他", "4 项功能", "OTHER"))
-            val features = listOf("阻止消息折叠" to Page.UNFOLD, "只删会话不删记录" to Page.CHAT, "消息防撤回" to Page.ANTI_RECALL,
+            val features = listOf("阻止消息折叠" to Page.UNFOLD, "只删会话不删记录" to Page.CHAT, "自定义转文字提示" to Page.COMPOSER_HINT, "消息防撤回" to Page.ANTI_RECALL,
                 "消息显示时间" to Page.MESSAGE_TIME, "禁止拍一拍" to Page.DISABLE_PAT, "修改聊天记录" to Page.LOCAL_MESSAGE_EDIT, "语音自动转文本" to Page.AUTO_VOICE_TEXT, "自动查看原图" to Page.AUTO_ORIGINAL_IMAGE, "不发送输入状态" to Page.NO_TYPING_STATUS, "聊天快捷项" to Page.CHAT_QUICK_ACTIONS,
                 "朋友圈发布通知" to Page.MOMENTS_NOTIFY, "朋友圈防撤回" to Page.MOMENTS_RETENTION, "朋友圈伪集赞" to Page.MOMENTS_FAKE, "朋友圈左滑菜单" to Page.MOMENTS_SWIPE_MENU, "去除朋友圈广告" to Page.MOMENTS_ADS, "自定义骰子猜拳" to Page.GAMES,
                 "模拟相机扫码" to Page.FAKE_CAMERA, "屏蔽文章广告" to Page.ARTICLE_ADS, "网页菜单排序" to Page.WEB_MENU, "复制链接置于最前" to Page.WEB_MENU, "网页外部应用栏京东置首" to Page.WEB_MENU, "用京东打开置于最前" to Page.WEB_MENU, "浏览器选择网格京东置首" to Page.WEB_MENU, "圆形头像" to Page.ROUND_AVATAR, "themeMuse 主题" to Page.THEME, "历史发言记录" to Page.GROUP_HISTORY, "群员监控" to Page.GROUP_MONITOR, "邀请详情" to Page.INVITE_DETAILS, "群员头衔" to Page.MEMBER_TITLE, "显示好友/群聊 ID" to Page.PROFILE_ID, "打开详情" to Page.OPEN_DETAILS, "展示添加好友时间" to Page.FRIEND_ADDED_TIME)
@@ -601,12 +609,12 @@ object HostSettingsScreen {
                     else Page.entries.firstOrNull { it.name == id }?.let(::navigate)
                 },
                 onTab = { index -> homeTab = index; render() },
-                accentOverride = accent, selectedOverride = selectedSurface, versionLabel = "1.0.5",
+                accentOverride = accent, selectedOverride = selectedSurface, versionLabel = "1.0.8",
                 bottomGlass = state.moduleNavGlass)
             when (homeTab) {
                 1 -> pluginPage()
                 2 -> {
-                    note("黑耳钉 1.0.5 · libxposed API 102\n微信 8.0.81 / 3240 / ARM64")
+                    note("黑耳钉 1.0.8 · libxposed API 102\n微信 8.0.80 / 8.0.81 · 3220 / ARM64")
                     note("设置直接保存在当前微信的数据目录，各分身独立，不需要连接模块 App。")
                     row("界面风格", if (styleSaving) "正在保存…" else uiStyle.label, styleEditable) { chooseUiStyle() }
                     row(Page.MODULE_ACCENT.title, state.colors.accent, editable) { navigate(Page.MODULE_ACCENT) }
@@ -1141,6 +1149,11 @@ object HostSettingsScreen {
                 "长按文字或引用消息修改本机展示，可恢复原文；不改对方消息或真实支付状态，保存前需确认。")
             featureSwitch(card, "语音自动转文本", state.features.autoVoiceText, FeatureOptions.KEY_AUTO_VOICE_TEXT,
                 "请求微信原生转文字，识别成功后在原生气泡下方展开；可能需要网络，不自动播放或转发，不会立即编造识别结果。")
+            featureSwitch(card, "自定义转文字提示", state.composerHintEnabled, ComposerHintOptions.KEY_ENABLED,
+                "开启后自定义底部输入框占位提示的文案和颜色；关闭时恢复微信原生提示。")
+            card.addView(navigationRow(Page.COMPOSER_HINT.title, "编辑“可按住 转文字”提示文案与文字颜色。", editable) {
+                navigate(Page.COMPOSER_HINT)
+            }, LinearLayout.LayoutParams(-1, -2))
             featureSwitch(card, "自动查看原图", state.features.autoOriginalImage, FeatureOptions.KEY_AUTO_ORIGINAL_IMAGE,
                 "打开聊天图片时请求可用原图，可能增加流量；不后台批量下载，不绕过微信权限或流量确认。")
              featureSwitch(card, "不发送输入状态", state.features.noTypingStatus, FeatureOptions.KEY_NO_TYPING_STATUS,
@@ -1152,6 +1165,17 @@ object HostSettingsScreen {
                 HostSettingsStore.KEY_DELETE_CONVERSATION_KEEP_HISTORY,
                 "长按会话点“删除该聊天”时只从聊天列表移除会话，保留本机聊天记录；可通过搜索找回，不会清空消息。")
             content?.addView(card, LinearLayout.LayoutParams(-1, -2))
+        }
+
+        private fun composerHintEditor() {
+            val activity = owner.get() ?: return
+            val root = content ?: return
+            val draft = composerHintDraft ?: ComposerHintForm.Draft(state.composerHint).also { composerHintDraft = it }
+            val currentPage = page
+            fun current() = !closed && editable && page == currentPage && composerHintDraft === draft
+            ComposerHintForm.build(activity, root, draft, editable, ink, secondary, accent, surface,
+                onSave = { if (current()) request("setComposerHintOptions", it) },
+                onCancel = { if (current()) { composerHintDraft = null; back() } })
         }
 
         private fun chatQuickActionEditor(kind: ChatQuickActionOptions.Kind) {
@@ -1738,10 +1762,12 @@ object HostSettingsScreen {
                 chatQuickActionsDraft = null; page = Page.CHAT_QUICK_ACTIONS
             }
             if (method == "setModuleColors" && reply.getBoolean("ok")) moduleColorDraft = null
+            if (method == "setComposerHintOptions" && reply.getBoolean("ok")) composerHintDraft = null
             render()
             if (saving && !reply.getBoolean("ok")) toast("保存失败：${failureCode ?: "LOCAL_WRITE_FAILED"}，原设置保持不变")
             else if (method == "setChatQuickActionOptions") toast("该类聊天快捷项已保存，另一类配置未更改")
             else if (method == "setModuleColors") toast("模块颜色已更新")
+            else if (method == "setComposerHintOptions") toast("转文字提示样式已保存")
             else if (method == "setMomentsTimeColors") { momentsTimeLightDraft = null; momentsTimeDarkDraft = null; toast("发布时间颜色已保存，请重启微信验证") }
             else if (method == "setModuleTheme") toast("主题色已更新")
             else if (saving) toast("已保存到当前微信，请重启微信验证")

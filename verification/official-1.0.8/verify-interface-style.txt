@@ -1,0 +1,6 @@
+JVM fakes + source wiring; no Android device, SDK, Gradle, network, or APK validation.
+[exit code: 0]
+PASS 1086 interface-style JVM assertions
+[exit code: 0]
+PASS 2186 source/tool/input checks; both engines, four UI sources
+LIMIT: Android layout/rasterization, complete Host session, lifecycle/process recreation and real disk failure are not executed.

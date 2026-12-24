@@ -1,6 +1,6 @@
 # 脚本插件（Hchat 风格）说明
 
-黑耳钉 1.0.5 的模块设置提供“插件”页，参考 [Hchat alt-entry](https://github.com/Hchat-dev/Hchat-alt-entry) 的脚本插件文件格式与调用方式，并复用其 MIT 许可的 BeanShell-Rust 解释器桥接与 `libbsh_rs.so`。当前是**真实执行脚本的精简运行时**，不是 Hchat 全部 API 的完整移植。
+黑耳钉 1.0.6 的模块设置提供“插件”页，参考 [Hchat alt-entry](https://github.com/Hchat-dev/Hchat-alt-entry) 的脚本插件文件格式与调用方式，并复用其 MIT 许可的 BeanShell-Rust 解释器桥接与 `libbsh_rs.so`。当前是**真实执行脚本的精简运行时**，不是 Hchat 全部 API 的完整移植。
 
 ## 安装目录与开关
 

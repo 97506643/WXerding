@@ -29,6 +29,7 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
             WebMenuOptions.KEY_JD_FIRST, WebMenuOptions.KEY_BROWSER_JD_FIRST, WebMenuOptions.KEY_COPY_FIRST,
             MomentsTimeOptions.KEY_ENABLED, MomentsOptions.KEY_FAKE_SWIPE_MENU,
             KEY_DELETE_CONVERSATION_KEEP_HISTORY,
+            ComposerHintOptions.KEY_ENABLED,
             ModuleColorOptions.KEY_NAV_GLASS)
     }
 
@@ -114,7 +115,8 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
                 it != ChatQuickActionOptions.KEY_GROUP && it != WebMenuOptions.KEY_COPY_FIRST &&
                 it != WebMenuOptions.KEY_BROWSER_JD_FIRST &&
                 it != ModuleColorOptions.KEY_COMPOSER_CAPSULE && it != RecallStyleOptions.KEY_NOTICE &&
-                it != KEY_DELETE_CONVERSATION_KEEP_HISTORY
+                it != KEY_DELETE_CONVERSATION_KEEP_HISTORY && it != ComposerHintOptions.KEY_ENABLED &&
+                it !in ComposerHintOptions.allowedKeys
         }
         val next = confirmed + missing + (MIGRATED to true)
         return if (commit(next)) {
@@ -221,6 +223,15 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
                 supplied.associateWith { key ->
                     ModuleColorOptions.normalizeColor(string(key)) ?: throw IllegalArgumentException("Invalid module color")
                 }
+            }
+            "setComposerHintOptions" -> {
+                require(arg == null && extras != null && extras.keySet() == ComposerHintOptions.allowedKeys) {
+                    "Invalid composer hint parameters"
+                }
+                val options = try { ComposerHintOptions.fromBundle(extras).normalized() }
+                    catch (_: IllegalArgumentException) { null }
+                    ?: throw IllegalArgumentException("Invalid composer hint options")
+                options.preferenceMap()
             }
             "setMomentsTimeColors" -> {
                 keys(MomentsTimeOptions.allowedColorKeys)
@@ -402,6 +413,21 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
         for (key in ModuleColorOptions.allowedKeys + MomentsTimeOptions.allowedColorKeys) {
             (values[key] as? String)?.let(ModuleColorOptions::normalizeColor)?.let { result[key] = it }
         }
+        val composerHintBundle = Bundle()
+        var composerHintValid = true
+        for (key in ComposerHintOptions.allowedKeys) {
+            if (!values.containsKey(key)) continue
+            when (val value = values[key]) {
+                is String -> composerHintBundle.putString(key, value)
+                else -> composerHintValid = false
+            }
+        }
+        val composerHint = if (composerHintValid) runCatching {
+            ComposerHintOptions.fromBundle(composerHintBundle).normalized()
+        }.getOrNull() else null
+        if (composerHint != null) {
+            composerHint.preferenceMap().filterKeys { it in values }.let(result::putAll)
+        }
         (values[ModuleTheme.KEY] as? String)?.takeIf(ModuleTheme::isValid)
             ?.let { result[ModuleTheme.KEY] = it }
         for (feature in PaymentPreferenceSchema.featureIds) {
@@ -440,6 +466,7 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
         putBoolean(WechatThemeOptions.KEY_LIQUID_BOTTOM_BAR, preferences.getBoolean(WechatThemeOptions.KEY_LIQUID_BOTTOM_BAR, false))
         putBoolean(WechatThemeOptions.KEY_LIQUID_REFRACTION, preferences.getBoolean(WechatThemeOptions.KEY_LIQUID_REFRACTION, false))
         putBoolean(WechatThemeOptions.KEY_CHAT_QUICK_BAR, preferences.getBoolean(WechatThemeOptions.KEY_CHAT_QUICK_BAR, false))
+        putBoolean(ComposerHintOptions.KEY_ENABLED, preferences.getBoolean(ComposerHintOptions.KEY_ENABLED, false))
         for (kind in ChatQuickActionOptions.Kind.entries) {
             val key = ChatQuickActionOptions.key(kind)
             val fallback = ChatQuickActionOptions.encode(ChatQuickActionOptions.default(kind))
@@ -450,6 +477,7 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
         putBoolean(WebMenuOptions.KEY_COPY_FIRST, WebMenuOptions.copyFirst(preferences))
         MomentsTimeOptions.writeTo(this, preferences)
         ModuleColorOptions.fromPreferences(preferences).writeTo(this)
+        ComposerHintOptions.fromPreferences(preferences).writeTo(this)
     }
 
     private inner class ConfirmedPreferences : SharedPreferences {

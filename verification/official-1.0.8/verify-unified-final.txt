@@ -1,0 +1,810 @@
+UNIFIED_CHECK deterministic-generation
+PASS generated source matches 310 locked engine sources
+UNIFIED_CHECK exact-effective-sources-and-identities
+PASS 1567 baseline/overlay locks, effective source and identity contracts; no device operations
+UNIFIED_CHECK themeclub-archive-package-resource-and-surfaces
+/opt/python/lib/python3.12/zipfile/__init__.py:1650: UserWarning: Duplicate name: 'info.json'
+  return self._open_to_write(zinfo, force_zip64=force_zip64)
+warning: duplicate source root: /tmp/blackear-theme-club-06bh382c/src/ClubThemeTest.kt
+overlays/v8080/app/src/main/java/com/luckycry/blackearstud/xposed/WechatThemeResourceRuntime.kt:142:47: warning: unnecessary safe call on a non-null receiver of type 'WechatThemeResourceRuntime.AvatarMutation'.
+        val original = if (stillOurs) previous?.original?.get() else current
+                                              ^^
+overlays/v8080/app/src/main/java/com/luckycry/blackearstud/xposed/WechatThemeResourceRuntime.kt:143:52: warning: unnecessary safe call on a non-null receiver of type 'WechatThemeResourceRuntime.AvatarMutation'.
+        val originalState = if (stillOurs) previous?.originalState else original?.constantState
+                                                   ^^
+overlays/v8080/app/src/main/java/com/luckycry/blackearstud/xposed/WechatThemeResourceRuntime.kt:145:43: warning: unnecessary safe call on a non-null receiver of type 'WechatThemeResourceRuntime.AvatarMutation'.
+        val tint = if (stillOurs) previous?.originalTint else view.imageTintList
+                                          ^^
+overlays/v8080/app/src/main/java/com/luckycry/blackearstud/xposed/WechatThemeResourceRuntime.kt:146:45: warning: unnecessary safe call on a non-null receiver of type 'WechatThemeResourceRuntime.AvatarMutation'.
+        val filter = if (stillOurs) previous?.originalFilter else view.colorFilter
+                                            ^^
+overlays/v8080/app/src/main/java/com/luckycry/blackearstud/xposed/WechatThemeResourceRuntime.kt:188:13: warning: expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.
+    private inline fun failed(stage: String, error: Throwable) {
+            ^^^^^^
+warning: duplicate source root: /tmp/blackear-theme-club-06bh382c/src/ClubThemeTest.kt
+overlays/v8081/app/src/main/java/com/luckycry/blackearstud/xposed/WechatThemeResourceRuntime.kt:140:47: warning: unnecessary safe call on a non-null receiver of type 'WechatThemeResourceRuntime.AvatarMutation'.
+        val original = if (stillOurs) previous?.original?.get() else current
+                                              ^^
+overlays/v8081/app/src/main/java/com/luckycry/blackearstud/xposed/WechatThemeResourceRuntime.kt:141:52: warning: unnecessary safe call on a non-null receiver of type 'WechatThemeResourceRuntime.AvatarMutation'.
+        val originalState = if (stillOurs) previous?.originalState else original?.constantState
+                                                   ^^
+overlays/v8081/app/src/main/java/com/luckycry/blackearstud/xposed/WechatThemeResourceRuntime.kt:143:43: warning: unnecessary safe call on a non-null receiver of type 'WechatThemeResourceRuntime.AvatarMutation'.
+        val tint = if (stillOurs) previous?.originalTint else view.imageTintList
+                                          ^^
+overlays/v8081/app/src/main/java/com/luckycry/blackearstud/xposed/WechatThemeResourceRuntime.kt:144:45: warning: unnecessary safe call on a non-null receiver of type 'WechatThemeResourceRuntime.AvatarMutation'.
+        val filter = if (stillOurs) previous?.originalFilter else view.colorFilter
+                                            ^^
+overlays/v8081/app/src/main/java/com/luckycry/blackearstud/xposed/WechatThemeResourceRuntime.kt:186:13: warning: expected performance impact from inlining is insignificant. Inlining works best for functions with parameters of function types.
+    private inline fun failed(stage: String, error: Throwable) {
+            ^^^^^^
+[v8080]
+PASS 720 ThemeClub archive/package/resource runtime assertions (JVM substitutes, not Android rendering)
+[v8081]
+PASS 720 ThemeClub archive/package/resource runtime assertions (JVM substitutes, not Android rendering)
+UNIFIED_CHECK exact-routing-and-bootstrap
+PASS compile: actual HostVersionRouting.kt + BlackEarStudModule.kt (Kotlin 2.4.20, JVM fakes)
+PASS routing: 1 cases
+PASS accepted lifecycle: 12 cases
+PASS optional legacy: 4 cases
+PASS rejected lifecycle: 32 cases
+PASS rejected architecture: 24 cases
+PASS rejected package/process: 34 cases
+PASS attach validation: 4 cases
+PASS SDK version code: 1 cases
+PASS original attach errors: 2 cases
+PASS partial engine failure: 4 cases
+PASS package metadata failure: 1 cases
+PASS hook registration retry: 8 cases
+PASS process isolation: 2 cases
+PASS concurrent callbacks: 1 cases
+PASS unified routing/bootstrap: 130 cases, 32855 assertions
+LIMIT: fake Android/libxposed and count-only engines; no feature hooks, Android/API linkage, APK install, phone, or network exercised.
+UNIFIED_CHECK retained-generated-runtime8
+PROJECTED v8080 verify-chat-direct-actions.py
+PASS 1196 actual direct-action bridge assertions; Android/native adapters/listeners are JVM substitutes only
+NOT VERIFIED: ART hooks, actual panel initialization/getView side effects, permissions, rendering, camera/media selection, file sending or real calls; no phone/WeChat/Gradle execution
+Compiled actual ChatQuickActions80 with direct-menu fixtures: /tmp/blackearstud-chat-direct-actions-j99_9f5y
+PROJECTED v8081 verify-chat-direct-actions.py
+PASS 1196 actual direct-action bridge assertions; Android/native adapters/listeners are JVM substitutes only
+NOT VERIFIED: ART hooks, actual panel initialization/getView side effects, permissions, rendering, camera/media selection, file sending or real calls; no phone/WeChat/Gradle execution
+Compiled actual ChatQuickActions80 with direct-menu fixtures: /tmp/blackearstud-chat-direct-actions-ais3qfxh
+PROJECTED v8080 verify-chat-quick-chip-ui.py
+app/src/main/java/com/luckycry/blackearstud/ui/ChatQuickActionChip.kt:52:51: warning: this declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+            @Suppress("DEPRECATION") override fun getOpacity() = PixelFormat.TRANSLUCENT
+                                                  ^^^^^^^^^^
+PASS 11722 actual chat-capsule/vector measurement-policy substitute assertions; not Android font/layout/render or host actions
+PASS actual capsule + vector sources compile against Android37 SDK
+PROJECTED v8081 verify-chat-quick-chip-ui.py
+app/src/main/java/com/luckycry/blackearstud/ui/ChatQuickActionChip.kt:52:51: warning: this declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+            @Suppress("DEPRECATION") override fun getOpacity() = PixelFormat.TRANSLUCENT
+                                                  ^^^^^^^^^^
+PASS 11722 actual chat-capsule/vector measurement-policy substitute assertions; not Android font/layout/render or host actions
+PASS actual capsule + vector sources compile against Android37 SDK
+PROJECTED v8080 verify-local-settings.py
+PASS 1511 real HostSettingsStore + ModuleTheme + WechatThemeOptions + FeatureOptions + GameEmojiRules JVM assertions (Android substitutes; not device/disk/LSPosed tests)
+Temporary JVM substitute test output: /tmp/blackearstud-local-settings-02xekgzu
+PROJECTED v8081 verify-local-settings.py
+PASS 1511 real HostSettingsStore + ModuleTheme + WechatThemeOptions + FeatureOptions + GameEmojiRules JVM assertions (Android substitutes; not device/disk/LSPosed tests)
+Temporary JVM substitute test output: /tmp/blackearstud-local-settings-1ez64nu0
+PROJECTED v8080 verify-chat-row.py
+Note: /tmp/blackearstud-chatrow-test-ldijp48t/src/android/view/View.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS 635 real ChatRowRuntime JVM assertions (decoded kh/native-time parameters; Android substitutes, not device rendering)
+PASS actual ChatRowRuntime compile against real Android SDK and API102 (not device execution)
+Temporary JVM substitute test output: /tmp/blackearstud-chatrow-test-ldijp48t
+PROJECTED v8081 verify-chat-row.py
+Note: /tmp/blackearstud-chatrow-test-cp53cfes/src/android/view/View.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS 635 real ChatRowRuntime JVM assertions (decoded kh/native-time parameters; Android substitutes, not device rendering)
+PASS actual ChatRowRuntime compile against real Android SDK and API102 (not device execution)
+Temporary JVM substitute test output: /tmp/blackearstud-chatrow-test-cp53cfes
+PROJECTED v8080 verify-chat-quick-runtime.py
+PASS 258 actual ChatQuickBarRuntime JVM assertions: direct no-dialog dispatch; native actions count-only
+PASS 7 auxiliary weak-ownership source contracts
+BOUNDARY: actual runtime/options compiled; Android lifecycle/view/dialog/Handler and libxposed are JVM fakes.
+BOUNDARY: native actions are count-only ChatQuickActions80 stub; not native adapter/permission integration.
+BOUNDARY: no device, WeChat, rendering/layout measurement, actual GC proof, message send or call; no Gradle.
+PROJECTED v8081 verify-chat-quick-runtime.py
+PASS 258 actual ChatQuickBarRuntime JVM assertions: direct no-dialog dispatch; native actions count-only
+PASS 7 auxiliary weak-ownership source contracts
+BOUNDARY: actual runtime/options compiled; Android lifecycle/view/dialog/Handler and libxposed are JVM fakes.
+BOUNDARY: native actions are count-only ChatQuickActions80 stub; not native adapter/permission integration.
+BOUNDARY: no device, WeChat, rendering/layout measurement, actual GC proof, message send or call; no Gradle.
+{
+  "passed": true,
+  "scope": "Exact generated production bytes; namespace-adjusted existing JVM test fixtures, no ART/device/business execution",
+  "suites": [
+    {
+      "engine": "v8080",
+      "suite": "verify-chat-direct-actions.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8081",
+      "suite": "verify-chat-direct-actions.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8080",
+      "suite": "verify-chat-quick-chip-ui.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8081",
+      "suite": "verify-chat-quick-chip-ui.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8080",
+      "suite": "verify-local-settings.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8081",
+      "suite": "verify-local-settings.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8080",
+      "suite": "verify-chat-row.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8081",
+      "suite": "verify-chat-row.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8080",
+      "suite": "verify-chat-quick-runtime.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8081",
+      "suite": "verify-chat-quick-runtime.py",
+      "exitCode": 0
+    }
+  ]
+}
+UNIFIED_CHECK baseline-native-view-negative
+Note: /tmp/blackear-rc34-monitor-links-wb50x7ks/v8080/src/android/text/SpannableString.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+VERIFY v8080 baseline exact-source JVM links
+DETECTED native nonTextView regression against immutable baseline (5 checks)
+PASS v8080 actual Android37/API102 compilation
+Note: /tmp/blackear-rc34-monitor-links-wb50x7ks/v8081/src/android/text/SpannableString.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+VERIFY v8081 baseline exact-source JVM links
+DETECTED native nonTextView regression against immutable baseline (5 checks)
+PASS v8081 actual Android37/API102 compilation
+{
+  "passed": true,
+  "scope": "Exact production Kotlin; JVM substitutes record inert Intents. No ART/real layout validation.",
+  "results": [
+    {
+      "host": "v8080",
+      "target": "baseline",
+      "sourceHashes": {
+        "engines/v8080/app/src/main/java/com/luckycry/blackearstud/core/GroupMonitorRules.kt": "30c63b98e76ecd45a7c937900317dc3a58234a6bad446fd075ecbc3cb594e2a3",
+        "engines/v8080/app/src/main/java/com/luckycry/blackearstud/xposed/GroupMonitorRuntime.kt": "2ab6f4fb28d7f3a2af92eec8bab376af88ce833cc107d6d6cbecf7242598fcc3"
+      },
+      "assertions": 5,
+      "actualSDK": "Android37/API102",
+      "nativeViewRegressionDetected": true
+    },
+    {
+      "host": "v8081",
+      "target": "baseline",
+      "sourceHashes": {
+        "engines/v8081/app/src/main/java/com/luckycry/blackearstud/core/GroupMonitorRules.kt": "30c63b98e76ecd45a7c937900317dc3a58234a6bad446fd075ecbc3cb594e2a3",
+        "engines/v8081/app/src/main/java/com/luckycry/blackearstud/xposed/GroupMonitorRuntime.kt": "5aea6d306c32deb1ae1f09b7ea65eafed3397a2b0c4b0f2fedc9cc2fcbd3d210"
+      },
+      "assertions": 5,
+      "actualSDK": "Android37/API102",
+      "nativeViewRegressionDetected": true
+    }
+  ]
+}
+UNIFIED_CHECK effective-native-view-monitor-links
+Note: /tmp/blackear-rc34-monitor-links-4qgplqr9/v8080/src/android/text/SpannableString.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+VERIFY v8080 generated exact-source JVM links
+/tmp/blackear-rc34-monitor-links-4qgplqr9/v8080/src/GroupMonitorRuntime.kt:564:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+PASS 271 focused actual Rules/Runtime link assertions; inert host substitutes only
+/tmp/blackear-rc34-monitor-links-4qgplqr9/v8080/src/GroupMonitorRuntime.kt:564:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+PASS v8080 actual Android37/API102 compilation
+Note: /tmp/blackear-rc34-monitor-links-4qgplqr9/v8081/src/android/text/SpannableString.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+VERIFY v8081 generated exact-source JVM links
+/tmp/blackear-rc34-monitor-links-4qgplqr9/v8081/src/GroupMonitorRuntime.kt:564:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+PASS 271 focused actual Rules/Runtime link assertions; inert host substitutes only
+/tmp/blackear-rc34-monitor-links-4qgplqr9/v8081/src/GroupMonitorRuntime.kt:564:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+PASS v8081 actual Android37/API102 compilation
+{
+  "passed": true,
+  "scope": "Exact production Kotlin; JVM substitutes record inert Intents. No ART/real layout validation.",
+  "results": [
+    {
+      "host": "v8080",
+      "target": "generated",
+      "sourceHashes": {
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/core/GroupMonitorRules.kt": "d58f2996a6e5c797d0adb465fe2dec781d0254e3e5157d89efd626579e7fdd87",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/xposed/GroupMonitorRuntime.kt": "9ea6cb3557cb6b52baf4a8f20c880392a5f87c4a89b06a27915f8765ed12be69"
+      },
+      "assertions": 271,
+      "actualSDK": "Android37/API102",
+      "nativeViewRegressionDetected": false
+    },
+    {
+      "host": "v8081",
+      "target": "generated",
+      "sourceHashes": {
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/core/GroupMonitorRules.kt": "59ba0a617ccb3c8f9f4bc0b05b76728d8e98be5f2d986db7fba437b775b6d1ff",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/xposed/GroupMonitorRuntime.kt": "1ebde675415bf840b2caed6f801f63e198cf79c49e16d4ee92bd1f46c2e926af"
+      },
+      "assertions": 271,
+      "actualSDK": "Android37/API102",
+      "nativeViewRegressionDetected": false
+    }
+  ]
+}
+UNIFIED_CHECK rc32-blank-first-draw-negative
+Note: /tmp/blackear-rc34-render-timing-aqo1gkg2/v8080/src/android/text/SpannableString.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+VERIFY v8080 overlay RC32 negative
+/tmp/blackear-rc34-render-timing-aqo1gkg2/v8080/src/GroupMonitorRuntime.kt:413:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+DETECTED RC32 blank-first-draw 6 assertions
+/tmp/blackear-rc34-render-timing-aqo1gkg2/v8080/src/GroupMonitorRuntime.kt:413:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+PASS v8080 actual Android37/API102 compilation
+Note: /tmp/blackear-rc34-render-timing-aqo1gkg2/v8081/src/android/text/SpannableString.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+VERIFY v8081 overlay RC32 negative
+/tmp/blackear-rc34-render-timing-aqo1gkg2/v8081/src/GroupMonitorRuntime.kt:413:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+DETECTED RC32 blank-first-draw 6 assertions
+/tmp/blackear-rc34-render-timing-aqo1gkg2/v8081/src/GroupMonitorRuntime.kt:413:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+PASS v8081 actual Android37/API102 compilation
+{
+  "passed": true,
+  "scope": "Exact production Rules/Runtime; queued JVM traversal/layout model. No ART/device rendering validation.",
+  "testHashes": {
+    "tests/verify-monitor-render-timing.py": "8b0eb971c4581c7abb5455d7edca7e5567c635ab93c103a36fa84cb4ac08e7ee",
+    "tests/group-monitor/RenderTimingTest.kt": "2850d23fc50251b5d49e6ad8b85e571069a5bd1dab8682fff3086ac6992ea5bd"
+  },
+  "results": [
+    {
+      "host": "v8080",
+      "target": "overlay",
+      "sourceHashes": {
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/tests/reference-rc32/overlays/v8080/app/src/main/java/com/luckycry/blackearstud/core/GroupMonitorRules.kt": "16e108e1fdb764fd9a4779ed7dd37d6c169a26c696f353ca380ad7bd6b52f677",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/tests/reference-rc32/overlays/v8080/app/src/main/java/com/luckycry/blackearstud/xposed/GroupMonitorRuntime.kt": "5a696a71e50b3d0dff2787ffe031db94d2dec2d0e1a098b9ea27cbe7cff3b4e2"
+      },
+      "assertions": 6,
+      "expectedRC32RegressionDetected": true,
+      "actualSDK": "Android37/API102",
+      "nativeMetadata": {
+        "available": true,
+        "path": "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/tests/group-monitor/native/8080-neat.smali",
+        "sha256": "576696a30d15825c7460c9598f1c9209e3b115420d81959d03ba1c9cd05f12f6",
+        "evidence": "SPANNABLE copies; e clears d and requests layout; draw skips null d; measure rebuilds d",
+        "limitation": "Native metadata only; layout behavior exercised by JVM model, not a real device"
+      }
+    },
+    {
+      "host": "v8081",
+      "target": "overlay",
+      "sourceHashes": {
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/tests/reference-rc32/overlays/v8081/app/src/main/java/com/luckycry/blackearstud/core/GroupMonitorRules.kt": "16e108e1fdb764fd9a4779ed7dd37d6c169a26c696f353ca380ad7bd6b52f677",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/tests/reference-rc32/overlays/v8081/app/src/main/java/com/luckycry/blackearstud/xposed/GroupMonitorRuntime.kt": "05bb5d9c3fabcc07b8461ba2f6124536d3a532b1197a43564d8a4c9bbeb995d7"
+      },
+      "assertions": 6,
+      "expectedRC32RegressionDetected": true,
+      "actualSDK": "Android37/API102",
+      "nativeMetadata": {
+        "available": true,
+        "path": "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/tests/group-monitor/native/8081-neat.smali",
+        "sha256": "ed3ee5680fe65c1ede4b8e39c1e1d05b46821cd4a4a55ab3a7a74a381d32c1b2",
+        "evidence": "SPANNABLE copies; e clears d and requests layout; draw skips null d; measure rebuilds d",
+        "limitation": "Native metadata only; layout behavior exercised by JVM model, not a real device"
+      }
+    }
+  ]
+}
+UNIFIED_CHECK traversal-safe-render-timing
+Note: /tmp/blackear-rc34-render-timing-p2nmlumb/v8080/src/android/text/SpannableString.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+VERIFY v8080 generated render timing
+/tmp/blackear-rc34-render-timing-p2nmlumb/v8080/src/GroupMonitorRuntime.kt:564:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+PASS 108 render timing assertions; queued JVM native-layout model, not Android rendering
+/tmp/blackear-rc34-render-timing-p2nmlumb/v8080/src/GroupMonitorRuntime.kt:564:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+PASS v8080 actual Android37/API102 compilation
+Note: /tmp/blackear-rc34-render-timing-p2nmlumb/v8081/src/android/text/SpannableString.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+VERIFY v8081 generated render timing
+/tmp/blackear-rc34-render-timing-p2nmlumb/v8081/src/GroupMonitorRuntime.kt:564:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+PASS 108 render timing assertions; queued JVM native-layout model, not Android rendering
+/tmp/blackear-rc34-render-timing-p2nmlumb/v8081/src/GroupMonitorRuntime.kt:564:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+PASS v8081 actual Android37/API102 compilation
+{
+  "passed": true,
+  "scope": "Exact production Rules/Runtime; queued JVM traversal/layout model. No ART/device rendering validation.",
+  "testHashes": {
+    "tests/verify-monitor-render-timing.py": "8b0eb971c4581c7abb5455d7edca7e5567c635ab93c103a36fa84cb4ac08e7ee",
+    "tests/group-monitor/RenderTimingTest.kt": "2850d23fc50251b5d49e6ad8b85e571069a5bd1dab8682fff3086ac6992ea5bd"
+  },
+  "results": [
+    {
+      "host": "v8080",
+      "target": "generated",
+      "sourceHashes": {
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/core/GroupMonitorRules.kt": "d58f2996a6e5c797d0adb465fe2dec781d0254e3e5157d89efd626579e7fdd87",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/xposed/GroupMonitorRuntime.kt": "9ea6cb3557cb6b52baf4a8f20c880392a5f87c4a89b06a27915f8765ed12be69"
+      },
+      "assertions": 108,
+      "expectedRC32RegressionDetected": false,
+      "actualSDK": "Android37/API102",
+      "nativeMetadata": {
+        "available": true,
+        "path": "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/tests/group-monitor/native/8080-neat.smali",
+        "sha256": "576696a30d15825c7460c9598f1c9209e3b115420d81959d03ba1c9cd05f12f6",
+        "evidence": "SPANNABLE copies; e clears d and requests layout; draw skips null d; measure rebuilds d",
+        "limitation": "Native metadata only; layout behavior exercised by JVM model, not a real device"
+      }
+    },
+    {
+      "host": "v8081",
+      "target": "generated",
+      "sourceHashes": {
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/core/GroupMonitorRules.kt": "59ba0a617ccb3c8f9f4bc0b05b76728d8e98be5f2d986db7fba437b775b6d1ff",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/xposed/GroupMonitorRuntime.kt": "1ebde675415bf840b2caed6f801f63e198cf79c49e16d4ee92bd1f46c2e926af"
+      },
+      "assertions": 108,
+      "expectedRC32RegressionDetected": false,
+      "actualSDK": "Android37/API102",
+      "nativeMetadata": {
+        "available": true,
+        "path": "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/tests/group-monitor/native/8081-neat.smali",
+        "sha256": "ed3ee5680fe65c1ede4b8e39c1e1d05b46821cd4a4a55ab3a7a74a381d32c1b2",
+        "evidence": "SPANNABLE copies; e clears d and requests layout; draw skips null d; measure rebuilds d",
+        "limitation": "Native metadata only; layout behavior exercised by JVM model, not a real device"
+      }
+    }
+  ]
+}
+UNIFIED_CHECK independent-browser-grid-switch
+VERIFY v8080 generated actual effective browser switch sources
+PASS 19 color checks: single-key saves, notifications, restart, failure, legacy and full updates
+PASS 1095 actual config/store + complete State + independent installer JVM assertions
+VERIFY v8081 generated actual effective browser switch sources
+PASS 19 color checks: single-key saves, notifications, restart, failure, legacy and full updates
+PASS 1095 actual config/store + complete State + independent installer JVM assertions
+PASS browser switch: generated v8080, v8081 (JVM substitutes; no device actions)
+UNIFIED_CHECK nickname-priority-and-both-notice-formats
+Note: /tmp/blackear-rc34-monitor-nicknames-vn_1q_0n/v8080/src/android/text/SpannableString.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+VERIFY v8080 generated nickname Rules/runtime with inert contact cursor
+/tmp/blackear-rc34-monitor-nicknames-vn_1q_0n/v8080/src/GroupMonitorRuntime.kt:564:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+PASS 428 monitor nickname Rules/runtime assertions
+/tmp/blackear-rc34-monitor-nicknames-vn_1q_0n/v8080/src/GroupMonitorRuntime.kt:564:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+Note: /tmp/blackear-rc34-monitor-nicknames-vn_1q_0n/v8081/src/android/text/SpannableString.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+VERIFY v8081 generated nickname Rules/runtime with inert contact cursor
+/tmp/blackear-rc34-monitor-nicknames-vn_1q_0n/v8081/src/GroupMonitorRuntime.kt:564:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+PASS 428 monitor nickname Rules/runtime assertions
+/tmp/blackear-rc34-monitor-nicknames-vn_1q_0n/v8081/src/GroupMonitorRuntime.kt:564:38: warning: this class is not recommended for use in Kotlin. Use 'kotlin.Boolean' instead.
+            java.lang.Boolean::class.java).apply { check(returnType === Void.TYPE); isAccessible = true }
+                                     ^^^^
+{
+  "passed": true,
+  "scope": "Exact production Rules/runtime; queued JVM host substitute. No ART/device, database or network validation.",
+  "testHashes": {
+    "tests/verify-monitor-nicknames.py": "97d1a13e33edb8d6c1bb0aa0e902d9a2517e1e18dabf420dde54b18a07ec5f61",
+    "tests/group-monitor/NicknameTest.kt": "93dfe84873cb8e2d47c99243b841e9ad85a5bc8157f7b32802a102121ca3a883"
+  },
+  "results": [
+    {
+      "host": "v8080",
+      "target": "generated",
+      "sourceHashes": {
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/core/GroupMonitorRules.kt": "d58f2996a6e5c797d0adb465fe2dec781d0254e3e5157d89efd626579e7fdd87",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8080/xposed/GroupMonitorRuntime.kt": "9ea6cb3557cb6b52baf4a8f20c880392a5f87c4a89b06a27915f8765ed12be69"
+      },
+      "assertions": 428,
+      "actualSDK": "Android37/API102",
+      "contactRows": "inert JVM substitute; no actual DB/host access"
+    },
+    {
+      "host": "v8081",
+      "target": "generated",
+      "sourceHashes": {
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/core/GroupMonitorRules.kt": "59ba0a617ccb3c8f9f4bc0b05b76728d8e98be5f2d986db7fba437b775b6d1ff",
+        "app/build/generated/source/engines/com/luckycry/blackearstud/v8081/xposed/GroupMonitorRuntime.kt": "1ebde675415bf840b2caed6f801f63e198cf79c49e16d4ee92bd1f46c2e926af"
+      },
+      "assertions": 428,
+      "actualSDK": "Android37/API102",
+      "contactRows": "inert JVM substitute; no actual DB/host access"
+    }
+  ]
+}
+UNIFIED_CHECK composer-capsule-stroke-and-color
+VERIFY v8080 generated composer capsule JVM fakes
+PASS 266 composer capsule JVM assertions
+PASS v8080 composer capsule JVM + actual Android37/API102 compilation
+VERIFY v8081 generated composer capsule JVM fakes
+PASS 266 composer capsule JVM assertions
+PASS v8081 composer capsule JVM + actual Android37/API102 compilation
+{
+  "passed": true,
+  "scope": "Exact runtime and ModuleColorOptions sources; JVM-only Android/view/overlay/layout/API substitutes, plus Android37/API102 signature compilation. No device, rendering, WeChat, or business execution.",
+  "results": [
+    {
+      "host": "v8080",
+      "target": "generated",
+      "sourceHashes": {
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/xposed/ChatQuickBarRuntime.kt": "de8ddffe3ebecea63fb36bcbe59bf3fda42e430675bef14a50e000d91a2747f1",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ModuleColorOptions.kt": "40c459161c3102ca470b1fd1996e8486a656e8ebd9d01c385e88dec5642ff13d",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ComposerHintOptions.kt": "18180ceb7bc64e861543b65d2941229392d12e89458b781183381fb6800cb012",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ModuleTheme.kt": "faafb275af1e97361af130bb2d99bdcf65a092f7b527540de8a11161adeb04d9",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/ChatQuickActionOptions.kt": "501156561963070adfd47e9dc2275de4336c1dccb022489a07ae1405ebf8e1e1",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8080/config/WechatThemeOptions.kt": "40b774672145a49da7c530e1ee1127889a30b7d7e22b8e48b39f0988442da6db"
+      },
+      "assertions": 266,
+      "jvmAssertions": 266,
+      "actualSdk": "Android37/API102",
+      "productionBytesUnchanged": true
+    },
+    {
+      "host": "v8081",
+      "target": "generated",
+      "sourceHashes": {
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/xposed/ChatQuickBarRuntime.kt": "255568ac81286e6878d126b403547e5adac8e08056f549465fcbb44a58b564d3",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ModuleColorOptions.kt": "8a0821cd5bf521e09f7dcbce9c0719dfa7f13919da1f8ab1cc7e107690f399de",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ComposerHintOptions.kt": "fbe32709a658857b9f0934df6bb15be1fb3550d5bff5fad266089516b24d77f9",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ModuleTheme.kt": "d7fe9fc6cc423f98d18f0269d80195b5f162ec2dba8b10f6b0aae9063c08a460",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/ChatQuickActionOptions.kt": "eb3b24cb7e443e9279b15b9cf509a67c10d124e052b7d4287adeff902ec33d81",
+        "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/generated/source/engines/com/luckycry/blackearstud/v8081/config/WechatThemeOptions.kt": "b91c0fc9feb99cecadcc1f64ce6bf6e5333b57f4904f7023583e85aaeaaf8aba"
+      },
+      "assertions": 266,
+      "jvmAssertions": 266,
+      "actualSdk": "Android37/API102",
+      "productionBytesUnchanged": true
+    }
+  ]
+}
+UNIFIED_CHECK custom-recall-prompt-and-style-persistence
+VERIFY v8080 recall-prompt overlay source and JVM fixtures
+PASS 64 recall prompt JVM assertions
+PASS v8080 custom recall prompt (25 source checks, 64 JVM assertions)
+VERIFY v8081 recall-prompt overlay source and JVM fixtures
+PASS 64 recall prompt JVM assertions
+PASS v8081 custom recall prompt (25 source checks, 64 JVM assertions)
+{
+  "passed": true,
+  "scope": "Exact RecallStyleOptions source compiled and exercised on JVM Bundle/SharedPreferences fakes; both UI, HostSettingsStore and ChatRowRuntime overlays read-only contract checked. No device, WeChat, rendering, Gradle or real settings write.",
+  "fixtureFile": "tests/recall-prompt/cases.json",
+  "results": [
+    {
+      "host": "v8080",
+      "sourceHashes": {
+        "options": "ea91031457e270af1d79457615b51cfaa6d4b999c0b09cddd3de33ee24f134d8",
+        "form": "1a42fe8619dbec58946d81c0ebafde8a2f52666bfba0aedd94a82ea125371178",
+        "runtime": "378a5ad83423667c290a3060f7aec314b3c7eff5bb663253f5da34b4b216abdb",
+        "store": "e95aaa4c49f320d94e5b8b535a11ef835166a28b763c5e8228891ce5d5322e24"
+      },
+      "staticChecks": 25,
+      "jvmAssertions": 64,
+      "productionBytesUnchanged": true
+    },
+    {
+      "host": "v8081",
+      "sourceHashes": {
+        "options": "ea91031457e270af1d79457615b51cfaa6d4b999c0b09cddd3de33ee24f134d8",
+        "form": "1a42fe8619dbec58946d81c0ebafde8a2f52666bfba0aedd94a82ea125371178",
+        "runtime": "389461e60ca613720c785c5c85286f180efdf9c6dffa55ff67115cd8816b2b3f",
+        "store": "8352dfc4649d730350df7a4d41cb17967e862665225df09baa797a02ac7ec6de"
+      },
+      "staticChecks": 25,
+      "jvmAssertions": 64,
+      "productionBytesUnchanged": true
+    }
+  ]
+}
+UNIFIED_CHECK complete-apk-and-signature
+{
+  "ok": true,
+  "apk": "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/outputs/apk/debug/app-debug.apk",
+  "zipValid": true,
+  "signatureVerified": true,
+  "apiClassDefinitionCheck": "class_def table parsed; framework API classes must not be bundled",
+  "runtimeVerified": false,
+  "bytes": 7431417,
+  "sha256": "9ea2f8347f250f5a0c3fb66410310fd664cd495e2f26b1a243bc6367ca07651a",
+  "metadata": {
+    "javaEntries": [
+      "com.luckycry.blackearstud.xposed.BlackEarStudModule"
+    ],
+    "scope": [
+      "com.tencent.mm"
+    ],
+    "moduleProperties": {
+      "minApiVersion": "102",
+      "targetApiVersion": "102",
+      "staticScope": "true",
+      "autoHotReload": "false"
+    },
+    "entryClassPresent": true,
+    "serviceProviderClassPresent": false,
+    "settingsBridgeProviderClassPresent": false,
+    "frameworkApiClassesBundled": false,
+    "classDefinitionCount": 6710
+  },
+  "dexCount": 12,
+  "dex": [
+    {
+      "name": "classes.dex",
+      "version": "038",
+      "bytes": 4871860,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes10.dex",
+      "version": "038",
+      "bytes": 47808,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes11.dex",
+      "version": "038",
+      "bytes": 863820,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes12.dex",
+      "version": "038",
+      "bytes": 119660,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes2.dex",
+      "version": "038",
+      "bytes": 1660,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes3.dex",
+      "version": "038",
+      "bytes": 1012584,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes4.dex",
+      "version": "038",
+      "bytes": 136192,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes5.dex",
+      "version": "038",
+      "bytes": 925696,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes6.dex",
+      "version": "038",
+      "bytes": 14148,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes7.dex",
+      "version": "038",
+      "bytes": 945128,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes8.dex",
+      "version": "038",
+      "bytes": 2711700,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    },
+    {
+      "name": "classes9.dex",
+      "version": "038",
+      "bytes": 165176,
+      "headerSize": 112,
+      "checksumValid": true,
+      "sha1Valid": true
+    }
+  ],
+  "badgingTool": {
+    "command": [
+      "/usr/bin/aapt2",
+      "dump",
+      "badging",
+      "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/outputs/apk/debug/app-debug.apk"
+    ],
+    "exitCode": 0,
+    "stdout": "package: name='com.luckycry.blackearstud' versionCode='73' versionName='1.0.8' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'\nsdkVersion:'26'\ntargetSdkVersion:'35'\napplication-label:'黑耳钉'\napplication-icon-160:'res/drawable/ic_launcher.xml'\napplication: label='黑耳钉' icon='res/drawable/ic_launcher.xml'\napplication-debuggable\nfeature-group: label=''\n  uses-feature: name='android.hardware.faketouch'\n  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'\nsupports-screens: 'small' 'normal' 'large' 'xlarge'\nsupports-any-density: 'true'\nlocales: '--_--'\ndensities: '160'\nnative-code: 'arm64-v8a'\n",
+    "stderr": ""
+  },
+  "packageName": "com.luckycry.blackearstud",
+  "versionName": "1.0.8",
+  "versionCode": 73,
+  "minSdk": 26,
+  "targetSdk": 35,
+  "launcherActivity": null,
+  "signatureTool": {
+    "command": [
+      "/root/workspace/blackearstud-build-env/jdk-21/bin/java",
+      "-jar",
+      "/root/workspace/blackearstud-build-env/android-sdk/build-tools/37.0.0/lib/apksigner.jar",
+      "verify",
+      "--verbose",
+      "--print-certs",
+      "--min-sdk-version",
+      "26",
+      "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/outputs/apk/debug/app-debug.apk"
+    ],
+    "exitCode": 0,
+    "stdout": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v3.2 scheme (APK Signature Scheme v3.2): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1\nV2 Signer: certificate DN: C=US, O=Android, CN=Android Debug\nV2 Signer: certificate SHA-256 digest: c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06\nV2 Signer: certificate SHA-1 digest: 7d96c56ff59c6c416bbcdb15f623c7273dcffcd4\nV2 Signer: certificate MD5 digest: 729482045bd87fff2073003e92331372\nV2 Signer: key algorithm: RSA\nV2 Signer: key size (bits): 2048\nV2 Signer: public key SHA-256 digest: 01e6374ca99c78485845ae4d4f6a45d94eee5e1821145d0181430c8f33038327\nV2 Signer: public key SHA-1 digest: d2a5f82f7def37486ed4eea723918a737ec6c7e7\nV2 Signer: public key MD5 digest: f40a2ef27a826f80670db6c3d7ea9e06\n",
+    "stderr": ""
+  },
+  "signerCertificateSha256": [
+    "c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06"
+  ],
+  "expectedSignerCertificateSha256": "c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06"
+}
+UNIFIED_CHECK all-engine-classes-and-native-row-assets
+PASS 7095 unified APK class/isolation/entry-payload checks; main classes 6710
+{
+  "version": "1.0.8",
+  "versionCode": 73,
+  "apk": "/root/workspace/theme-port-v15/source/BlackEarStud-0.6.13-rc35/app/build/outputs/apk/debug/app-debug.apk",
+  "apkSha256": "9ea2f8347f250f5a0c3fb66410310fd664cd495e2f26b1a243bc6367ca07651a",
+  "passed": true,
+  "checks": [
+    {
+      "name": "deterministic-generation",
+      "exitCode": 0
+    },
+    {
+      "name": "exact-effective-sources-and-identities",
+      "exitCode": 0
+    },
+    {
+      "name": "themeclub-archive-package-resource-and-surfaces",
+      "exitCode": 0
+    },
+    {
+      "name": "exact-routing-and-bootstrap",
+      "exitCode": 0
+    },
+    {
+      "name": "retained-generated-runtime8",
+      "exitCode": 0
+    },
+    {
+      "name": "baseline-native-view-negative",
+      "exitCode": 0
+    },
+    {
+      "name": "effective-native-view-monitor-links",
+      "exitCode": 0
+    },
+    {
+      "name": "rc32-blank-first-draw-negative",
+      "exitCode": 0
+    },
+    {
+      "name": "traversal-safe-render-timing",
+      "exitCode": 0
+    },
+    {
+      "name": "independent-browser-grid-switch",
+      "exitCode": 0
+    },
+    {
+      "name": "nickname-priority-and-both-notice-formats",
+      "exitCode": 0
+    },
+    {
+      "name": "composer-capsule-stroke-and-color",
+      "exitCode": 0
+    },
+    {
+      "name": "custom-recall-prompt-and-style-persistence",
+      "exitCode": 0
+    },
+    {
+      "name": "complete-apk-and-signature",
+      "exitCode": 0
+    },
+    {
+      "name": "all-engine-classes-and-native-row-assets",
+      "exitCode": 0
+    }
+  ],
+  "productionInputs": 414,
+  "productionUnchanged": true,
+  "skippedChecks": [
+    {
+      "name": "both-host-native-monitor-abi",
+      "reason": "Skipped because --skip-host-native-sample-checks was used: the exact pinned WeChat 8.0.80 host APK sample is unavailable in this workspace."
+    },
+    {
+      "name": "both-host-existing-database-nickname-abi",
+      "reason": "Skipped because --skip-host-native-sample-checks was used: the exact pinned WeChat 8.0.80 host APK sample is unavailable in this workspace."
+    }
+  ],
+  "expectedSignerSha256": "c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06",
+  "historicalUnchangedBaselineSuites": 85,
+  "generatedRuntimeSuites": 10,
+  "themeClubAssertionsByHost": {
+    "v8080": 720,
+    "v8081": 720
+  },
+  "themeClubAssertions": 1440,
+  "effectiveMonitorHosts": 2,
+  "effectiveMonitorAssertions": 542,
+  "renderTimingAssertions": 216,
+  "nicknamePriorityAssertions": 856,
+  "composerCapsuleAssertions": 532,
+  "customRecallPromptAssertions": 128,
+  "customRecallPromptHosts": 2,
+  "oldRenderRegressionDetectedHosts": 2,
+  "browserSettingHosts": 2,
+  "routingNamedCases": 130,
+  "routingAssertions": 32855,
+  "deviceVerified": false,
+  "actualHostOperations": false
+}

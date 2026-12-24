@@ -7,6 +7,7 @@ import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
@@ -25,7 +26,9 @@ import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
+import com.luckycry.blackearstud.config.ComposerHintOptions
 import com.luckycry.blackearstud.config.WechatThemeOptions
 import com.luckycry.blackearstud.ui.ChatQuickActionChip
 import io.github.libxposed.api.XposedInterface
@@ -99,6 +102,17 @@ internal class ChatQuickBarRuntime(
     private val observed=WeakHashMap<View,Boolean>()
     private val bindings=WeakHashMap<View,Binding>()
     private val composerStrokes=WeakHashMap<View,List<CapsuleStroke>>()
+    private val composerHintWatchers=WeakHashMap<View,ViewTreeObserver.OnPreDrawListener>()
+    private class ComposerHintState(
+        val footer:WeakReference<View>,
+        val target:WeakReference<TextView>,
+        var nativeText:String,
+        var nativeColors:ColorStateList
+    ){
+        var appliedText:String?=null
+        var appliedColor:Int?=null
+    }
+    private val composerHints=WeakHashMap<TextView,ComposerHintState>()
     private val warnings=HashSet<String>()
     private lateinit var footerType:Class<*>
     private lateinit var parentType:Class<*>
@@ -108,6 +122,7 @@ internal class ChatQuickBarRuntime(
     private lateinit var sendInputType:Class<*>
     private lateinit var sendInputGetter:Method
     private lateinit var sendInputView:Method
+    private lateinit var sendInputTextView:Method
     private lateinit var voiceInputGetter:Method
     private lateinit var actions:ChatQuickActions80
     private var generation=0L
@@ -116,6 +131,9 @@ internal class ChatQuickBarRuntime(
     private val settings=SharedPreferences.OnSharedPreferenceChangeListener { _,key->
         if(key==null||key==CAPSULE_COLOR_KEY)main.post{
             safe("capsule_settings"){for(footer in observed.keys.toList())applyComposerCapsule(footer)}
+        }
+        if(key==null||key==ComposerHintOptions.KEY_ENABLED||key==ComposerHintOptions.KEY_TEXT||key==ComposerHintOptions.KEY_COLOR)main.post{
+            safe("composer_hint_settings"){for(footer in observed.keys.toList())applyComposerHint(footer)}
         }
         if(key==null||key==WechatThemeOptions.KEY_CHAT_QUICK_BAR||
             key==ChatQuickActionOptions.KEY_PERSONAL||key==ChatQuickActionOptions.KEY_GROUP)main.post{
@@ -146,6 +164,7 @@ internal class ChatQuickBarRuntime(
             sendInputType=loader.loadClass("lz5.i")
             sendInputGetter=footerType.getDeclaredMethod("getToSendEt").apply { check(returnType===sendInputType&&!Modifier.isStatic(modifiers));isAccessible=true }
             sendInputView=sendInputType.getDeclaredMethod("p").apply { check(returnType===View::class.java&&!Modifier.isStatic(modifiers));isAccessible=true }
+            sendInputTextView=sendInputType.getDeclaredMethod("i").apply { check(returnType===View::class.java&&!Modifier.isStatic(modifiers));isAccessible=true }
             voiceInputGetter=footerType.getDeclaredMethod("getVoiceRcdBtn").apply { check(returnType===View::class.java&&!Modifier.isStatic(modifiers));isAccessible=true }
             parentType=loader.loadClass("com.tencent.mm.pluginsdk.ui.chat.ChattingScrollLayout")
             rootType=loader.loadClass("com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout")
@@ -162,6 +181,8 @@ internal class ChatQuickBarRuntime(
                         clear(footer)
                         if(name=="onDetachedFromWindow"){
                             restoreComposerCapsule(footer)
+                            restoreComposerHint(footer)
+                            stopComposerHintWatcher(footer)
                             observed.remove(footer)
                         }
                     }
@@ -169,6 +190,7 @@ internal class ChatQuickBarRuntime(
                     if(mainThread()&&footer!=null&&name!="onDetachedFromWindow")safe("bind_after"){
                         if(footer.isAttachedToWindow){
                             applyComposerCapsule(footer) // Draw-only color stroke, independent of the chat quick-action bar.
+                            applyComposerHint(footer)
                             observed[footer]=true;bind(footer)
                         }
                     }
@@ -184,6 +206,9 @@ internal class ChatQuickBarRuntime(
             handles.asReversed().forEach{runCatching{it.unhook()}}
             for(footer in bindings.keys.toList())clear(footer)
             for(footer in composerStrokes.keys.toList())restoreComposerCapsule(footer)
+            for(state in composerHints.values.toList())restoreComposerHintState(state)
+            for(footer in composerHintWatchers.keys.toList())stopComposerHintWatcher(footer)
+            composerHints.clear()
             observed.clear();failure("install",error)
         }
     }
@@ -271,6 +296,74 @@ internal class ChatQuickBarRuntime(
         val voice=runCatching{voiceInputGetter.invoke(footer) as? View}.getOrNull()
         if(voice?.id==VOICE_INPUT_ID&&inputInside(footer,voice))targets.add(voice)
         return targets
+    }
+    /** The visible prompt belongs to the native editor, not the hold-to-record button. */
+    private fun composerEditor(footer:View):TextView?{
+        if(parent(footer)==null)return null
+        val wrapper=runCatching{sendInputGetter.invoke(footer)}.getOrNull()?:return null
+        if(!sendInputType.isInstance(wrapper))return null
+        val inner=runCatching{sendInputTextView.invoke(wrapper) as? View}.getOrNull()?:return null
+        val edit=inner as? TextView?:return null
+        return edit.takeIf{inputInside(footer,edit)}
+    }
+    private fun ensureComposerHintWatcher(footer:View){
+        if(composerHintWatchers.containsKey(footer))return
+        val observer=footer.viewTreeObserver
+        if(!observer.isAlive)return
+        val weakFooter=WeakReference(footer)
+        val listener=ViewTreeObserver.OnPreDrawListener{
+            safe("composer_hint_predraw"){
+                val live=weakFooter.get()
+                if(live!=null&&observed.containsKey(live))applyComposerHint(live)
+            }
+            true
+        }
+        val added=runCatching{observer.addOnPreDrawListener(listener);true}.getOrDefault(false)
+        if(added)composerHintWatchers[footer]=listener
+    }
+    private fun stopComposerHintWatcher(footer:View){
+        val listener=composerHintWatchers.remove(footer)?:return
+        runCatching{footer.viewTreeObserver.removeOnPreDrawListener(listener)}
+    }
+    private fun restoreComposerHintState(state:ComposerHintState){
+        val target=state.target.get()?:return
+        val appliedText=state.appliedText
+        if(appliedText!=null&&target.hint?.toString()==appliedText)target.hint=state.nativeText
+        val appliedColor=state.appliedColor
+        if(appliedColor!=null&&target.currentHintTextColor==appliedColor)target.setHintTextColor(state.nativeColors)
+        state.appliedText=null;state.appliedColor=null
+    }
+    private fun restoreComposerHint(footer:View){
+        for((target,state) in composerHints.entries.toList()){
+            if(state.footer.get()!==footer)continue
+            restoreComposerHintState(state)
+            composerHints.remove(target)
+        }
+    }
+    private fun applyComposerHint(footer:View){
+        try{
+            val enabled=prefs.getBoolean(ComposerHintOptions.KEY_ENABLED,false)
+            if(!enabled){
+                stopComposerHintWatcher(footer)
+                if(composerHints.values.any{it.footer.get()===footer})restoreComposerHint(footer)
+                return
+            }
+            ensureComposerHintWatcher(footer)
+            val target=composerEditor(footer)
+            if(target==null){restoreComposerHint(footer);return}
+            val options=ComposerHintOptions.fromPreferences(prefs).normalized()?:ComposerHintOptions()
+            val color=Color.parseColor(options.color)
+            val state=composerHints[target]?:ComposerHintState(
+                WeakReference(footer),WeakReference(target),target.hint?.toString().orEmpty(),target.hintTextColors
+            ).also{composerHints[target]=it}
+            // If WeChat changed its own placeholder while enabled, remember the native value before
+            // reapplying the custom one so disabling the feature restores the latest host text.
+            state.appliedText?.let{if(target.hint?.toString()!=it)state.nativeText=target.hint?.toString().orEmpty()}
+            state.appliedColor?.let{if(target.currentHintTextColor!=it)state.nativeColors=target.hintTextColors}
+            if(target.hint?.toString()!=options.text)target.hint=options.text
+            if(target.currentHintTextColor!=color)target.setHintTextColor(color)
+            state.appliedText=options.text;state.appliedColor=color
+        }catch(error:Throwable){failure("composer_hint",error)}
     }
     private fun capsuleColor():Int{
         val raw=runCatching{prefs.getString(CAPSULE_COLOR_KEY,CAPSULE_DEFAULT)}.getOrNull()?:CAPSULE_DEFAULT
@@ -517,7 +610,7 @@ internal class ChatQuickBarRuntime(
         // Direct clicks have no queued operation; destroyed owners release only our UI state.
         if(owner.isDestroyed)for(footer in observed.keys.toList()){
             if(contextOwner(footer.context)===owner||bindings[footer]?.owner?.get()===owner){
-                clear(footer);restoreComposerCapsule(footer);observed.remove(footer)
+                clear(footer);restoreComposerCapsule(footer);restoreComposerHint(footer);stopComposerHintWatcher(footer);observed.remove(footer)
             }
         }
     }

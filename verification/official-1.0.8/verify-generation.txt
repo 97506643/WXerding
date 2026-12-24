@@ -1,0 +1,1 @@
+PASS 1567 baseline/overlay locks, effective source and identity contracts; no device operations

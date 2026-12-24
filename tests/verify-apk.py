@@ -214,8 +214,8 @@ def parse_badging(text: str) -> dict:
     target = re.search(r"^targetSdkVersion:'([^']+)'", text, re.MULTILINE)
     launcher = re.findall(r"^launchable-activity:\s+name='([^']+)'", text, re.MULTILINE)
     require(attributes.get('name') == EXPECTED_PACKAGE, 'Manifest package name does not match')
-    require(attributes.get('versionName') == '1.0.5', 'Manifest versionName is not 1.0.5')
-    require(attributes.get('versionCode') == '70', 'Manifest versionCode is not 70')
+    require(attributes.get('versionName') == '1.0.8', 'Manifest versionName is not 1.0.8')
+    require(attributes.get('versionCode') == '73', 'Manifest versionCode is not 73')
     require(sdk is not None and sdk.group(1) == '26', 'Manifest minSdk must be 26')
     require(target is not None and target.group(1) == '35', 'Manifest targetSdk must be 35')
     require(not launcher, 'Standalone launcher Activity must be absent; entry is inside WeChat settings')
@@ -242,7 +242,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--apksigner-jar', default=str(DEFAULT_APKSIGNER),
                         help='Official Android SDK apksigner.jar')
     parser.add_argument('--expected-signer-sha256',
-                        default='5609181c775a2189890a695a713c6cc39537a19ed97ab3a403b04a26eb022a32',
+                        default='c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06',
                         help='Expected signer certificate SHA-256; defaults to the production release certificate')
     parser.add_argument('--java', default=shutil.which('java') or 'java')
     args = parser.parse_args(argv)

@@ -20,7 +20,7 @@ ENV = Path('/root/workspace/blackearstud-build-env')
 PACKAGE = 'com.luckycry.blackearstud'
 CONFIG = ['HostSettingsStore', 'FeatureOptions', 'MemberTitleOptions', 'MomentsOptions',
           'RecallStyleOptions', 'ModuleTheme', 'WechatThemeOptions', 'ChatQuickActionOptions',
-          'WebMenuOptions', 'ModuleColorOptions', 'MomentsTimeOptions']
+          'WebMenuOptions', 'ModuleColorOptions', 'ComposerHintOptions', 'MomentsTimeOptions']
 PAYMENT = ['RedPacketSettings', 'RedPacketRuleConfig', 'PaymentTemplateTimeFormatter',
            'AutoTransferSettings', 'TransferRuleConfig', 'PaymentPreferenceSchema', 'PaymentSettingsSnapshot']
 

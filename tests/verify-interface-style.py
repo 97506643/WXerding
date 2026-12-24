@@ -165,7 +165,7 @@ def normalize_host_version(source):
     check(len(candidates) == 1, 'Host has exactly one version text literal')
     token = candidates[0]
     check(re.fullmatch(r'"黑耳钉 [0-9A-Za-z.\-]+ · libxposed API 102\\n微信 '
-                       r'8\.0\.(80|81) / (3220|3240) / ARM64"', token.text) is not None,
+                       r'(8\.0\.(80|81) / (3220|3240) / ARM64|8\.0\.80 / 8\.0\.81 · 3220 / ARM64)"', token.text) is not None,
           'Host version exception is limited to the expected display text')
     return source[:token.start] + '"<HOST_VERSION_TEXT>"' + source[token.end:]
 

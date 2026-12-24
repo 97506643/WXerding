@@ -19,6 +19,7 @@ ADDITIVE_OVERLAYS = frozenset(
     label + '/app/src/main/java/com/luckycry/blackearstud/' + relative
     for label in ('v8080', 'v8081')
     for relative in ('ui/ModuleUiStyle.kt', 'core/TaskbarShadeGate.kt',
+                      'config/ComposerHintOptions.kt', 'ui/ComposerHintForm.kt',
                       'core/WechatThemeClubArchive.kt', 'xposed/WechatThemeClubPackage.kt',
                       'xposed/WechatThemeResourceRuntime.kt', 'xposed/WechatThemeClubRowRuntime.kt',
                       'xposed/WechatThemeClubSurfaceRuntime.kt', 'xposed/ThemeMuseRuntime.kt',

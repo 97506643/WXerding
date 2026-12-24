@@ -31,8 +31,19 @@ def quick_bar_fixture(text, label):
  marker='stdlib = jar('
  # Load at child execution time; the exported fixture owns its generated namespace.
  text=replace_once(text,marker,
-  'import runpy\nstubs = runpy.run_path('+repr(str(background_fixture))+')'
-  "['fixture_stubs']("+repr(label)+',True)\n'+marker)
+   'import runpy\nstubs = runpy.run_path('+repr(str(background_fixture))+')'
+   "['fixture_stubs']("+repr(label)+',True)\n'
+   "stubs['Native.kt'] = stubs['Native.kt'].replace('.apply{hint=\\\"可按住 转文字\\\"}', '')\n"
+   "if 'fun parseColor(' not in stubs['Graphics.kt']: stubs['Graphics.kt'] = stubs['Graphics.kt'].replace('const val WHITE=-1', 'const val WHITE=-1;fun parseColor(value:String)=0')\n"+marker)
+ text=replace_once(text,
+  "action_options = root / 'app/src/main/java/com/luckycry/blackearstud/config/ChatQuickActionOptions.kt'",
+   "action_options = root / 'app/src/main/java/com/luckycry/blackearstud/config/ChatQuickActionOptions.kt'\n"
+   "module_options = root / 'app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt'\n"
+   "module_theme = root / 'app/src/main/java/com/luckycry/blackearstud/config/ModuleTheme.kt'\n"
+   "composer_hint_options = root / 'app/src/main/java/com/luckycry/blackearstud/config/ComposerHintOptions.kt'")
+ text=replace_once(text,
+  'str(actual), str(options), str(action_options), *sources], check=True)',
+  'str(actual), str(options), str(action_options), str(module_options), str(module_theme), str(composer_hint_options), *sources], check=True)')
  # The legacy runner compiled only the API in Java. Drawable overrides need
  # actual Java getters/setters, so compile all Java doubles before Kotlin.
  text=replace_once(text,
@@ -149,6 +160,9 @@ with tempfile.TemporaryDirectory(prefix='blackear-unified-projected-') as tmp:
    if source.suffix in {'.py','.kt','.java'}:
     text=source.read_text()
     if source.name=='verify-local-settings.py':
+     text=replace_once(text,
+      "str(root / 'app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt'), str(root / 'app/src/main/java/com/luckycry/blackearstud/config/MomentsTimeOptions.kt')]",
+      "str(root / 'app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt'), str(root / 'app/src/main/java/com/luckycry/blackearstud/config/ComposerHintOptions.kt'), str(root / 'app/src/main/java/com/luckycry/blackearstud/config/MomentsTimeOptions.kt')]")
      old='denied{colorStore.call("setModuleColors",extras=data(ck.KEY_ACCENT to "#123456"))}'
      assert text.count(old)==1,'pinned old color fixture changed'
      text=text.replace(old,'''case(colorStore.call("setModuleColors",extras=data(ck.KEY_ACCENT to "#123456")).getBoolean("ok"))

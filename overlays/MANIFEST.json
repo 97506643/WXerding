@@ -3,7 +3,7 @@
   "scope": "v15-locked native styles and feature overlays; bounded ThemeClub ZIP import, night-aware backgrounds, 115 reviewed drawable-name substitutions, launcher top/bottom chrome and contact-category assets, static chat surface assets, ordinary-text NinePatch/color styling, type-scoped red-packet/transfer rows, and preview/UI capacity fixes; unsupported ShelbyTheme behavior is explicitly disclosed",
   "files": {
     "v8080/app/src/main/java/com/luckycry/blackearstud/config/HostSettingsStore.kt": {
-      "sha256": "4da8ce2f90008f6d4aee326ee1b2ef67ad2c58c5a0f02f9d097aba636c3d4e91",
+      "sha256": "e95aaa4c49f320d94e5b8b535a11ef835166a28b763c5e8228891ce5d5322e24",
       "baselineSha256": "e7a3b63dc6a274e0b1b37c37526a8377e1db669277831b98141499b6859d7ba5"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt": {
@@ -39,7 +39,7 @@
       "baselineSha256": "5a91a626bf30f366f1f09d6fc08f05bfa8b7b633f2c91dc6bfa479219a251c6a"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "8eedfcb3e5f346129a0435d983f099e75a7eb33df511d14c531538a50cf2180b",
+      "sha256": "31d2c053e37fe7b641d0c08acbef64c250ff67e6532a3717878feb735c6bcb56",
       "baselineSha256": "bb5004c66991a306c5784463cadb16b8f9fc6beccd0e1aa25f33ba36a81060f7"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/ModuleUiStyle.kt": {
@@ -67,7 +67,7 @@
       "baselineSha256": "1d9514e69e55e74236fb76dee97301c4094ec7282318976ae805d91dbbc282d8"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/ChatQuickBarRuntime.kt": {
-      "sha256": "3e64ab761f38ccadc121568c36037acd2e6e14e2cdaf3ac6cbc7dd8687802a4c",
+      "sha256": "881fea65903a6b775211b41e08ddd6af175e001bb2a14310853c26cf9f6a0af3",
       "baselineSha256": "a0cb080b9496b288f0ad4cc01887ae614cff34a917675eb522e68d5f583bc186"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/ChatRowRuntime.kt": {
@@ -131,7 +131,7 @@
       "baselineSha256": "432f2f5988344631a0e5b2a8fd442b1925ce942369d5bbb15e792501577dec33"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/config/HostSettingsStore.kt": {
-      "sha256": "4da8ce2f90008f6d4aee326ee1b2ef67ad2c58c5a0f02f9d097aba636c3d4e91",
+      "sha256": "8352dfc4649d730350df7a4d41cb17967e862665225df09baa797a02ac7ec6de",
       "baselineSha256": "e7a3b63dc6a274e0b1b37c37526a8377e1db669277831b98141499b6859d7ba5"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt": {
@@ -167,7 +167,7 @@
       "baselineSha256": "5a91a626bf30f366f1f09d6fc08f05bfa8b7b633f2c91dc6bfa479219a251c6a"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "3c1eed506fbb0c87e9c1d2420a19f3458412053fc8650ebc841e85e242df5b2a",
+      "sha256": "31d2c053e37fe7b641d0c08acbef64c250ff67e6532a3717878feb735c6bcb56",
       "baselineSha256": "70871a7c9b953997d28e5ce73fad9abeae590bee5a12503c1b8f7f0d83371dc1"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/ModuleUiStyle.kt": {
@@ -195,7 +195,7 @@
       "baselineSha256": "62e6f062b4a7c0a8a5e51c2e229b1aad43edd3e8982ba61aa8ed5f47247a3d4c"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/ChatQuickBarRuntime.kt": {
-      "sha256": "039cf51ffbba7ea840d2ebd576c3b59fcd78e63b148539e162978a02f09e10bb",
+      "sha256": "ddd09e37d6dd5d50189868e26e28aff72ff4832126fa2318a158a81c1cdac689",
       "baselineSha256": "fc757427d9ef194d792bf076ee29cea85c0e3a513c04855b8087cd965af5ef00"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/ChatRowRuntime.kt": {
@@ -265,6 +265,22 @@
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/ModuleColorForm.kt": {
       "sha256": "d4191f1fa6ab84542fa7e861b34a24fdb38f9521b127b4ef84d2c10d2f461dac",
       "baselineSha256": "5af6aed830ea54340f10016b787b4363d41cc590e2e164f0a1ed22d22ffa9b43"
+    },
+    "v8080/app/src/main/java/com/luckycry/blackearstud/config/ComposerHintOptions.kt": {
+      "sha256": "1cb69fa2917e1587ce086130aa4a8d3979898632925d550fbc61453040ef01a9",
+      "baselineSha256": null
+    },
+    "v8080/app/src/main/java/com/luckycry/blackearstud/ui/ComposerHintForm.kt": {
+      "sha256": "ee09799bf0d5c2c746e0500ac6915565a4b93b81b72f0d4d860a78b76b9ef020",
+      "baselineSha256": null
+    },
+    "v8081/app/src/main/java/com/luckycry/blackearstud/config/ComposerHintOptions.kt": {
+      "sha256": "1cb69fa2917e1587ce086130aa4a8d3979898632925d550fbc61453040ef01a9",
+      "baselineSha256": null
+    },
+    "v8081/app/src/main/java/com/luckycry/blackearstud/ui/ComposerHintForm.kt": {
+      "sha256": "ee09799bf0d5c2c746e0500ac6915565a4b93b81b72f0d4d860a78b76b9ef020",
+      "baselineSha256": null
     }
   }
 }

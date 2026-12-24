@@ -1,0 +1,2 @@
+SOURCE-LEVEL ONLY: reviewed overlay navigation/save contracts (not Android execution)
+98/98 source checks passed; failures=0

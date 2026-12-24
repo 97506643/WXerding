@@ -2,6 +2,41 @@
 
 本文件汇总所有已发布的版本号与更新说明；各版本 APK、源码和验证报告见对应的 GitHub Release。
 
+## v1.0.8（2026-12-24）
+
+- 修复“自定义转文字提示”文字首尾空格被截掉的问题：`normalizeText()` 不再整体 `trim()`，仅校验去空格后非空、原始长度不超过 48、无控制字符，用户输入的首尾空格按原样保存和显示。
+- 保留 1.0.7 的内层编辑器绑定修复（8080 `nu5.i.i()` / 8081 `lz5.i.i()`）与提示持续维持机制。
+- 版本号升级：`versionName 1.0.8` / `versionCode 73`。
+- 双宿主 composer capsule/hint 测试各 266 项 JVM 断言（overlay 与 generated）、`verify-unified-final` 15 项及 414 项生产输入哈希一致；未在真实微信/LSPosed/真机中运行。
+
+Release：https://github.com/97506643/heijerding/releases/tag/v1.0.8
+APK：`BlackEarStud-1.0.8-composer-hint-space-debug.apk`
+APK SHA-256：`9ea2f8347f250f5a0c3fb66410310fd664cd495e2f26b1a243bc6367ca07651a`（7,431,417 字节）
+详细说明：[FEATURES_1.0.8.md](FEATURES_1.0.8.md)
+
+## v1.0.7（2026-12-24）
+
+- 修复“自定义转文字提示”完全没有效果：旧实现通过 `k()`/`p()` 取得外层 `MMFlexEditText` 容器，改由 `i()` 取得内层 `TextView`（8080 `nu5.i.i()` / 8081 `lz5.i.i()`），只写真正的 hint 文字和颜色。
+- 增加独立预绘制监听，在微信原生刷新占位提示后重新应用自定义值；关闭开关、退出聊天或安装回滚时恢复原生值。
+- 目标校验改为内层必须为 `TextView` 且位于当前 `ChatFooter` 内，不再依赖错误的 ID / 父容器关系。
+- 版本号升级：`versionName 1.0.7` / `versionCode 72`。
+- 双宿主 composer capsule/hint 测试各 266 项 JVM 断言（overlay 与 generated）及 `verify-unified-final` 通过；未在真实微信/LSPosed/真机中运行。
+
+Release：https://github.com/97506643/heijerding/releases/tag/v1.0.7
+APK：`BlackEarStud-1.0.7-composer-hint-fix-debug.apk`
+APK SHA-256：`7a69d762bfeb5f67be7424290d2ec960fec72d16ae9ce8ff9f1f697e3ce3e184`（7,431,425 字节）
+详细说明：[FEATURES_1.0.7.md](FEATURES_1.0.7.md)
+
+## v1.0.6（2026-12-24）
+
+- 聊天分类新增“自定义转文字提示”总开关（默认关闭），开启后可编辑原生输入框“可按住 转文字”提示文字与颜色。
+- 新增“转文字提示样式”编辑页：提示文字最多 48 个字符、不透明 HEX 颜色、实时预览、手动选色与恢复默认；只修改原生编辑器的 hint，不拦截点击或改动聊天内容。
+- 双宿主同步存储键、校验规则和设置路径，配置实时通知当前聊天页；关闭开关时恢复微信原生提示文字、颜色和编辑器行为。
+- 版本号升级：`versionName 1.0.6` / `versionCode 71`。
+- 该版本存在目标控件绑定错误，已在 1.0.7 修复。
+
+详细说明：[FEATURES_1.0.6.md](FEATURES_1.0.6.md)
+
 ## v1.0.5（2026-12-23）
 
 - 彻底移除“模块背景色”：删除设置开关、颜色选择页、存储键、`setModuleBackgroundColor` 操作及自定义背景派生配色，恢复首页、插件页、设置页、支付设置面板和卡片的原界面配色。
