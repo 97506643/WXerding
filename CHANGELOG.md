@@ -9,7 +9,7 @@
 - 版本号升级：`versionName 1.0.8` / `versionCode 73`。
 - 双宿主 composer capsule/hint 测试各 266 项 JVM 断言（overlay 与 generated）、`verify-unified-final` 15 项及 414 项生产输入哈希一致；未在真实微信/LSPosed/真机中运行。
 
-Release：https://github.com/97506643/heijerding/releases/tag/v1.0.8
+Release：https://github.com/97506643/WXerding/releases/tag/v1.0.8
 APK：`BlackEarStud-1.0.8-composer-hint-space-debug.apk`
 APK SHA-256：`9ea2f8347f250f5a0c3fb66410310fd664cd495e2f26b1a243bc6367ca07651a`（7,431,417 字节）
 详细说明：[FEATURES_1.0.8.md](FEATURES_1.0.8.md)
@@ -22,7 +22,7 @@ APK SHA-256：`9ea2f8347f250f5a0c3fb66410310fd664cd495e2f26b1a243bc6367ca07651a`
 - 版本号升级：`versionName 1.0.7` / `versionCode 72`。
 - 双宿主 composer capsule/hint 测试各 266 项 JVM 断言（overlay 与 generated）及 `verify-unified-final` 通过；未在真实微信/LSPosed/真机中运行。
 
-Release：https://github.com/97506643/heijerding/releases/tag/v1.0.7
+Release：https://github.com/97506643/WXerding/releases/tag/v1.0.7
 APK：`BlackEarStud-1.0.7-composer-hint-fix-debug.apk`
 APK SHA-256：`7a69d762bfeb5f67be7424290d2ec960fec72d16ae9ce8ff9f1f697e3ce3e184`（7,431,425 字节）
 详细说明：[FEATURES_1.0.7.md](FEATURES_1.0.7.md)
@@ -47,7 +47,7 @@ APK SHA-256：`7a69d762bfeb5f67be7424290d2ec960fec72d16ae9ce8ff9f1f697e3ce3e184`
 - 版本号升级：`versionName 1.0.5` / `versionCode 70`。
 - clean `assembleDebug`、生成引擎锁定检查、JVM/源码验证、APK 打包检查和 `verify-unified-final` 均通过；未在真实微信/LSPosed/真机中运行。
 
-Release：https://github.com/97506643/heijerding/releases/tag/v1.0.5
+Release：https://github.com/97506643/WXerding/releases/tag/v1.0.5
 APK：`BlackEarStud-1.0.5-plugin-path-glass-debug.apk`
 APK SHA-256：`7a4a8487028fe14b48e196c14f5fb4af95dd2c588cb526e701b1e1f325969910`（7,409,141 字节）
 详细说明：[FEATURES_1.0.5.md](FEATURES_1.0.5.md)
@@ -61,7 +61,7 @@ APK SHA-256：`7a4a8487028fe14b48e196c14f5fb4af95dd2c588cb526e701b1e1f325969910`
 - 版本号升级：`versionName 1.0.2` / `versionCode 67`；设置主页顶部小版本号与底部说明同步更新。
 - 保留 `v1.0.1` 的全部改动（主题色恢复默认、设置主页跟随主题色、聊天只删会话保留记录等）。
 
-Release：https://github.com/97506643/heijerding/releases/tag/v1.0.2
+Release：https://github.com/97506643/WXerding/releases/tag/v1.0.2
 APK：`BlackEarStud-1.0.2-dark-default-debug.apk`
 APK SHA-256：`c68bc56a9914547660d613f8e8090f91e04e17659b3f785a757ff8566274d71d`（6,217,379 字节）
 详细说明：[FEATURES_1.0.2.md](FEATURES_1.0.2.md)
@@ -75,7 +75,7 @@ APK SHA-256：`c68bc56a9914547660d613f8e8090f91e04e17659b3f785a757ff8566274d71d`
 - 版本号升级：`versionName 1.0.1` / `versionCode 66`。
 - 保留 `v1.0.0` 的 themeMuse 主题等功能。
 
-Release：https://github.com/97506643/heijerding/releases/tag/v1.0.1
+Release：https://github.com/97506643/WXerding/releases/tag/v1.0.1
 APK：`BlackEarStud-1.0.1-screenshot-color-debug.apk`
 APK SHA-256：`d0dd4682701174316a3dac299526aa83e0bbf6cbb6511c04e0645ae03b97ae84`（6,217,363 字节）
 详细说明：[FEATURES_1.0.1.md](FEATURES_1.0.1.md)
@@ -87,7 +87,7 @@ APK SHA-256：`d0dd4682701174316a3dac299526aa83e0bbf6cbb6511c04e0645ae03b97ae84`
 - 保留 RC35 的输入栏胶囊描边、自定义撤回提示、朋友圈左滑菜单、底栏液态玻璃、小程序面板展开阈值等改动。
 - 内部版本字段沿用 `versionName 0.6.13-rc35` / `versionCode 65`（与已测试的 r4 APK 哈希一致）。
 
-Release：https://github.com/97506643/heijerding/releases/tag/v1.0.0
+Release：https://github.com/97506643/WXerding/releases/tag/v1.0.0
 APK：`BlackEarStud-1.0.0-themeMuse-debug.apk`
 APK SHA-256：`3d6c926d5cb3229aa339eb4742702d7314f0709b07eec7285d7aaa649cdb9250`（6,210,359 字节）
 详细说明：[FEATURES_1.0.0_THEMEMUSE.md](FEATURES_1.0.0_THEMEMUSE.md)
