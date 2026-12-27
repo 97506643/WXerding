@@ -1,11 +1,12 @@
 # 黑耳钉 2.0.4 正式版
 
-**最新正式版**：基于 BlackEarStud 0.6.13-rc35 统一包，适用于微信 8.0.80 / 8.0.81。2.0.4 优化模块设置页的液态玻璃底栏。横滑时，页面和底栏一起移动；动画没结束也能接着滑或反向拖动。
+**最新正式版**：基于 BlackEarStud 0.6.13-rc35 统一包，适用于微信 8.0.80 / 8.0.81。2.0.4 优化模块设置页的液态玻璃底栏，并加入本机消息时间编辑。横滑时，页面和底栏一起移动；动画没结束也能接着滑或反向拖动。
 
 - 内部版本：`versionName 2.0.4` / `versionCode 77`
 - 支持：微信 8.0.80 / 3220 / ARM64 与 8.0.81 / 3240 / ARM64；modern libxposed API 102
 - 包名：`com.luckycry.blackearstud`；minSdk 26 / targetSdk 35；仅 arm64-v8a
-- APK SHA-256：`a3c66054ef2e9ad606b3ed4b9282e84ea9d839e0d96627c267e1abe418cd719e`
+- 当前正式 APK：`BlackEarStud-2.0.4-local-message-time.apk`
+- APK SHA-256：`e9c5019462299f9db9978543c91fb421fa86de73553d2f1c72d530b0cf547752`
 - 签名证书 SHA-256：`c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06`（沿用 2.0.3 的 Android Debug 证书；不能覆盖签名不同的同包名版本，安装前请备份）
 - 插件目录：`Android/media/com.tencent.mm/BlackEarStud/脚本插件/<插件目录>/`；首次读取时自动尝试迁移旧 `Hchat/脚本插件` 目录中的插件；脚本插件页总开关默认关闭，支持 API 子集见 [PLUGIN_API_SUBSET.md](PLUGIN_API_SUBSET.md)
 
@@ -15,7 +16,8 @@
 2. **手势连续性**：支持连续横滑、反向拖动、中途接管、取消手势后的回接；取消横滑时保留原页滚动位置，从设置子页返回时恢复该页滚动位置。
 3. **减少重复绘制**：首页切换时复用已排版的页面，不再截取整页位图。玻璃背景合并采样请求、限制采样频率并使用双缓冲。
 4. **版本升级**：`versionName 2.0.4` / `versionCode 77`；保留此前的设置改版、模块备份、主题、插件和双宿主功能。
-5. **验证范围**：横滑、双引擎、APK 完整性和 v2/v3 签名检查通过。部分历史测试未通过或缺少样本，未在真机上验证帧率和触摸时序，详见[验证说明](verification/glass-swipe-2.0.4/README-VERIFICATION-2.0.4.txt)。
+5. **本机消息时间**：在“聊天”分类中提供独立开关；长按支持的文字或引用消息可设置或恢复本机显示时间，不写微信数据库、服务器记录或对方设备。
+6. **验证范围**：横滑、双引擎、本机消息时间、APK 完整性和 v2/v3 签名检查通过。部分历史测试未通过或缺少样本，未在真机上验证帧率和触摸时序，详见[验证说明](verification/glass-swipe-2.0.4/README-VERIFICATION-2.0.4.txt)。
 
 ## 1.0.8 更新
 
@@ -48,7 +50,8 @@
 
 请从 [v2.0.4 发布页](https://github.com/97506643/WXerding/releases/tag/v2.0.4) 下载：
 
-- [安装包](https://github.com/97506643/WXerding/releases/download/v2.0.4/BlackEarStud-2.0.4-glass-swipe.apk) · [源码 ZIP](https://github.com/97506643/WXerding/releases/download/v2.0.4/BlackEarStud-2.0.4-source.zip)
+- [当前正式安装包](https://github.com/97506643/WXerding/releases/download/v2.0.4/BlackEarStud-2.0.4-local-message-time.apk) · [源码 ZIP](https://github.com/97506643/WXerding/releases/download/v2.0.4/BlackEarStud-2.0.4-source.zip)
+- 旧版液态玻璃包仍保留为 [BlackEarStud-2.0.4-glass-swipe.apk](https://github.com/97506643/WXerding/releases/download/v2.0.4/BlackEarStud-2.0.4-glass-swipe.apk)。
 - `README-VERIFICATION-2.0.4.txt` 和 `verification-2.0.4.zip`：测试范围、已知限制和逐项报告。
 - `SHA256SUMS.txt`：上述四个附件的 SHA-256。GitHub 自动生成的 Source code 压缩包不使用这份 ZIP 校验值。
 

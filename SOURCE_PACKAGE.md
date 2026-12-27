@@ -30,7 +30,7 @@ SOURCE_DATE_EPOCH=1798328962 bash ./gradlew :app:assembleRelease
 
 Gradle 构建需要自行配置 Android SDK、JDK、Python 与依赖下载环境；ARM64 环境下如 Gradle 自带 AAPT2 不可运行，可用 `-Pandroid.aapt2FromMavenOverride=<本机 aapt2>` 指定。详见 `BUILD_REPORT_1.0.0.md` 与 `BUILD_REPORT.md`（历史记录）。
 
-若要离线核验下载的签名 APK，安装 JDK 与 SDK Build Tools 37.0.0，设置 `ANDROID_HOME` 后执行 `python3 tests/verify-apk.py /path/to/BlackEarStud-2.0.4-glass-swipe.apk`。Linux ARM64 下优先使用 PATH 中的 `aapt2`，也可用 `--aapt` 指定兼容的工具。该命令默认核对本版本签名证书，不用于未签名构建。
+若要离线核验下载的签名 APK，安装 JDK 与 SDK Build Tools 37.0.0，设置 `ANDROID_HOME` 后执行 `python3 tests/verify-apk.py /path/to/BlackEarStud-2.0.4-local-message-time.apk`。Linux ARM64 下优先使用 PATH 中的 `aapt2`，也可用 `--aapt` 指定兼容的工具。该命令默认核对本版本签名证书，不用于未签名构建。
 
 `SOURCE_DATE_EPOCH` 只固定本版显示的构建时间，不保证整个 APK 逐字节可复现；Gradle 的版本控制元数据等也受构建环境影响。自行构建的包需自行对齐和签名；未持有同一私钥时，不能直接覆盖发布版安装。历史测试、额外样本需求与本次未通过项见 `verification/glass-swipe-2.0.4/README-VERIFICATION-2.0.4.txt`，不应把历史报告当作当前全部功能已经验收。
 

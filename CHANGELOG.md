@@ -7,12 +7,13 @@
 - 优化设置主页与宿主设置页的液态玻璃底栏横向切换：v8080 / v8081 同步使用连续位置进度，浮标、图标、文字和页面内容保持同一过渡坐标。
 - 支持连滑、反向拖动、中途接管和取消后的回接；取消横滑时保留原页滚动位置，从设置子页返回时恢复该页滚动位置，双版本实现保持一致。
 - 首页转场取消全屏位图捕获，背景采样增加节流与双缓冲，减少重复整页截图和不必要的绘制工作。
+- 新增“修改消息时间”：在聊天分类中独立开启，长按支持的文字或引用消息可设置或恢复本机显示时间，不改服务器记录或对方设备。
 - 版本号升级：`versionName 2.0.4` / `versionCode 77`。
 - 横滑专项通过 67 项 JVM 断言及 3,192 项提取与工具检查；APK ZIP/DEX、模块入口、版本、ABI 和 v2/v3 签名检查通过。部分历史测试未通过或缺少样本，未实测微信 / LSPosed 的帧率和触摸表现。详见[验证说明](verification/glass-swipe-2.0.4/README-VERIFICATION-2.0.4.txt)。
 
 Release：https://github.com/97506643/WXerding/releases/tag/v2.0.4
-APK：`BlackEarStud-2.0.4-glass-swipe.apk`
-APK SHA-256：`a3c66054ef2e9ad606b3ed4b9282e84ea9d839e0d96627c267e1abe418cd719e`
+APK：`BlackEarStud-2.0.4-local-message-time.apk`
+APK SHA-256：`e9c5019462299f9db9978543c91fb421fa86de73553d2f1c72d530b0cf547752`
 详细说明：[FEATURES_2.0.4.md](FEATURES_2.0.4.md)
 
 ## v1.0.8（2026-12-24）
