@@ -39,8 +39,8 @@
       "baselineSha256": "5a91a626bf30f366f1f09d6fc08f05bfa8b7b633f2c91dc6bfa479219a251c6a"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "c1e36b1353d7387acda1d182845a089d8874fb66776649b3ef6b2ad7035a50a7",
-      "baselineSha256": "94a995bff8e8b20f2011566853456e023f7c3a9449f389d566bcaee829f20bfe"
+      "sha256": "03aeda5c3a6f37b3b608d0f65842e52ce51ede28ce4b69f6bda100c6c821dbb2",
+      "baselineSha256": "618c7d78d7d17b8c1c04e5eb4836ba47aa35248d570501bb22bc5ad670c89f4e"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/ModuleUiStyle.kt": {
       "sha256": "3edfa39966797a70cf2ab1d97984e0e6385a9e534fa1c4c6adfb065f91c3154e",
@@ -167,8 +167,8 @@
       "baselineSha256": "5a91a626bf30f366f1f09d6fc08f05bfa8b7b633f2c91dc6bfa479219a251c6a"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "c1e36b1353d7387acda1d182845a089d8874fb66776649b3ef6b2ad7035a50a7",
-      "baselineSha256": "1ab6d76005dbd7e4e6461869ccb525a5b4cd6ebf6890e00462dea2488a067d26"
+      "sha256": "03aeda5c3a6f37b3b608d0f65842e52ce51ede28ce4b69f6bda100c6c821dbb2",
+      "baselineSha256": "bb8a395503011553ff1bd6733c95fbf69013fbdc45ded5564cafeb9329a98a15"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/ModuleUiStyle.kt": {
       "sha256": "3edfa39966797a70cf2ab1d97984e0e6385a9e534fa1c4c6adfb065f91c3154e",

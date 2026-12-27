@@ -1,6 +1,7 @@
 package com.luckycry.blackearstud.xposed
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
@@ -21,6 +22,9 @@ import io.github.libxposed.api.XposedInterface
 import java.lang.ref.WeakReference
 import java.lang.reflect.Modifier
 import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.WeakHashMap
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ConcurrentHashMap
@@ -49,7 +53,7 @@ internal class InviteDetailsRuntime(private val api: XposedInterface, private va
     private lateinit var native: Native
     private lateinit var profile: Class<*>
     private var disk: SharedPreferences? = null
-    private var diskHealthy = false
+    @Volatile private var diskHealthy = false
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == null || key == KEY) { enabledAt.set(System.currentTimeMillis()); generation.incrementAndGet() }
     }
@@ -62,6 +66,7 @@ internal class InviteDetailsRuntime(private val api: XposedInterface, private va
             profile = loader.loadClass("com.tencent.mm.plugin.profile.ui.ContactInfoUI")
             check(Activity::class.java.isAssignableFrom(profile))
             enqueue { load() } // queued before observations, so no later load overwrites a new transaction
+            handles += profileRows(loader)
             handles += rows(loader)
             handles += api.hook(native.insert).setId("blackearstud.invite_details.insert_observer").intercept { chain ->
                 val result = chain.proceed() // never catch/replay the native method
@@ -93,6 +98,105 @@ internal class InviteDetailsRuntime(private val api: XposedInterface, private va
             installed.set(false)
             throw error
         }
+    }
+
+    /** Add a profile entry alongside native member-history rows; only current-room local observations are shown. */
+    private fun profileRows(loader: ClassLoader): List<XposedInterface.HookHandle> {
+        val preference = loader.loadClass("com.tencent.mm.ui.base.preference.Preference")
+        val adapter = loader.loadClass("com.tencent.mm.ui.base.preference.g0")
+        val screenType = loader.loadClass("com.tencent.mm.ui.base.preference.q")
+        val getScreen = profile.getMethod("getPreferenceScreen")
+        check(getScreen.returnType == screenType)
+        val find = adapter.getDeclaredMethod("h", String::class.java)
+        val add = adapter.getDeclaredMethod("d", preference, Int::class.javaPrimitiveType)
+        val count = adapter.getDeclaredMethod("getCount")
+        val key = preference.getDeclaredField("q").apply { isAccessible = true }
+        val setKey = preference.getDeclaredMethod("H", String::class.java)
+        val title = preference.getDeclaredMethod("R", CharSequence::class.java)
+        val construct = preference.getConstructor(Context::class.java)
+        val click = profile.getDeclaredMethod("onPreferenceTreeClick", screenType, preference)
+        check(click.returnType == Boolean::class.javaPrimitiveType)
+        val result = ArrayList<XposedInterface.HookHandle>()
+        try {
+            for (name in listOf("initView", "onResume")) {
+                val target = profile.getDeclaredMethod(name)
+                result += api.hook(target).setId("blackearstud.invite_details.profile.$name").intercept { chain ->
+                    val nativeResult = chain.proceed()
+                    val activity = chain.thisObject as? Activity
+                    if (activity != null && enabled() && profileMember(activity) != null) {
+                        try {
+                            val screen = getScreen.invoke(activity)
+                            if (screen != null && adapter.isInstance(screen) && find.invoke(screen, PROFILE_KEY) == null) {
+                                val row = construct.newInstance(activity)
+                                setKey.invoke(row, PROFILE_KEY)
+                                title.invoke(row, "邀请详情")
+                                add.invoke(screen, row, (count.invoke(screen) as Int).coerceAtLeast(0))
+                                RuntimeDiagnostics.hit("invite_details.profile.entry")
+                            }
+                        } catch (error: Exception) { fail("profile_row", error) }
+                    }
+                    nativeResult
+                }
+            }
+            result += api.hook(click).setId("blackearstud.invite_details.profile.open").intercept { chain ->
+                val activity = chain.thisObject as? Activity
+                val row = chain.args.getOrNull(1)
+                if (!enabled() || activity == null || row == null || !preference.isInstance(row) || key.get(row) != PROFILE_KEY) {
+                    return@intercept chain.proceed()
+                }
+                val member = profileMember(activity) ?: return@intercept chain.proceed()
+                try {
+                    if (!activity.isFinishing && !activity.isDestroyed) {
+                        AlertDialog.Builder(activity).setTitle("邀请详情").setMessage(profileDetails(member.first, member.second))
+                            .setPositiveButton("知道了", null).show()
+                        RuntimeDiagnostics.hit("invite_details.profile.opened")
+                    }
+                } catch (error: Exception) { fail("profile_open", error) }
+                true
+            }
+            return result
+        } catch (error: Throwable) {
+            result.asReversed().forEach { runCatching { it.unhook() } }
+            throw error
+        }
+    }
+
+    private fun profileMember(activity: Activity): Pair<String, String>? {
+        val intent = activity.intent ?: return null
+        val room = intent.getStringExtra("Contact_ChatRoomId") ?: return null
+        val user = intent.getStringExtra("Contact_User") ?: return null
+        if (!Rules.room(room) || !Rules.id(user) || Rules.room(user)) return null
+        return room to user
+    }
+
+    private fun profileDetails(room: String, user: String): String {
+        if (!diskHealthy) return "邀请记录正在加载，请稍后再试。\n仅展示本机开启功能后识别并保留的明确邀请，不代表完整历史。"
+        val account = native.account.invoke(null) as? String ?: return "当前账号不可用，无法读取本机邀请记录。"
+        if (!Rules.id(account) || Rules.room(account)) return "当前账号不可用，无法读取本机邀请记录。"
+        val prefix = hash(account) + ":"
+        val now = System.currentTimeMillis()
+        val found = links.entries.asSequence()
+            .filter { it.key.startsWith(prefix) && it.value.room == room && user in it.value.ids && now - it.value.at in 0..TTL }
+            .map { it.value }
+            .sortedByDescending { it.at }
+            .toList()
+        if (found.isEmpty()) return "当前设备未保存该成员在本群的明确进群邀请记录。\n仅统计开启后本机识别并保留的通知，不代表完整历史。"
+        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+        val shown = found.take(MAX_PROFILE_EVENTS)
+        val body = StringBuilder("本机已识别 ${found.size} 条相关邀请记录（最多显示 $MAX_PROFILE_EVENTS 条），不代表完整历史。\n\n")
+        for (link in shown) {
+            val inviter = link.ids.firstOrNull() ?: continue
+            val invitees = link.ids.drop(1)
+            val role = if (user == inviter) "邀请者" else "被邀请者"
+            val entry = "${formatter.format(Date(link.at))}\n该成员身份：$role\n邀请者：$inviter\n被邀请者：${invitees.joinToString("、")}\n\n"
+            if (body.length + entry.length > MAX_PROFILE_TEXT) {
+                body.append("其余记录较长，未在此窗口展开。\n")
+                break
+            }
+            body.append(entry)
+        }
+        if (found.size > shown.size) body.append("较早记录已省略。\n")
+        return body.toString().trimEnd()
     }
 
     private fun observe(account: String, room: String, server: Long, invite: Rules.Invite) {
@@ -305,6 +409,9 @@ internal class InviteDetailsRuntime(private val api: XposedInterface, private va
     }
     companion object {
         private const val KEY = "group_invite_details_enabled"
+        private const val PROFILE_KEY = "blackearstud.profile.invite_details.v1"
+        private const val MAX_PROFILE_EVENTS = 20
+        private const val MAX_PROFILE_TEXT = 12_000
         private const val TTL = 30L * 24 * 60 * 60 * 1000
         private const val MAX_SEEN = 2048
         private const val MAX_COUNTERS = 512
