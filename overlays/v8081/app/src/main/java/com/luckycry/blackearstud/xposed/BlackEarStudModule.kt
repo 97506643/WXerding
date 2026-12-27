@@ -58,6 +58,7 @@ class BlackEarStudModule : XposedModule() {
     private var momentsFakeRuntime: MomentsFakeLikeRuntime? = null
     private var localMessageEditRuntime: LocalMessageEditRuntime? = null
     private var articleAdsRuntime: ArticleAdsRuntime? = null
+    private var weKitPortRuntime: WeKitPortRuntime? = null
     private var autoVoiceTextRuntime: AutoVoiceTextRuntime? = null
     private var autoOriginalImageRuntime: AutoOriginalImageRuntime? = null
     private var noTypingStatusRuntime: NoTypingStatusRuntime? = null
@@ -65,6 +66,7 @@ class BlackEarStudModule : XposedModule() {
     private var wechatThemeBackground: WechatThemeBackgroundRuntime? = null
     private var wechatThemeChat: WechatThemeChatRuntime? = null
     private var liquidBottomBarRuntime: WechatLiquidBottomBarRuntime? = null
+    private var liquidGlassRuntime: WechatLiquidGlassRuntime? = null
     private var chatQuickBarRuntime: ChatQuickBarRuntime? = null
     private var webMenuRuntime: WebMenuRuntime? = null
     private var webMenuLowerRuntime: WebMenuLowerRuntime? = null
@@ -187,6 +189,11 @@ class BlackEarStudModule : XposedModule() {
         preferences = store.preferences
         legacyPreferences = null
         HostSettingsScreen.configure(store)
+        val identity = DrawerIdentity(host, host.classLoader)
+        HostSettingsScreen.configureProfile {
+            val profile = identity.read()
+            HostSettingsScreen.ProfileData(profile.name, profile.id, profile.avatar)
+        }
         // Deliberately a startup snapshot in both processes; changes require full restart.
         installWebMenu(host, WebMenuOptions.jdFirst(store.preferences), WebMenuOptions.copyFirst(store.preferences),
             WebMenuOptions.browserJdFirst(store.preferences))
@@ -229,6 +236,11 @@ class BlackEarStudModule : XposedModule() {
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); liquidBottomBarRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "liquid_bottom_bar.install_failed", IllegalStateException(it.javaClass.name)) }
+        runCatching {
+            WechatLiquidGlassRuntime(this, host, store.preferences) { message, error ->
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+            }.also { runtime -> runtime.install(host.classLoader); liquidGlassRuntime = runtime }
+        }.onFailure { log(Log.ERROR, TAG, "liquid_glass.install_failed", IllegalStateException(it.javaClass.name)) }
         runCatching {
             ChatQuickBarRuntime(this, host, store.preferences) { message, error ->
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
@@ -363,6 +375,11 @@ class BlackEarStudModule : XposedModule() {
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); articleAdsRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "article_ads.install_failed", it) }
+        runCatching {
+            WeKitPortRuntime(this, host, preferences) { message, error ->
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+            }.also { runtime -> runtime.install(host.classLoader); weKitPortRuntime = runtime }
+        }.onFailure { log(Log.ERROR, TAG, "wekit_port.install_failed", it) }
         runCatching {
             AutoVoiceTextRuntime(this, host, preferences) { message, error ->
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)

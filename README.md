@@ -1,18 +1,26 @@
-# 黑耳钉 1.0.8 正式版
+# 黑耳钉 2.0.4 正式版
 
-**最新正式版**：基于 BlackEarStud 0.6.13-rc35 统一包，面向微信 8.0.80 / 8.0.81 的本地功能模块。1.0.7 修复“自定义转文字提示”绑定到错误控件导致完全没有效果的问题：8080 改用 `nu5.i.i()`、8081 改用 `lz5.i.i()` 取得真正的内层输入编辑器，并持续维持自定义提示；保留 1.0.6 的聊天分类总开关、文案/颜色自定义及全部既有功能。
+**最新正式版**：基于 BlackEarStud 0.6.13-rc35 统一包，适用于微信 8.0.80 / 8.0.81。2.0.4 优化模块设置页的液态玻璃底栏。横滑时，页面和底栏一起移动；动画没结束也能接着滑或反向拖动。
 
-- 内部版本：`versionName 1.0.8` / `versionCode 73`
+- 内部版本：`versionName 2.0.4` / `versionCode 77`
 - 支持：微信 8.0.80 / 3220 / ARM64 与 8.0.81 / 3240 / ARM64；modern libxposed API 102
 - 包名：`com.luckycry.blackearstud`；minSdk 26 / targetSdk 35；仅 arm64-v8a
-- 最新 APK SHA-256：`9ea2f8347f250f5a0c3fb66410310fd664cd495e2f26b1a243bc6367ca07651a`（7,431,417 字节）
-- 签名证书 SHA-256：`c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06`（Android Debug 证书；不能覆盖原签名版本，安装前请备份）
+- APK SHA-256：`a3c66054ef2e9ad606b3ed4b9282e84ea9d839e0d96627c267e1abe418cd719e`
+- 签名证书 SHA-256：`c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06`（沿用 2.0.3 的 Android Debug 证书；不能覆盖签名不同的同包名版本，安装前请备份）
 - 插件目录：`Android/media/com.tencent.mm/BlackEarStud/脚本插件/<插件目录>/`；首次读取时自动尝试迁移旧 `Hchat/脚本插件` 目录中的插件；脚本插件页总开关默认关闭，支持 API 子集见 [PLUGIN_API_SUBSET.md](PLUGIN_API_SUBSET.md)
+
+## 2.0.4 更新
+
+1. **液态玻璃底栏横向切换优化**：v8080 / v8081 的设置主页和宿主设置页使用共享的连续位置进度，浮标、图标、文字和页面内容同步过渡。
+2. **手势连续性**：支持连续横滑、反向拖动、中途接管、取消手势后的回接；取消横滑时保留原页滚动位置，从设置子页返回时恢复该页滚动位置。
+3. **减少重复绘制**：首页切换时复用已排版的页面，不再截取整页位图。玻璃背景合并采样请求、限制采样频率并使用双缓冲。
+4. **版本升级**：`versionName 2.0.4` / `versionCode 77`；保留此前的设置改版、模块备份、主题、插件和双宿主功能。
+5. **验证范围**：横滑、双引擎、APK 完整性和 v2/v3 签名检查通过。部分历史测试未通过或缺少样本，未在真机上验证帧率和触摸时序，详见[验证说明](verification/glass-swipe-2.0.4/README-VERIFICATION-2.0.4.txt)。
 
 ## 1.0.8 更新
 
 1. **保留提示文字首尾空格**：此前保存时 `trim()` 会截掉首尾空格，现在用户输入的空格按原样保存并显示，可在文字前加空格调整排版。
-2. 保留 1.0.7 的内层编辑器绑定与持续维持修复，以及 1.0.6 的聊天分类总开关、文案与颜色自定义、双宿主同步和全部既有功能。
+2. 保留 1.0.7 的内层编辑器绑定与持续维持修复，以及 1.0.6 的聊天分类总开关、文案/颜色自定义、双宿主同步和全部既有功能。
 3. 版本升级为 `1.0.8` / `versionCode 73`。
 
 ## 1.0.7 更新
@@ -38,16 +46,15 @@
 
 ## 下载
 
-请在本仓库 **Releases → v1.0.8** 下载：
+请从 [v2.0.4 发布页](https://github.com/97506643/WXerding/releases/tag/v2.0.4) 下载：
 
-- `BlackEarStud-1.0.8-composer-hint-space-debug.apk`
-- `SHA256SUMS.txt`、`README-VERIFICATION-1.0.8.txt`
-- `verification-1.0.8.zip` 中的统一验收、APK、引擎、组件和源码验证报告
-- GitHub 自动生成的源码快照及对应校验文件
+- [安装包](https://github.com/97506643/WXerding/releases/download/v2.0.4/BlackEarStud-2.0.4-glass-swipe.apk) · [源码 ZIP](https://github.com/97506643/WXerding/releases/download/v2.0.4/BlackEarStud-2.0.4-source.zip)
+- `README-VERIFICATION-2.0.4.txt` 和 `verification-2.0.4.zip`：测试范围、已知限制和逐项报告。
+- `SHA256SUMS.txt`：上述四个附件的 SHA-256。GitHub 自动生成的 Source code 压缩包不使用这份 ZIP 校验值。
 
 ## 功能简介
 
-入口在微信中的黑耳钉设置页，按分类导航并支持搜索；设置直接保存在当前微信的数据目录，各分身独立，不需要额外连接模块 App。以下按界面分类列出主要功能。
+在微信设置中进入黑耳钉，无独立桌面入口。底部有「主页、功能、插件、日志、设置」五个标签。「功能」可分类浏览和搜索。设置保存在当前微信的数据目录，各分身独立。
 
 ### 联系人
 
@@ -96,8 +103,10 @@
 
 - **聊天输入栏胶囊外圈颜色**：为文字输入区和按住说话控件绘制 2dp 胶囊描边，默认 `#BFC7D5`，可独立选色或输入 HEX。该颜色与转文字提示文字颜色相互独立。
 - **圆形头像**：让联系人、公众号及支持页面的头像圆形显示；不修改原图，不把聊天图片统一裁圆。
+- **主页侧滑面板**：开启后可从微信会话列表右滑打开。天气服务会向 Open-Meteo 发送手动选择的城市中心坐标，不使用设备定位；可选的在线语句来自一言，默认关闭。
 - **底栏液态玻璃**：将微信、通讯录、发现、我四项原生导航包成半透明浮动玻璃胶囊，保留原图标、角标和点击；默认关闭。
 - **底栏局部折射**：需先开启底栏液态玻璃与 Android 13+ 硬件绘制；仅在切页时本机内存短时采样并重绘，不保存或上传，会增加耗电，失败时只保留高光。
+- **液态玻璃效果**：可分别设置聊天标题栏、输入框、主页、底栏样式和标准组件。这里调整微信界面，模块自己的底栏开关在「设置 → 界面」。
 - **主题（themeMuse）**：见下方“主题功能”。
 
 ### 其他
@@ -109,7 +118,8 @@
 
 ### 界面与日志
 
-- **界面风格、模块主题色、开关滑道颜色**：在黑耳钉底部“设置”标签中分别调整和保存。
+- **界面**：从「设置 → 界面」选择 UI 组件库、页面过渡动画，或开启「底栏样式 → 液态玻璃」。
+- **配置备份**：从「设置 → 配置」导出或导入 ZIP，包含模块设置、二维码记录、抽屉布局和封面，不包含微信主题、聊天、日志、缓存和插件脚本。备份可能含私人信息，请妥善保管。导入后重启微信。
 - **运行状态 / 模块日志**：查看模块运行摘要和本机环形日志（最多 240 条，仅阶段代码、异常类型和时间；不记录聊天内容、评论、账号或消息正文，进程结束清空；复制/分享由你主动操作）。
 
 ### 主题功能（themeMuse）
@@ -120,28 +130,31 @@
 - **导入后预览**：导入成功后延迟弹出主题预览（首页背景、聊天背景、气泡左/右、顶栏、底栏、启动图、主题图标、红包、底栏图标等缩略图），也可点“预览当前主题”反复查看；预览是素材缩略图，不是微信实际效果截图。
 - **启动图 / 自定义字体**：保留原 themeMuse 的开关与字体文件选择、清除行为。
 - 原 themeMuse 的 3 个 Feature（BeautyBackground、BeautyFont、ThemeApply）按原逻辑安装；原 UiEntry 不再向微信设置页注入入口，原 SettingsDialog 的主题选择、清除、字体、启动图和提示文案已复刻到主题页。
-- 美化中旧“微信主题”行与搜索别名已移除（美化计数 5 项）；旧微信主题引擎代码仍保留在模块中，若之前启用过旧功能，其 hooks 仍可能按旧偏好运行。
+- 美化中旧“微信主题”行与搜索别名已移除；旧微信主题引擎代码仍保留在模块中，若之前启用过旧功能，其 hooks 仍可能按旧偏好运行。
 
 ## 验证与边界
 
-- clean `assembleDebug` 成功；`verify-packaged-engines`（7091 项，主 classes 6706）、`verify-unified-final`（15 项通过，2 项固定宿主样本检查按参数跳过）及生成引擎、胶囊 / 转文字提示、液态玻璃、朋友圈左滑、浏览器设置等回归均通过。`verify-composer-capsule` 双宿主各 266 项 JVM 断言并通过 Android 37 / libxposed API 102 编译。
-- themeMuse 的 7 个原始 DEX 与 libdexkit.so 按字节级打包；APK 签名、Xposed 元数据、类隔离和入口检查通过。
-- **未在真机安装或在微信/LSPosed 中运行**，本仓库不宣称已通过真机渲染验收；主题应用效果、文件选择器回调、预览弹窗、旧主题引擎共存、支付自动化、各页面视觉与手势等均需自行实机确认。完整边界见 [BUILD_REPORT_1.0.0.md](BUILD_REPORT_1.0.0.md) 和 [FEATURES_1.0.0_THEMEMUSE.md](FEATURES_1.0.0_THEMEMUSE.md)。
+- `:app:assembleRelease` 成功。横滑专项通过 67 项 JVM 断言和 3,192 项源码提取与工具检查；两个宿主的相关设置页实现一致。
+- 已签名包：双引擎与入口检查 6,801 项，主 DEX 共 6,402 个类；themeMuse 组件检查 6,441 项，7 个 DEX 和 `libdexkit.so` 与参考文件逐字节一致。签名 v2/v3 通过。
+- 旧版浏览器、胶囊设置、会话分类断言未全部通过；部分历史样本缺失，未运行冻结的旧版总验收脚本。详见[本次报告](verification/glass-swipe-2.0.4/README-VERIFICATION-2.0.4.txt)。
+- **本次未安装到真机，也未运行真实微信 / LSPosed**。上述检查不能证明真机帧率、触摸响应、玻璃渲染、文件选择器回调或业务行为。
 
 ## 构建
 
 需要 JDK 21、Android SDK 37、Python 3、Kotlin/AGP 依赖与可用的 AAPT2；项目不包含 SDK、依赖缓存或签名私钥。
 
 ```bash
+sha256sum --check --quiet SOURCE_SHA256SUMS.txt
 python3 tools/generate-engines.py
 python3 tools/generate-engines.py --check
-bash ./gradlew assembleDebug
+SOURCE_DATE_EPOCH=1798328962 bash ./gradlew :app:assembleRelease
 ```
 
-如果使用 ARM64 环境且 Gradle 自带 AAPT2 不可运行，可通过 `-Pandroid.aapt2FromMavenOverride=<aapt2路径>` 指定本机 AAPT2。详细构建与测试记录见 [BUILD_REPORT_1.0.0.md](BUILD_REPORT_1.0.0.md) 和 [SOURCE_PACKAGE.md](SOURCE_PACKAGE.md)。
+默认生成未签名 Release，需自行对齐和签名。`SOURCE_DATE_EPOCH` 用于复用本版构建时间。ARM64 环境若无法运行 Gradle 自带的 AAPT2，可通过 `-Pandroid.aapt2FromMavenOverride=<aapt2路径>` 指定本机工具。详见[源码包说明](SOURCE_PACKAGE.md)。
 
 ## 文档
 
+- [2.0.4 液态玻璃底栏横向切换优化说明](FEATURES_2.0.4.md)
 - [1.0.8 功能与修复说明](FEATURES_1.0.8.md)
 - [1.0.7 功能与修复说明](FEATURES_1.0.7.md)
 - [1.0.6 功能与修复说明](FEATURES_1.0.6.md)

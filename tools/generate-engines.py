@@ -10,6 +10,7 @@ import argparse, hashlib, json, re
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = 'com.luckycry.blackearstud'
 PRESERVED_STRINGS = (
+    PACKAGE + '.BuildConfig',
     PACKAGE + '.host.BlackEarStudEntry',
     PACKAGE + '.SettingsBridge',
 )
@@ -18,12 +19,17 @@ PRESERVED_STRINGS = (
 ADDITIVE_OVERLAYS = frozenset(
     label + '/app/src/main/java/com/luckycry/blackearstud/' + relative
     for label in ('v8080', 'v8081')
-    for relative in ('ui/ModuleUiStyle.kt', 'core/TaskbarShadeGate.kt',
+    for relative in ('ui/ModuleUiStyle.kt', 'ui/ModuleBackupArchive.kt', 'core/TaskbarShadeGate.kt',
                       'config/ComposerHintOptions.kt', 'ui/ComposerHintForm.kt',
                       'core/WechatThemeClubArchive.kt', 'xposed/WechatThemeClubPackage.kt',
                       'xposed/WechatThemeResourceRuntime.kt', 'xposed/WechatThemeClubRowRuntime.kt',
                       'xposed/WechatThemeClubSurfaceRuntime.kt', 'xposed/ThemeMuseRuntime.kt',
-                      'xposed/ConversationDeleteRuntime.kt')
+                      'xposed/ConversationDeleteRuntime.kt', 'config/LiquidGlassOptions.kt',
+                      'xposed/WechatLiquidGlassRuntime.kt', 'config/WeKitPortKeys.kt',
+                      'xposed/WeKitPortRuntime.kt', 'xposed/DrawerBridge.kt',
+                      'xposed/DrawerSwipe.kt', 'xposed/DrawerPage.kt', 'xposed/DrawerSymbol.kt',
+                      'xposed/DrawerIdentity.kt', 'xposed/DrawerWeather.kt',
+                      'xposed/DrawerActions.kt', 'xposed/DrawerExtras.kt')
 )
 
 def sha(data): return hashlib.sha256(data).hexdigest()
@@ -63,7 +69,10 @@ def render(label, relative, text, version):
     elif relative.name == 'HostSettingsScreen.kt':
         text, count = re.subn(r'黑耳钉 [0-9A-Za-z.\-]+ · libxposed API 102',
                               '黑耳钉 ' + version + ' · libxposed API 102', text)
-        assert count == 1
+        assert count in (0, 1)
+        assert PACKAGE + '.BuildConfig.VERSION_NAME' in text
+        assert PACKAGE + '.BuildConfig.VERSION_CODE' in text
+        assert PACKAGE + '.BuildConfig.BUILD_TIME_UTC' in text
     return text
 
 def generated():

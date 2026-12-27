@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "scope": "Exact generated production bytes; namespace-adjusted existing JVM test fixtures, no ART/device/business execution",
+  "suites": [
+    {
+      "engine": "v8080",
+      "suite": "verify-chat-direct-actions.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8081",
+      "suite": "verify-chat-direct-actions.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8080",
+      "suite": "verify-chat-quick-chip-ui.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8081",
+      "suite": "verify-chat-quick-chip-ui.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8080",
+      "suite": "verify-local-settings.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8081",
+      "suite": "verify-local-settings.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8080",
+      "suite": "verify-chat-row.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8081",
+      "suite": "verify-chat-row.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8080",
+      "suite": "verify-chat-quick-runtime.py",
+      "exitCode": 0
+    },
+    {
+      "engine": "v8081",
+      "suite": "verify-chat-quick-runtime.py",
+      "exitCode": 0
+    }
+  ]
+}

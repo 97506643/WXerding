@@ -23,6 +23,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.ImageView
+import com.luckycry.blackearstud.config.LiquidGlassOptions
 import com.luckycry.blackearstud.config.WechatThemeOptions
 import io.github.libxposed.api.XposedInterface
 import java.lang.ref.WeakReference
@@ -83,6 +84,7 @@ internal class WechatLiquidBottomBarRuntime(
 
     private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == null || key == WechatThemeOptions.KEY_LIQUID_BOTTOM_BAR || key == WechatThemeOptions.KEY_LIQUID_REFRACTION ||
+            key == LiquidGlassOptions.KEY_BOTTOM_BAR_IOS ||
             key == "wechat_theme_enabled" || key == "wechat_theme_current") post("settings") {
             for (activity in launchers.keys.toList()) refresh(activity)
         }
@@ -332,6 +334,7 @@ internal class WechatLiquidBottomBarRuntime(
             replace(panel,fresh)
             fresh
         }
+        lens.setIosStyle(LiquidGlassOptions.fromPreferences(prefs).bottomBarIos)
         lens.configure(panel.width,panel.height,density,night,lensLefts,lensRights,index)
         if(!refractionEnabled())binding.sampler?.clear(lens)
     }

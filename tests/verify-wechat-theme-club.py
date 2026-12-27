@@ -18,8 +18,8 @@ import zipfile
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CACHE = Path('/root/workspace/blackearstud-build-env/gradle-user-home/caches/modules-2/files-2.1')
-DEFAULT_THEMES = Path('/sdcard/Download/DSH-Go/ThemeClub-解密')
+DEFAULT_CACHE = Path(os.environ.get('GRADLE_USER_HOME', Path.home() / '.gradle')) / 'caches/modules-2/files-2.1'
+DEFAULT_THEMES = Path(os.environ.get('THEMECLUB_SAMPLES', ROOT.parent / 'ThemeClub'))
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--cache', type=Path, default=DEFAULT_CACHE)
 parser.add_argument('--themes', type=Path, default=DEFAULT_THEMES)
@@ -148,11 +148,14 @@ with tempfile.TemporaryDirectory(prefix='blackear-theme-club-') as temp:
     write_zip(fixtures / 'badchunk.zip', base_entries(info_text(), dark=False,
         left_chunk=np_tc(xs=(1000, 1002))))
     write_zip(fixtures / 'escape.zip', base_entries(info_text(theme='A"B中', ascii_only=True), dark=False))
+    write_zip(fixtures / 'safe-directories.zip',
+              [('assets/', b''), ('unused/nested/', b'')] + base_entries(info_text('目录项主题'), dark=False))
     gif_entries = base_entries(info_text(), dark=False)
     gif_entries = [(name, b'GIF89a' + b'\x00' * 10 if name == 'common_more.png' else data)
                    for name, data in gif_entries]
     write_zip(fixtures / 'gifmapped.zip', gif_entries)
     write_zip(fixtures / 'traversal.zip', [('info.json', info_text().encode()), ('../evil.png', png(4, 4))])
+    write_zip(fixtures / 'traversal-directory.zip', [('../', b''), ('info.json', info_text().encode())])
     write_zip(fixtures / 'nested.zip', [('sub/info.json', info_text().encode())])
     with zipfile.ZipFile(fixtures / 'duplicate.zip', 'w') as archive:
         archive.writestr('info.json', info_text())
@@ -524,6 +527,14 @@ fun main(args: Array<String>) {
     val escape = WechatThemeClubPackage.decode(File(fixtures, "escape.zip"), 15L)
     ck(escape.snapshot.name == "A\"B中", "escaped info.json string parsed")
 
+    val explicitDirectories = File(fixtures, "safe-directories.zip")
+    ck(WechatThemeClubArchive.isClub(explicitDirectories), "safe directory records do not hide ThemeClub type")
+    val directoryInfo = WechatThemeClubArchive.readInfo(explicitDirectories)
+    ck(directoryInfo.name == "目录项主题" && directoryInfo.names.contains("info.json") &&
+        directoryInfo.names.none { '/' in it }, "safe directory records are ignored as data paths")
+    ck(WechatThemeClubArchive.readAssets(explicitDirectories, directoryInfo.names).containsKey("full_chat_bg.png"),
+        "ThemeClub assets remain readable with explicit directory records")
+
     val gifMapped = WechatThemeClubPackage.decode(File(fixtures, "gifmapped.zip"), 16L)
     ck(!gifMapped.snapshot.resourcesLight.containsKey("icons_outlined_more"), "GIF disguised .png skipped")
     ck(gifMapped.unsupported.any { it.contains("common_more.png") }, "GIF disguised .png disclosed")
@@ -531,6 +542,9 @@ fun main(args: Array<String>) {
 
     expectReject("traversal archive", "Archive path rejected") {
         WechatThemeClubArchive.readInfo(File(fixtures, "traversal.zip"))
+    }
+    expectReject("traversal directory record", "Archive path rejected: invalid directory entry name") {
+        WechatThemeClubArchive.readInfo(File(fixtures, "traversal-directory.zip"))
     }
     expectReject("nested archive root", "Archive path rejected") {
         WechatThemeClubArchive.readInfo(File(fixtures, "nested.zip"))

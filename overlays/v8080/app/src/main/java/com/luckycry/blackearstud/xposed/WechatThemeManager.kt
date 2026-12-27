@@ -51,18 +51,32 @@ internal class WechatThemeManager(
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == null || key == WechatThemeOptions.KEY_ENABLED) post { onVisualsChanged?.invoke() }
     }
+    private val resultOwners = mutableListOf<Class<*>>()
+    // Constructed before the theme runtimes: backup results must not depend on their installation.
+    init { installResultRoutes(host.classLoader) }
+
     fun snapshot(): WechatThemeSnapshot? = if (runCatching { prefs.getBoolean(WechatThemeOptions.KEY_ENABLED, false) }.getOrDefault(false)) current else null
     fun name(): String = current?.name ?: if (ready) "未导入" else "正在读取"
     fun savedThemes(): List<SavedTheme> = saved.toList()
     fun activeId(): String? = activeHash
 
-    fun install(loader: ClassLoader) {
+    private fun installResultRoutes(loader: ClassLoader) {
         for (name in listOf("com.tencent.mm.ui.MMActivity", "com.tencent.mm.ui.LauncherUI")) try {
             val type = loader.loadClass(name)
             val target = type.getDeclaredMethod("onActivityResult", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Intent::class.java)
             check(target.returnType == Void.TYPE)
             api.hook(target).setId("blackearstud.wechat_theme.result.$name").intercept { chain ->
                 val result = chain.proceed()
+                try {
+                    if (Looper.myLooper() == Looper.getMainLooper()) {
+                        com.luckycry.blackearstud.ui.HostSettingsScreen.onBackupActivityResult(
+                            chain.thisObject as? Activity,
+                            chain.args.getOrNull(0) as? Int ?: -1,
+                            chain.args.getOrNull(1) as? Int ?: Activity.RESULT_CANCELED,
+                            chain.args.getOrNull(2) as? Intent
+                        )
+                    }
+                } catch (error: Throwable) { failure("backup_result", error) }
                 try { if (Looper.myLooper() == Looper.getMainLooper() && chain.args.getOrNull(0) == REQUEST) {
                     val pick = pending
                     if (pick != null && pick.activity.get() === chain.thisObject) {
@@ -95,7 +109,14 @@ internal class WechatThemeManager(
                 } } catch (error: Throwable) { failure("result", error) }
                 result
             }
-        } catch (error: Throwable) { failure("result_install", error) }
+            resultOwners += type
+            runCatching { report("wechat_theme.result_install.$name.ok", null) }
+        } catch (error: Throwable) { failure("result_install.$name", error) }
+        com.luckycry.blackearstud.ui.HostSettingsScreen.configureBackupResults(resultOwners.toList())
+    }
+
+    @Suppress("UNUSED_PARAMETER")
+    fun install(loader: ClassLoader) {
         prefs.registerOnSharedPreferenceChangeListener(listener)
         host.registerComponentCallbacks(object : ComponentCallbacks {
             override fun onConfigurationChanged(newConfig: Configuration) { post { onVisualsChanged?.invoke() } }
@@ -120,6 +141,10 @@ internal class WechatThemeManager(
     fun pick(activity: Activity, callback: (Preview?, String?) -> Unit) {
         check(Looper.myLooper() == Looper.getMainLooper())
         if (!ready) { callback(null, "主题服务正在读取，请稍后重试"); return }
+        if (resultOwners.none { it.isInstance(activity) }) {
+            callback(null, "系统文件选择回调未就绪，当前页面暂不可用；请重启微信后重试")
+            return
+        }
         val priorOwner = pending?.activity?.get()
         if (priorOwner == null || priorOwner.isFinishing || priorOwner.isDestroyed) pending = null
         if (pending != null || activity.isFinishing || activity.isDestroyed) { callback(null, "文件选择尚未结束"); return }

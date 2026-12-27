@@ -15,11 +15,19 @@ object ModuleUiStyle {
         SHADCN("shadcn", "shadcn", "黑白边框、紧凑小圆角")
     }
 
-    val DEFAULT: Kind = Kind.MIUIX
+    enum class PageTransition(val id: String, val label: String) {
+        AOSP("aosp", "AOSP"),
+        FADE("fade", "淡入淡出"),
+        NONE("none", "无动画")
+    }
+
+    val DEFAULT: Kind = Kind.MATERIAL3
 
     private const val PREFS_NAME = "blackearstud_module_ui"
     private const val KEY_INTERFACE_STYLE = "interface_style"
+    const val KEY_PAGE_TRANSITION = "page_transition_animation"
     private val confirmedStyles = WeakHashMap<SharedPreferences, Kind>()
+    private val confirmedPageTransitions = WeakHashMap<SharedPreferences, PageTransition>()
     private val confirmedStylesLock = Any()
     private val saveLock = Any()
 
@@ -66,6 +74,45 @@ object ModuleUiStyle {
         return Kind.values().firstOrNull { it.id == id } ?: DEFAULT
     }
 
+    fun readPageTransition(context: Context): PageTransition = try {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        synchronized(confirmedStylesLock) {
+            confirmedPageTransitions[prefs] ?: readPageTransitionFromPreferences(prefs).also {
+                confirmedPageTransitions[prefs] = it
+            }
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        PageTransition.AOSP
+    }
+
+    /** Call on an IO thread; a failed commit must not become the visible selection. */
+    fun savePageTransition(context: Context, transition: PageTransition): Boolean = try {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        synchronized(saveLock) {
+            synchronized(confirmedStylesLock) {
+                if (!confirmedPageTransitions.containsKey(prefs)) {
+                    confirmedPageTransitions[prefs] = readPageTransitionFromPreferences(prefs)
+                }
+            }
+            val committed = prefs.edit().putString(KEY_PAGE_TRANSITION, transition.id).commit()
+            if (committed) {
+                synchronized(confirmedStylesLock) { confirmedPageTransitions[prefs] = transition }
+            }
+            committed
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun readPageTransitionFromPreferences(prefs: SharedPreferences): PageTransition {
+        val id = prefs.getString(KEY_PAGE_TRANSITION, PageTransition.AOSP.id)
+        return PageTransition.values().firstOrNull { it.id == id } ?: PageTransition.AOSP
+    }
+
     data class Tokens(
         val background: Int,
         val surface: Int,
@@ -100,11 +147,11 @@ object ModuleUiStyle {
             switchOutline = false
         ),
         Kind.MATERIAL3 to Tokens(
-            background = 0xfff7f2fa.toInt(), surface = 0xfffffbfe.toInt(),
-            ink = 0xff1d1b20.toInt(), secondary = 0xff625b71.toInt(),
-            search = 0xffece6f0.toInt(), selected = 0xffe8def8.toInt(), border = 0xffcac4d0.toInt(),
-            cardRadiusDp = 28, searchRadiusDp = 28, navRadiusDp = 32, cardGapDp = 8,
-            titleSp = 36, rowTitleSp = 20, rowHeightDp = 76, rowVerticalDp = 16,
+            background = 0xffe9f1e6.toInt(), surface = 0xfff8fbf4.toInt(),
+            ink = 0xff181d18.toInt(), secondary = 0xff414941.toInt(),
+            search = 0xffebefe7.toInt(), selected = 0xffd3e8d2.toInt(), border = 0xffc1c9be.toInt(),
+            cardRadiusDp = 16, searchRadiusDp = 28, navRadiusDp = 32, cardGapDp = 4,
+            titleSp = 36, rowTitleSp = 17, rowHeightDp = 72, rowVerticalDp = 12,
             divider = false, switchWidthDp = 52, switchHeightDp = 32, switchThumbDp = 24,
             switchOutline = true
         ),
@@ -144,9 +191,9 @@ object ModuleUiStyle {
             search = 0xff252525.toInt(), selected = 0xff1b3b2a.toInt(), border = 0xff343434.toInt()
         ),
         Kind.MATERIAL3 to lightTokens.getValue(Kind.MATERIAL3).copy(
-            background = 0xff141218.toInt(), surface = 0xff211f26.toInt(),
-            ink = 0xffe6e0e9.toInt(), secondary = 0xffcac4d0.toInt(),
-            search = 0xff2b2930.toInt(), selected = 0xff4a4458.toInt(), border = 0xff49454f.toInt()
+            background = 0xff101510.toInt(), surface = 0xff353a35.toInt(),
+            ink = 0xffdfe4dc.toInt(), secondary = 0xffc1c9be.toInt(),
+            search = 0xff1c211c.toInt(), selected = 0xff394b3b.toInt(), border = 0xff414941.toInt()
         ),
         Kind.COUI to lightTokens.getValue(Kind.COUI).copy(
             background = 0xff101722.toInt(), surface = 0xff1c2635.toInt(),

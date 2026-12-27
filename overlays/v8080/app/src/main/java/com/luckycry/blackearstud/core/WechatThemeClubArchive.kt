@@ -31,10 +31,15 @@ internal object WechatThemeClubArchive {
             while (entries.hasMoreElements()) {
                 require(++count <= MAX_ENTRIES) { "Archive entry count rejected" }
                 val entry = entries.nextElement()
-                if (entry.isDirectory) continue
-                val name = entry.name
-                validateName(name)
-                require(names.add(name)) { "Archive path rejected" }
+                val name = if (entry.isDirectory) validateDirectoryName(entry.name) else {
+                    validateName(entry.name)
+                    entry.name
+                }
+                require(names.add(name)) { "Archive path rejected: duplicate entry" }
+                if (entry.isDirectory) {
+                    require(entry.size == 0L) { "Archive path rejected: directory entry contains data" }
+                    continue
+                }
                 if (name == "info.json") club = true
                 if (name == "settings.json" || name.endsWith("/settings.json")) legacy = true
             }
@@ -85,18 +90,25 @@ internal object WechatThemeClubArchive {
 
     private fun validateEntries(entries: List<ZipEntry>): Set<String> {
         require(entries.size in 1..MAX_ENTRIES) { "Archive entry count rejected" }
-        val names = HashSet<String>()
+        val allNames = HashSet<String>()
+        val fileNames = LinkedHashSet<String>()
         var total = 0L
         for (entry in entries) {
-            require(!entry.isDirectory) { "Archive path rejected" }
-            val path = entry.name
-            validateName(path)
-            require(names.add(path)) { "Archive path rejected" }
+            val path = if (entry.isDirectory) validateDirectoryName(entry.name) else {
+                validateName(entry.name)
+                entry.name
+            }
+            require(allNames.add(path)) { "Archive path rejected: duplicate entry" }
             require(entry.size in 0..MAX_ENTRY_BYTES && entry.compressedSize >= 0) { "Archive entry size rejected" }
-            total += entry.size
-            require(total <= MAX_TOTAL_BYTES) { "Expanded archive rejected" }
+            if (entry.isDirectory) {
+                require(entry.size == 0L) { "Archive path rejected: directory entry contains data" }
+            } else {
+                fileNames += path
+                total += entry.size
+                require(total <= MAX_TOTAL_BYTES) { "Expanded archive rejected" }
+            }
         }
-        return names
+        return fileNames
     }
 
     /** Stops at the count limit before materializing an attacker-controlled central directory. */
@@ -112,7 +124,23 @@ internal object WechatThemeClubArchive {
 
     private fun validateName(name: String) {
         require(name.length in 1..MAX_NAME_LENGTH && name != "." && name != ".." &&
-            '/' !in name && '\\' !in name && ':' !in name && name.none(Char::isISOControl)) { "Archive path rejected" }
+            '/' !in name && '\\' !in name && ':' !in name && name.none(Char::isISOControl)) {
+            "Archive path rejected: invalid file entry name"
+        }
+    }
+
+    /** Directory records are metadata only; accept only canonical relative components. */
+    private fun validateDirectoryName(name: String): String {
+        require(name.length in 2..MAX_NAME_LENGTH && name.endsWith('/') && !name.startsWith('/') &&
+            '\\' !in name && ':' !in name && name.none(Char::isISOControl)) {
+            "Archive path rejected: invalid directory entry name"
+        }
+        val path = name.dropLast(1)
+        val components = path.split('/')
+        require(components.size <= 4 && components.all { it.isNotEmpty() && it != "." && it != ".." }) {
+            "Archive path rejected: invalid directory entry name"
+        }
+        return path
     }
 
     private fun readEntry(zip: ZipFile, entry: ZipEntry, limit: Long, spent: Long, totalLimit: Long): ByteArray {

@@ -1,7 +1,12 @@
+import java.time.Instant
+
 plugins {
     id("com.android.application")
 }
 
+val testPackage = providers.gradleProperty("blackearTestPackage").orNull == "true"
+val buildTimeUtc = providers.environmentVariable("SOURCE_DATE_EPOCH").orNull
+    ?.let { Instant.ofEpochSecond(it.toLong()) } ?: Instant.now()
 val generatedEngines = layout.buildDirectory.dir("generated/source/engines")
 val generateEngines = tasks.register<Exec>("generateEngines") {
     inputs.file(rootProject.file("tools/generate-engines.py"))
@@ -18,15 +23,35 @@ val generateEngines = tasks.register<Exec>("generateEngines") {
 
 android {
     namespace = "com.luckycry.blackearstud"
+    buildFeatures { buildConfig = true }
     compileSdk = 37
-
     defaultConfig {
-        applicationId = "com.luckycry.blackearstud"
+        applicationId = if (testPackage) "com.luckycry.blackearstud.test" else "com.luckycry.blackearstud"
         minSdk = 26
         targetSdk = 35
-        versionCode = 73
-        versionName = "1.0.8"
+        versionCode = 77
+        versionName = "2.0.4"
+        buildConfigField("String", "BUILD_TIME_UTC", "\"$buildTimeUtc\"")
+        manifestPlaceholders["appLabel"] = if (testPackage) "黑耳钉测试版" else "黑耳钉"
         ndk { abiFilters += listOf("arm64-v8a") }
+    }
+    signingConfigs {
+        if (testPackage) {
+            create("blackearTest") {
+                storeFile = rootProject.file("test-signing.keystore")
+                storePassword = providers.environmentVariable("BLACK_EAR_TEST_STORE_PASSWORD").orNull
+                keyAlias = "blackearstud-test"
+                keyPassword = providers.environmentVariable("BLACK_EAR_TEST_KEY_PASSWORD").orNull ?: storePassword
+                enableV1Signing = false
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            if (testPackage) signingConfig = signingConfigs.getByName("blackearTest")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21

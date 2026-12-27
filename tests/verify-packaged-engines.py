@@ -99,12 +99,39 @@ with zipfile.ZipFile(a.apk) as z:
         ok('border' in {f['name'] for f in stroke['fields']},
            label + ' owned footer overlay stroke state packaged')
         pages = {f['name'] for f in classes[prefix + 'ui/HostSettingsScreen$Page;']['fields']}
-        ok({'MODULE_ACCENT', 'SWITCH_TRACK', 'COMPOSER_CAPSULE'} <= pages and 'MODULE_COLORS' not in pages,
-           label + ' three separate color pages replace the combined editor')
+        ok('COMPOSER_CAPSULE' in pages and not {'MODULE_ACCENT', 'SWITCH_TRACK', 'MODULE_COLORS'} & pages,
+           label + ' legacy module color routes removed; composer capsule editor retained')
         fields = {f['name'] for f in classes[prefix + 'ui/ModuleColorForm$Field;']['fields']}
-        ok({'ACCENT', 'TRACK', 'COMPOSER_CAPSULE'} <= fields, label + ' three independently editable fields')
+        ok({'ACCENT', 'TRACK', 'COMPOSER_CAPSULE'} <= fields,
+           label + ' legacy color schema retained for backup compatibility')
         styles = {f['name'] for f in classes[prefix + 'ui/ModuleUiStyle$Kind;']['fields']}
         ok({'WEUI', 'MATERIAL3', 'COUI', 'MIUIX', 'SHADCN'} <= styles, label + ' all interface styles packaged')
+        transitions = {f['name'] for f in classes[prefix + 'ui/ModuleUiStyle$PageTransition;']['fields']}
+        ok({'AOSP', 'FADE', 'NONE'} <= transitions, label + ' all page transitions packaged')
+        style_methods = {m['name'] for m in classes[prefix + 'ui/ModuleUiStyle;']['methods']}
+        ok({'read', 'save', 'readPageTransition', 'savePageTransition'} <= style_methods,
+           label + ' real style and transition persistence packaged')
+        backup = classes[prefix + 'ui/ModuleBackupArchive;']
+        backup_methods = {m['name'] for m in backup['methods']}
+        backup_fields = {f['name'] for f in backup['fields']}
+        ok({'export', 'restore'} <= backup_methods and
+           prefix + 'ui/ModuleBackupArchive$RestoreResult;' in classes,
+           label + ' non-theme settings archive implementation packaged')
+        ok(not {'listThemeFiles', 'validateThemeArchive', 'addTreeSources', 'safeThemeMeta', 'safeHost'} & backup_methods and
+           'THEME_META_PREFS' not in backup_fields,
+           label + ' packaged archive has no theme enumeration, validation, or metadata path')
+        ok({'isBackupItem', 'isLegacyThemeItem', 'replaceCover'} <= backup_methods,
+           label + ' packaged archive retains strict v2 items, v1 theme discard, and cover restore')
+        store_methods = {m['name'] for m in classes[prefix + 'config/HostSettingsStore;']['methods']}
+        ok({'backupSnapshot', 'restoreBackup'} <= store_methods, label + ' real backup store API packaged')
+        session = classes[prefix + 'ui/HostSettingsScreen$Session;']
+        session_methods = {m['name'] for m in session['methods']}
+        ok({'launchBackupPicker', 'backupPickerReady', 'confirmBackupImportPicker',
+            'chooseUiStyle', 'saveUiStyle', 'choosePageTransition', 'savePageTransition',
+            'clearPageNavigationTransition', 'clearTabTransition'} <= session_methods and
+           any(n.startswith('onBackupActivityResult') for n in session_methods) and
+           'pendingBackupExport' in {f['name'] for f in session['fields']},
+           label + ' actual settings actions and archive-result routing packaged')
         module_colors = classes[prefix + 'config/ModuleColorOptions;']
         ok('composerCapsule' in {f['name'] for f in module_colors['fields']} and
            'KEY_COMPOSER_CAPSULE' in {f['name'] for f in module_colors['fields']}, label + ' adjustable opaque capsule color preference packaged')

@@ -30,7 +30,7 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
             MomentsTimeOptions.KEY_ENABLED, MomentsOptions.KEY_FAKE_SWIPE_MENU,
             KEY_DELETE_CONVERSATION_KEEP_HISTORY,
             ComposerHintOptions.KEY_ENABLED,
-            ModuleColorOptions.KEY_NAV_GLASS)
+            ModuleColorOptions.KEY_NAV_GLASS) + LiquidGlassOptions.allowedKeys + WeKitPortKeys.booleanKeys
     }
 
     private val lock = Any()
@@ -44,6 +44,33 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
     private var migrationError = ""
 
     val preferences: SharedPreferences = ConfirmedPreferences()
+
+    /** A consistent, sanitized host-settings snapshot for the module backup format. */
+    fun backupSnapshot(): Map<String, Any> = synchronized(lock) {
+        check(healthy) { "Settings storage is unavailable" }
+        confirmed.filterKeys { it != MIGRATED }.toMap()
+    }
+
+    /** Replace host settings only after the caller has validated the complete archive. */
+    fun restoreBackup(values: Map<String, Any>): Boolean {
+        val notifications = mutableSetOf<String>()
+        val ok = synchronized(lock) {
+            if (!healthy || values.size > 512) return@synchronized false
+            val clean = runCatching { sanitize(values) }.getOrNull() ?: return@synchronized false
+            if (clean.keys != values.keys || values.keys.any { it == MIGRATED }) return@synchronized false
+            val next = clean + (MIGRATED to true)
+            notifications.addAll(confirmed.keys + next.keys)
+            notifications.removeAll { confirmed[it] == next[it] }
+            commit(next)
+        }
+        if (ok) {
+            val observers = synchronized(lock) { listeners.keys.toList() }
+            for (key in notifications) for (observer in observers) {
+                try { observer.onSharedPreferenceChanged(preferences, key) } catch (_: RuntimeException) { }
+            }
+        }
+        return ok
+    }
 
     init {
         try {
@@ -130,10 +157,11 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
 
     /** Also repairs optimistic leftovers from earlier failed commits before another commit. */
     private fun commit(next: Map<String, Any>): Boolean {
-        val touched = next.keys + dirty
+        val removed = (confirmed.keys + dirty).filter { it !in next }
+        val touched = next.keys + dirty + removed
         val ok = try {
             val editor = checkNotNull(local).edit()
-            for (key in dirty) if (key !in next) editor.remove(key)
+            for (key in removed) editor.remove(key)
             for ((key, value) in next) when (value) {
                 is Boolean -> editor.putBoolean(key, value)
                 is String -> editor.putString(key, value)
@@ -459,7 +487,7 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
         MomentsOptions.fromPreferences(preferences).writeTo(this)
         putBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, preferences.getBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, false))
         putBoolean(KEY_DELETE_CONVERSATION_KEEP_HISTORY, preferences.getBoolean(KEY_DELETE_CONVERSATION_KEEP_HISTORY, false))
-        putBoolean(ModuleColorOptions.KEY_NAV_GLASS, preferences.getBoolean(ModuleColorOptions.KEY_NAV_GLASS, false))
+        putBoolean(ModuleColorOptions.KEY_NAV_GLASS, preferences.getBoolean(ModuleColorOptions.KEY_NAV_GLASS, true))
         RecallStyleOptions.fromPreferences(preferences).writeTo(this)
         putString(ModuleTheme.KEY, preferences.getString(ModuleTheme.KEY, ModuleTheme.DEFAULT))
         putBoolean(WechatThemeOptions.KEY_ENABLED, preferences.getBoolean(WechatThemeOptions.KEY_ENABLED, false))
@@ -478,6 +506,9 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
         MomentsTimeOptions.writeTo(this, preferences)
         ModuleColorOptions.fromPreferences(preferences).writeTo(this)
         ComposerHintOptions.fromPreferences(preferences).writeTo(this)
+        for ((key, value) in LiquidGlassOptions.fromPreferences(preferences).preferenceMap()) {
+            putBoolean(key, value as Boolean)
+        }
     }
 
     private inner class ConfirmedPreferences : SharedPreferences {

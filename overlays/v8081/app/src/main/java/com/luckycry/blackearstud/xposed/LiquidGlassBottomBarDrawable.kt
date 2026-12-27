@@ -39,6 +39,7 @@ internal class LiquidGlassBottomBarDrawable : Drawable() {
     private var selected=-1;private var pose=LiquidLensMotion.Pose(0f,1f);private var bend=0f
     private var animator:ValueAnimator?=null;private var initialized=false
     private var currentAlpha=255;private var currentFilter:ColorFilter?=null
+    private var iosStyle=true
     private var material:LiquidGlassMaterial?=LiquidGlassMaterials.create()
     private var followingPage=false
     var onMotionFinished:(()->Unit)?=null
@@ -47,6 +48,11 @@ internal class LiquidGlassBottomBarDrawable : Drawable() {
     fun setBackdrop(bitmap:Bitmap?){
         runCatching { material?.setBackdrop(bitmap,barWidth,barHeight) }.onFailure{material=null}
         invalidateSelf()
+    }
+    /** iOS style (true) vs Miuix style (false) liquid-glass palette. */
+    fun setIosStyle(ios:Boolean){
+        if(iosStyle==ios)return
+        iosStyle=ios;updatePalette()
     }
     fun followPage(position:Int,offset:Float){
         if(!initialized||position !in 0..3||!offset.isFinite()||offset !in 0f..1f||position==3&&offset>0f)return
@@ -113,9 +119,12 @@ internal class LiquidGlassBottomBarDrawable : Drawable() {
 
     private fun updatePalette(){
         val h=barHeight.coerceAtLeast(1f)
-        trackPaint.shader=LinearGradient(0f,0f,0f,h,
+        if(iosStyle)trackPaint.shader=LinearGradient(0f,0f,0f,h,
             if(night)intArrayOf(0xBD393C43.toInt(),0xA922242A.toInt(),0xC7353840.toInt())
             else intArrayOf(0xBFFFFFFF.toInt(),0xA9EEF2F7.toInt(),0xC5FAFBFF.toInt()),null,Shader.TileMode.CLAMP)
+        else trackPaint.shader=LinearGradient(0f,0f,0f,h,
+            if(night)intArrayOf(0xE6353840.toInt(),0xE62A2D33.toInt())
+            else intArrayOf(0xEDF5F6F8.toInt(),0xEDE3E6EB.toInt()),null,Shader.TileMode.CLAMP)
         trackSheen.shader=LinearGradient(0f,0f,0f,h,
             if(night)intArrayOf(0x55FFFFFF,0x14FFFFFF,0x00FFFFFF)
             else intArrayOf(0x8CFFFFFF.toInt(),0x22FFFFFF,0x00FFFFFF),null,Shader.TileMode.CLAMP)
@@ -124,9 +133,12 @@ internal class LiquidGlassBottomBarDrawable : Drawable() {
         lensShadow.shader=LinearGradient(0f,0f,0f,h,
             if(night)intArrayOf(0x08FFFFFF,0x166D798B,0x36161B24)
             else intArrayOf(0x26FFFFFF,0x188A97AB,0x34788A9E),null,Shader.TileMode.CLAMP)
-        lensBody.shader=LinearGradient(0f,0f,0f,h,
+        if(iosStyle)lensBody.shader=LinearGradient(0f,0f,0f,h,
             if(night)intArrayOf(0xF2959DA9.toInt(),0xDC545C68.toInt(),0xEA2D323A.toInt())
             else intArrayOf(0xF2FFFFFF.toInt(),0xE7FFFFFF.toInt(),0xDCE4ECF8.toInt()),null,Shader.TileMode.CLAMP)
+        else lensBody.shader=LinearGradient(0f,0f,0f,h,
+            if(night)intArrayOf(0xFF4A4F58.toInt(),0xFF34383F.toInt())
+            else intArrayOf(0xFFFFFFFF.toInt(),0xFFE9ECF1.toInt()),null,Shader.TileMode.CLAMP)
         lensGloss.shader=LinearGradient(0f,0f,0f,h,
             if(night)intArrayOf(0x60FFFFFF,0x30FFFFFF,0x00FFFFFF)
             else intArrayOf(0x70FFFFFF,0x28FFFFFF,0x00FFFFFF),null,Shader.TileMode.CLAMP)

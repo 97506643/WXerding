@@ -4,22 +4,22 @@ Projection adapts old fixtures to current color, background and recall contracts
 Generated production text is copied byte-for-byte. Android/host/API are JVM substitutes.
 """
 from pathlib import Path
-import argparse, hashlib, json, shutil, subprocess, sys, tempfile
+import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--cache',type=Path,required=True)
 p.add_argument('--android-jar',type=Path,required=True)
+p.add_argument('--json-jar',type=Path)
+p.add_argument('--api-jar',type=Path)
 p.add_argument('--report',type=Path)
 a=p.parse_args();root=Path(__file__).resolve().parents[1]
 # Every suite runs in a separate temporary checkout, not the caller's cwd.
 a.cache=a.cache.resolve(strict=True)
 a.android_jar=a.android_jar.resolve(strict=True)
 suites=['verify-chat-direct-actions.py','verify-chat-quick-chip-ui.py','verify-local-settings.py','verify-chat-row.py','verify-chat-quick-runtime.py']
-jsonjar=Path('/root/workspace/blackearstud-build-env/payment-test/json-20250517.jar')
-api102=Path('/root/workspace/blackearstud-build-env/gradle-user/caches/9.7.1/transforms/82e39afe0212a1c9893adec4aab4ff89/transformed/api-102.0.0-api.jar')
-lib=root.parent/'blackearstud-build-env/lib'
-if not jsonjar.is_file(): jsonjar=lib/'json-20250517.jar'
-if not api102.is_file(): api102=lib/'libxposed-api-102.0.0.jar'
+lib=Path(os.environ.get('BLACK_EAR_STUD_BUILD_ENV', root.parent/'blackearstud-build-env'))/'lib'
+jsonjar=(a.json_jar or lib/'json-20250517.jar').resolve(strict=True)
+api102=(a.api_jar or lib/'libxposed-api-102.0.0.jar').resolve(strict=True)
 background_fixture=root/'tests/composer_background_fakes.py'
 
 def replace_once(text, old, new):
@@ -162,7 +162,13 @@ with tempfile.TemporaryDirectory(prefix='blackear-unified-projected-') as tmp:
     if source.name=='verify-local-settings.py':
      text=replace_once(text,
       "str(root / 'app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt'), str(root / 'app/src/main/java/com/luckycry/blackearstud/config/MomentsTimeOptions.kt')]",
-      "str(root / 'app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt'), str(root / 'app/src/main/java/com/luckycry/blackearstud/config/ComposerHintOptions.kt'), str(root / 'app/src/main/java/com/luckycry/blackearstud/config/MomentsTimeOptions.kt')]")
+      "str(root / 'app/src/main/java/com/luckycry/blackearstud/config/ModuleColorOptions.kt'), str(root / 'app/src/main/java/com/luckycry/blackearstud/config/ComposerHintOptions.kt'), str(root / 'app/src/main/java/com/luckycry/blackearstud/config/LiquidGlassOptions.kt'), str(root / 'app/src/main/java/com/luckycry/blackearstud/config/WeKitPortKeys.kt'), str(root / 'app/src/main/java/com/luckycry/blackearstud/config/MomentsTimeOptions.kt')]")
+     # LiquidGlassOptions reads Android's default-valued Bundle overload.
+     # Add it only to the fixture; keep generated production bytes untouched.
+     text=replace_once(text,
+      'public boolean getBoolean(String k){return Boolean.TRUE.equals(m.get(k));}',
+      'public boolean getBoolean(String k){return getBoolean(k,false);}'
+      ' public boolean getBoolean(String k,boolean d){return m.containsKey(k)?(Boolean)m.get(k):d;}')
      old='denied{colorStore.call("setModuleColors",extras=data(ck.KEY_ACCENT to "#123456"))}'
      assert text.count(old)==1,'pinned old color fixture changed'
      text=text.replace(old,'''case(colorStore.call("setModuleColors",extras=data(ck.KEY_ACCENT to "#123456")).getBoolean("ok"))
@@ -184,6 +190,62 @@ with tempfile.TemporaryDirectory(prefix='blackear-unified-projected-') as tmp:
   check(R.fromPreferences(HostSettingsStore(Context(rr.restart())).preferences)==R.fromBundle(legacyResponse))
   check(rs.call("setRecallStyle",extras=recallPayload()).getBoolean("ok"))
   val beforeBadRecall=rr.writes''')
+     # Keep both fixed legacy check counts intact; run backup cases just before PASS.
+     marker='println("PASS $checks real HostSettingsStore'
+     text=replace_once(text,marker,'''run {
+   val start=checks
+   val migrated="host_settings_legacy_seeded_v1"
+   val foreign="foreign_backup_key"
+   val raw=FakePreferences().apply{seed(migrated,true);seed(foreign,"SENSITIVE");seed(T.KEY,"purple")}
+   val store=HostSettingsStore(Context(raw))
+   val original=store.backupSnapshot()
+   case(original==mapOf(T.KEY to "purple")&&raw.writes==0)
+   case(migrated !in original&&foreign !in original&&raw.disk[migrated]==true)
+   val beforeDisk=raw.disk.toMap();val beforeFacade=store.preferences.all.toMap()
+   val quick=com.luckycry.blackearstud.config.WechatThemeOptions.KEY_CHAT_QUICK_BAR
+   val valid=mapOf(quick to true)
+   for(invalid in listOf(valid+(foreign to true),valid+(migrated to true),valid+(quick to "true"))){
+    case(!store.restoreBackup(invalid))
+    case(raw.writes==0&&raw.disk==beforeDisk&&raw.memory==beforeDisk)
+    case(store.backupSnapshot()==original&&store.preferences.all==beforeFacade)
+   }
+   raw.fail=true
+   case(!store.restoreBackup(valid)&&raw.writes==1)
+   case(raw.memory[quick]==true&&T.KEY !in raw.memory&&raw.disk==beforeDisk)
+   case(store.backupSnapshot()==original&&store.preferences.all==beforeFacade)
+   case(HostSettingsStore(Context(raw.restart())).backupSnapshot()==original)
+   raw.fail=false
+   case(store.restoreBackup(original)&&quick !in raw.disk&&quick !in raw.memory)
+   val liquid=com.luckycry.blackearstud.config.LiquidGlassOptions.allowedKeys
+   val wekit=com.luckycry.blackearstud.config.WeKitPortKeys.booleanKeys
+   val keys=liquid+wekit+quick
+   case(liquid.isNotEmpty()&&wekit.isNotEmpty()&&keys.size==liquid.size+wekit.size+1)
+   val target=FakePreferences().apply{seed(T.KEY,"green");seed(S.KEY_DICE_RESULT,6)}
+   val dest=HostSettingsStore(Context(target))
+   val exported=dest.backupSnapshot()
+   for(enabled in listOf(true,false)){
+    val flags=keys.associateWith{enabled}
+    val writes=target.writes
+    case(dest.restoreBackup(flags)&&target.writes==writes+1)
+    case(dest.backupSnapshot()==flags&&migrated !in dest.backupSnapshot())
+    case(!dest.preferences.contains(T.KEY)&&!dest.preferences.contains(S.KEY_DICE_RESULT))
+    case(target.disk==flags+(migrated to true))
+    val legacy=FakePreferences().apply{seed(F.KEY_ANTI_RECALL,true)}
+    val restarted=HostSettingsStore(Context(target.restart()),legacy)
+    case(restarted.backupSnapshot()==flags)
+    for(key in keys){
+     case(dest.preferences.getBoolean(key,!enabled)==enabled)
+     case(restarted.preferences.getBoolean(key,!enabled)==enabled)
+    }
+    case(exported==mapOf(T.KEY to "green",S.KEY_DICE_RESULT to 6))
+   }
+   case(dest.restoreBackup(emptyMap())&&dest.backupSnapshot().isEmpty())
+   case(target.disk==mapOf(migrated to true))
+   case(HostSettingsStore(Context(target.restart())).backupSnapshot().isEmpty())
+   check(checks-start==32+4*keys.size){"Backup API assertion count changed: ${checks-start}"}
+   println("PASS ${checks-start} real backupSnapshot/restoreBackup assertions (${keys.size} Boolean keys)")
+  }
+  '''+marker)
     if source.name=='verify-chat-quick-runtime.py':
      text=quick_bar_fixture(text,label)
     dest.write_text(text.replace('com.luckycry.blackearstud','com.luckycry.blackearstud.'+label))

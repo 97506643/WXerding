@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Verify the first BlackEarStud debug APK without building/installing/signing it.
+"""Verify a BlackEarStud APK without building/installing/signing it.
 
-Usage: python3 tests/verify-apk.py /absolute/path/to/app-debug.apk
+Usage: python3 tests/verify-apk.py /absolute/path/to/BlackEarStud.apk
 Normal execution prints exactly one JSON report to stdout, with exit status 0
 only if ZIP, Xposed metadata, DEX headers, manifest badging and signature pass.
 Requires Python 3, Java and the already prepared local SDK/aapt2 tools.
@@ -12,7 +12,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
+import platform
 import re
 import shutil
 import struct
@@ -21,10 +23,15 @@ import sys
 import zipfile
 import zlib
 
-ENV_ROOT = Path('/root/workspace/blackearstud-build-env')
-DEFAULT_AAPT2 = ENV_ROOT / 'arm64-tools/aapt2'
-DEFAULT_APKSIGNER = ENV_ROOT / 'sdk/build-tools/37.0.0/lib/apksigner.jar'
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+ENV_ROOT = Path(os.environ.get('BLACK_EAR_STUD_BUILD_ENV', PROJECT_ROOT.parent / 'blackearstud-build-env'))
+SDK = Path(os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT') or ENV_ROOT / 'android-sdk')
+DEFAULT_AAPT2 = SDK / 'build-tools/37.0.0/aapt2'
+DEFAULT_APKSIGNER = SDK / 'build-tools/37.0.0/lib/apksigner.jar'
 EXPECTED_PACKAGE = 'com.luckycry.blackearstud'
+BUILD_CONFIG = (PROJECT_ROOT / 'app/build.gradle.kts').read_text()
+EXPECTED_VERSION_NAME = re.search(r'versionName\s*=\s*"([^"]+)"', BUILD_CONFIG).group(1)
+EXPECTED_VERSION_CODE = re.search(r'versionCode\s*=\s*([0-9]+)', BUILD_CONFIG).group(1)
 EXPECTED_ENTRY = EXPECTED_PACKAGE + '.xposed.BlackEarStudModule'
 METADATA_PREFIX = 'META-INF/xposed/'
 MAX_METADATA_BYTES = 64 * 1024
@@ -206,16 +213,18 @@ def run_tool(argv: list[str], timeout: int = 120) -> dict:
             'stdout': result.stdout, 'stderr': result.stderr}
 
 
-def parse_badging(text: str) -> dict:
+def parse_badging(text: str, expected_package: str = EXPECTED_PACKAGE) -> dict:
     package_line = re.search(r'^package:\s+(.*)$', text, re.MULTILINE)
     require(package_line is not None, 'aapt badging package line is missing')
     attributes = dict(re.findall(r"([A-Za-z][A-Za-z0-9_-]*)='([^']*)'", package_line.group(1)))
     sdk = re.search(r"^(?:sdkVersion|minSdkVersion):'([^']+)'", text, re.MULTILINE)
     target = re.search(r"^targetSdkVersion:'([^']+)'", text, re.MULTILINE)
     launcher = re.findall(r"^launchable-activity:\s+name='([^']+)'", text, re.MULTILINE)
-    require(attributes.get('name') == EXPECTED_PACKAGE, 'Manifest package name does not match')
-    require(attributes.get('versionName') == '1.0.8', 'Manifest versionName is not 1.0.8')
-    require(attributes.get('versionCode') == '73', 'Manifest versionCode is not 73')
+    require(attributes.get('name') == expected_package, 'Manifest package name does not match')
+    require(attributes.get('versionName') == EXPECTED_VERSION_NAME,
+            'Manifest versionName does not match app/build.gradle.kts')
+    require(attributes.get('versionCode') == EXPECTED_VERSION_CODE,
+            'Manifest versionCode does not match app/build.gradle.kts')
     require(sdk is not None and sdk.group(1) == '26', 'Manifest minSdk must be 26')
     require(target is not None and target.group(1) == '35', 'Manifest targetSdk must be 35')
     require(not launcher, 'Standalone launcher Activity must be absent; entry is inside WeChat settings')
@@ -228,6 +237,11 @@ def resolve_aapt(explicit: str | None) -> str:
     if explicit:
         require(Path(explicit).is_file(), 'Specified aapt/aapt2 tool does not exist')
         return str(Path(explicit).resolve())
+    # Linux SDK Build Tools ship x86-64 binaries; ARM hosts may provide a native aapt2.
+    if sys.platform == 'linux' and platform.machine().lower() in ('aarch64', 'arm64'):
+        native = shutil.which('aapt2')
+        if native:
+            return native
     if DEFAULT_AAPT2.is_file():
         return str(DEFAULT_AAPT2)
     fallback = shutil.which('aapt2') or shutil.which('aapt')
@@ -238,12 +252,14 @@ def resolve_aapt(explicit: str | None) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('apk', help='APK to inspect; not modified')
+    parser.add_argument('--expected-package', default=EXPECTED_PACKAGE,
+                        help='Expected manifest applicationId; module entry identity stays fixed')
     parser.add_argument('--aapt', help='Override aapt2/aapt executable path')
     parser.add_argument('--apksigner-jar', default=str(DEFAULT_APKSIGNER),
                         help='Official Android SDK apksigner.jar')
     parser.add_argument('--expected-signer-sha256',
                         default='c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06',
-                        help='Expected signer certificate SHA-256; defaults to the production release certificate')
+                        help='Expected signer SHA-256; defaults to the Android Debug certificate used by 2.0.3/2.0.4')
     parser.add_argument('--java', default=shutil.which('java') or 'java')
     args = parser.parse_args(argv)
     report = {'ok': False, 'apk': str(Path(args.apk).expanduser().resolve()),
@@ -260,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
         badging = run_tool([aapt, 'dump', 'badging', str(path)])
         report['badgingTool'] = badging
         require(badging['exitCode'] == 0, 'aapt dump badging failed')
-        report.update(parse_badging(badging['stdout']))
+        report.update(parse_badging(badging['stdout'], args.expected_package))
         signer = Path(args.apksigner_jar).expanduser().resolve()
         require(signer.is_file(), 'Official SDK apksigner.jar is missing')
         signature = run_tool([args.java, '-jar', str(signer), 'verify', '--verbose',
