@@ -1,0 +1,2 @@
+PASS generated source matches 338 locked engine sources
+PASS 1573 baseline/overlay locks, effective source and identity contracts; no device operations

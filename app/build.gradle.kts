@@ -29,8 +29,8 @@ android {
         applicationId = if (testPackage) "com.luckycry.blackearstud.test" else "com.luckycry.blackearstud"
         minSdk = 26
         targetSdk = 35
-        versionCode = 77
-        versionName = "2.0.4"
+        versionCode = 78
+        versionName = "2.0.5"
         buildConfigField("String", "BUILD_TIME_UTC", "\"$buildTimeUtc\"")
         manifestPlaceholders["appLabel"] = if (testPackage) "黑耳钉测试版" else "黑耳钉"
         ndk { abiFilters += listOf("arm64-v8a") }

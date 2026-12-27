@@ -1,0 +1,10 @@
+Note: /tmp/blackearstud-invite-ikpclx9t/src/android/text/SpannableString.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS 77 real InviteDetailsRules/Runtime JVM assertions (Android/API/host substitutes)
+PASS real API102/SDK compilation; NOT Android insertion, rendering, storage, or invitation-server verification
+PASS 148 real GroupHistoryRuntime JVM assertions (Android/API/host substitutes, not WeChat)
+PASS 299 FeatureOptions JVM assertions (typed Android test substitutes, not device IPC)
+Test output: /tmp/blackearstud-feature-options-h4184lqk
+PASS 1536 real HostSettingsStore + ModuleTheme + WechatThemeOptions + FeatureOptions + GameEmojiRules JVM assertions (Android substitutes; not device/disk/LSPosed tests)
+Temporary JVM substitute test output: /tmp/blackearstud-local-settings-8tljfgac
+PASS 149 local-settings and native UI source boundary checks (not rendering/device tests)

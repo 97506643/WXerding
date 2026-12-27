@@ -19,7 +19,42 @@ def artifact(group, name, version):
 
 
 stubs = {
-    'android/content/Context.java': 'package android.content; public class Context {}',
+    'android/content/Context.java': 'package android.content; public class Context { public android.content.res.Resources getResources(){return new android.content.res.Resources();} }',
+    'android/content/res/Resources.java': 'package android.content.res; public class Resources { public final android.util.DisplayMetrics displayMetrics=new android.util.DisplayMetrics(); }',
+    'android/util/DisplayMetrics.java': 'package android.util; public class DisplayMetrics { public float density=1f; public int widthPixels=1080; }',
+    'android/graphics/Color.java': 'package android.graphics; public final class Color { public static final int WHITE=0xffffffff; public static int rgb(int r,int g,int b){return (0xff<<24)|(r<<16)|(g<<8)|b;} }',
+    'android/graphics/Typeface.java': 'package android.graphics; public class Typeface { public static final int NORMAL=0; public static Typeface create(String family,int style){return new Typeface();} }',
+    'android/graphics/drawable/Drawable.java': 'package android.graphics.drawable; public class Drawable {}',
+    'android/graphics/drawable/GradientDrawable.java': 'package android.graphics.drawable; public class GradientDrawable extends Drawable { public void setColor(int value){} public float cornerRadius; public void setCornerRadius(float value){cornerRadius=value;} }',
+    'android/view/Gravity.java': 'package android.view; public final class Gravity { public static final int CENTER=17; public static final int CENTER_VERTICAL=16; }',
+    'android/view/WindowManager.java': 'package android.view; public interface WindowManager { class LayoutParams { public static final int WRAP_CONTENT=-2; } }',
+    'android/view/Window.java': 'package android.view; import android.graphics.drawable.Drawable; public class Window { public void setBackgroundDrawable(Drawable value){} public void setDimAmount(float value){} public void setLayout(int width,int height){} }',
+    'android/view/View.java': '''package android.view; import android.content.Context; import android.graphics.drawable.Drawable;
+public class View { public static final int OVER_SCROLL_IF_CONTENT_SCROLLS=1; public Drawable background; public int overScrollMode;
+ public View(Context context){} public void setBackground(Drawable value){background=value;} public void setPadding(int l,int t,int r,int b){}
+ public void setOverScrollMode(int mode){overScrollMode=mode;} public void setContentDescription(CharSequence value){}
+}''',
+    'android/view/ViewGroup.java': '''package android.view; import android.content.Context;
+ public class ViewGroup extends View { public final java.util.List<View> children=new java.util.ArrayList<>(); public ViewGroup(Context context){super(context);} public void setClipToPadding(boolean value){}
+  public void addView(View view,LayoutParams params){children.add(view);} public static class LayoutParams { public int width,height; public LayoutParams(int w,int h){width=w;height=h;} }
+ public static class MarginLayoutParams extends LayoutParams { public int marginEnd; public MarginLayoutParams(int w,int h){super(w,h);} public void setMarginEnd(int value){marginEnd=value;} }
+}''',
+    'android/widget/TextView.java': '''package android.widget; import android.content.Context; import android.graphics.Typeface; import android.view.View;
+public class TextView extends View { public CharSequence text; public float textSize; public Typeface typeface; public boolean includeFontPadding=true; public int gravity,textColor;
+ public TextView(Context context){super(context);} public void setText(CharSequence value){text=value;} public CharSequence getText(){return text;}
+ public void setTextSize(float value){textSize=value;} public void setTypeface(Typeface value){typeface=value;} public void setIncludeFontPadding(boolean value){includeFontPadding=value;}
+ public void setGravity(int value){gravity=value;} public void setTextColor(int value){textColor=value;} public void setLineSpacing(float add,float mult){}
+}''',
+    'android/widget/LinearLayout.java': '''package android.widget; import android.content.Context; import android.view.View; import android.view.ViewGroup;
+public class LinearLayout extends ViewGroup { public static final int VERTICAL=1,HORIZONTAL=0; public int orientation,gravity; public LinearLayout(Context context){super(context);}
+ public void setOrientation(int value){orientation=value;} public void setGravity(int value){gravity=value;}
+ public static class LayoutParams extends ViewGroup.MarginLayoutParams { public float weight; public LayoutParams(int w,int h){super(w,h);} public LayoutParams(int w,int h,float weight){super(w,h);this.weight=weight;} }
+}''',
+    'android/widget/ScrollView.java': '''package android.widget; import android.content.Context; import android.view.View; import android.view.ViewGroup;
+public class ScrollView extends ViewGroup { public boolean fillViewport; public ScrollView(Context context){super(context);} public void setFillViewport(boolean value){fillViewport=value;}
+ public static class LayoutParams extends ViewGroup.LayoutParams { public LayoutParams(int w,int h){super(w,h);} }
+}''',
+    'android/R.java': 'package android; public final class R { public static final class style { public static final int Theme_DeviceDefault_Light_Dialog_Alert=1; } }',
     'android/app/Application.java': 'package android.app; public class Application extends android.content.Context {}',
     'android/content/SharedPreferences.java': '''package android.content;
 public interface SharedPreferences { boolean getBoolean(String key, boolean fallback); }''',
@@ -32,11 +67,19 @@ public class Intent {
 }''',
     'android/app/Activity.java': '''package android.app; import android.content.*; import java.util.*;
 public class Activity extends Context {
- public Intent intent=new Intent(); public boolean failLaunch;
+ public Intent intent=new Intent(); public boolean failLaunch,finishing,destroyed;
  public final List<Intent> started=new ArrayList<>(); public Intent getIntent(){return intent;}
  public Application getApplication(){return new Application();}
+ public boolean isFinishing(){return finishing;} public boolean isDestroyed(){return destroyed;}
  public void startActivity(Intent value){if(failLaunch)throw new IllegalStateException("PRIVATE_ROOM PRIVATE_MEMBER");started.add(value);}
 }''',
+    'android/app/AlertDialog.java': '''package android.app; import android.content.Context; import android.view.View; import android.view.Window; import android.widget.TextView;
+ public class AlertDialog {public static final int BUTTON_POSITIVE=-1;public static AlertDialog last;public final String title,message;public final View view;public final Window window=new Window();private final TextView button=new TextView(null);private boolean showing;
+  private AlertDialog(String t,String m,View v){title=t;message=m;view=v;} public void show(){showing=true;last=this;} public boolean isShowing(){return showing;} public TextView getButton(int which){return button;}
+  public static class Builder {private String title,message;private View view;public Builder(Context c){}public Builder(Context c,int theme){}
+   public Builder setTitle(CharSequence t){title=t.toString();return this;}public Builder setMessage(CharSequence m){message=m.toString();return this;}public Builder setView(View v){view=v;return this;}
+   public Builder setPositiveButton(CharSequence t,Object listener){return this;}public AlertDialog create(){return new AlertDialog(title,message,view);}public AlertDialog show(){AlertDialog d=create();d.show();return d;}}
+ }''',
     'io/github/libxposed/api/XposedInterface.java': '''package io.github.libxposed.api;
 import java.lang.reflect.Executable; import java.util.List;
 public interface XposedInterface {
@@ -47,12 +90,13 @@ public interface XposedInterface {
  interface Chain { Object getThisObject(); List<Object> getArgs(); Object proceed() throws Throwable; }
 }''',
     'com/luckycry/blackearstud/config/FeatureOptions.java': '''package com.luckycry.blackearstud.config;
-public final class FeatureOptions { public static final String KEY_GROUP_HISTORY="group_history_enabled"; }''',
+public final class FeatureOptions { public static final String KEY_GROUP_HISTORY="group_history_enabled"; public static final String KEY_INVITE_DETAILS="group_invite_details_enabled"; }''',
     'com/tencent/mm/ui/base/preference/Preference.java': '''package com.tencent.mm.ui.base.preference;
 public class Preference {
  public String q; public CharSequence title; public final android.content.Context context;
  public Preference(android.content.Context context){this.context=context;}
- public void H(String key){q=key;} public void R(CharSequence value){title=value;}
+  public void H(String key){q=key;} public void R(CharSequence value){title=value;}
+  public void E(String key){q=key;} public void P(CharSequence value){title=value;}
 }''',
     'com/tencent/mm/ui/base/preference/q.java': 'package com.tencent.mm.ui.base.preference; public interface q {}',
     'com/tencent/mm/ui/base/preference/g0.java': '''package com.tencent.mm.ui.base.preference; import java.util.*;
@@ -82,14 +126,15 @@ import io.github.libxposed.api.XposedInterface as X
 import java.lang.reflect.*
 
 private const val KEY="blackearstud.profile.member_history.v1"
+private const val INVITE_KEY="blackearstud.profile.invite_details.v1"
 private var checks=0
 private fun verify(ok:Boolean,label:String){check(ok){"group-history check $checks: $label"};checks++}
 private class Prefs:SharedPreferences {
-    var enabled=false; var fail=false
+    var enabled=false; var inviteEnabled=false; var fail=false
     override fun getBoolean(key:String,fallback:Boolean):Boolean {
-        verify(key=="group_history_enabled" && !fallback,"only group-history flag, default off")
+        verify(key in listOf("group_history_enabled","group_invite_details_enabled") && !fallback,"both profile feature flags default off")
         if(fail)error("PRIVATE_ROOM PRIVATE_MEMBER")
-        return enabled
+        return if(key=="group_history_enabled")enabled else inviteEnabled
     }
 }
 private class Engine:X {
@@ -110,9 +155,10 @@ private class Call(val receiver:Profile,val values:List<Any?>,val native:()->Any
     override fun getArgs():List<Any?> = values
     override fun proceed():Any? {proceeds++;fail?.let{throw it};return native()}
 }
-private class Fixture(prefs:Prefs?=Prefs(),val loader:ClassLoader=ClassLoader.getSystemClassLoader()) {
+private class Fixture(prefs:Prefs?=Prefs(),val loader:ClassLoader=ClassLoader.getSystemClassLoader(),
+    details:(String,String)->String?={room,user->"OBSERVED:$room:$user"}) {
     val prefs=prefs; val engine=Engine(); val reports=mutableListOf<String>()
-    val runtime=GroupHistoryRuntime(engine,prefs){message,error->reports+="$message ${error?.stackTraceToString().orEmpty()}"}
+    val runtime=GroupHistoryRuntime(engine,prefs,details){message,error->reports+="$message ${error?.stackTraceToString().orEmpty()}"}
     init {runtime.install(loader)}
     fun invoke(profile:Profile,name:String,row:Preference?=null,fail:Throwable?=null):Pair<Call,Any?> {
         val method=engine.callbacks.keys.single{it.name==name}; val marker=Any()
@@ -130,6 +176,7 @@ private fun profile(room:String?="PRIVATE_ROOM@chatroom",user:String?="PRIVATE_M
     intent=Intent().apply{if(room!=null)putExtra("Contact_ChatRoomId",room);if(user!=null)putExtra("Contact_User",user)}
 }
 private fun row(profile:Profile)=Preference(profile).apply{H(KEY);R("历史发言记录")}
+private fun inviteRow(profile:Profile)=Preference(profile).apply{H(INVITE_KEY);R("邀请详情")}
 fun main(){
     val f=Fixture(); val p=profile()
     verify(f.engine.callbacks.size==3,"exactly three hooks")
@@ -150,15 +197,37 @@ fun main(){
     verify(p.screen.rows.size==1 && p.initCalls==2 && p.resumeCalls==2,"init/resume once, no duplicate")
     val inserted=p.screen.rows.single()
     verify(inserted.q==KEY && inserted.title=="历史发言记录" && inserted.context===p,"stable native row uses same activity")
+    f.prefs.inviteEnabled=true;f.invoke(p,"onResume")
+    verify(p.screen.rows.size==2 && p.screen.rows.count{it.q==INVITE_KEY}==1,"invite row shares the verified history lifecycle hook")
+    val invite=p.screen.rows.single{it.q==INVITE_KEY}
+    verify(invite.title=="邀请详情" && invite.context===p,"invite row uses current native profile adapter")
+    val (inviteCall,inviteResult)=f.invoke(p,"onPreferenceTreeClick",invite)
+    val styledDialog=android.app.AlertDialog.last
+    val dialogRoot=styledDialog?.view as? android.widget.LinearLayout
+    val dialogHeader=dialogRoot?.children?.getOrNull(0) as? android.widget.LinearLayout
+    val dialogHeading=dialogHeader?.children?.getOrNull(1) as? android.widget.LinearLayout
+    val dialogScroll=dialogRoot?.children?.getOrNull(1) as? android.widget.ScrollView
+    val dialogBody=dialogScroll?.children?.getOrNull(0) as? android.widget.TextView
+    verify(inviteCall.proceeds==0 && inviteResult==true && dialogHeading?.children?.firstOrNull()?.let{(it as? android.widget.TextView)?.text}=="邀请详情",
+        "invite click is consumed and shows the custom card title")
+    verify(dialogRoot?.orientation==android.widget.LinearLayout.VERTICAL && dialogRoot.background is android.graphics.drawable.GradientDrawable
+        && dialogBody?.text=="OBSERVED:PRIVATE_ROOM@chatroom:PRIVATE_MEMBER" && dialogRoot.children.size==3,
+        "custom card has rounded surface, scrollable message card, and privacy footer")
+    verify(styledDialog?.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.textColor==android.graphics.Color.rgb(52,128,255),
+        "styled primary action uses the accent color")
+    f.prefs.inviteEnabled=false;p.nativeClick=true
+    val (disabledInviteCall,disabledInviteResult)=f.invoke(p,"onPreferenceTreeClick",invite)
+    verify(disabledInviteCall.proceeds==1 && disabledInviteResult==true,"disabled invite row falls through to native profile handling")
+    f.prefs.inviteEnabled=true
     val existing=profile().apply{screen.d(row(this),0)};f.invoke(existing,"initView")
-    verify(existing.screen.rows.size==1,"existing native key never duplicated")
+    verify(existing.screen.rows.count{it.q==KEY}==1 && existing.screen.rows.count{it.q==INVITE_KEY}==1,"existing native history key never duplicated")
     for(value in listOf(false,true)){
         p.nativeClick=value;val (call,result)=f.invoke(p,"onPreferenceTreeClick",Preference(p).apply{H("unrelated")})
         verify(call.proceeds==1 && result==value,"unrelated native boolean unchanged")
     }
     for(suffix in listOf("@chatroom","@im.chatroom")){
         val current=profile("OTHER_ROOM$suffix","OTHER_MEMBER")
-        f.invoke(current,"onResume");val (call,result)=f.invoke(current,"onPreferenceTreeClick",current.screen.rows.single())
+        f.invoke(current,"onResume");val (call,result)=f.invoke(current,"onPreferenceTreeClick",current.screen.rows.single{it.q==KEY})
         verify(call.proceeds==0 && result==true && current.started.size==1,"own click consumed, one launch")
         val intent=current.started.single()
         verify(intent.owner===current && intent.target.name=="com.tencent.mm.chatroom.ui.SelectedMemberChattingRecordUI",
@@ -179,6 +248,11 @@ fun main(){
         verify(closed.invoke(current,"onPreferenceTreeClick",row(current)).first.proceeds==1
             && current.screen.rows.isEmpty() && current.started.isEmpty(),"null/throwing preferences fail closed")
     }
+    val inviteOnly=Fixture(Prefs().apply{inviteEnabled=true})
+    val inviteOnlyProfile=profile();inviteOnly.invoke(inviteOnlyProfile,"initView")
+    verify(inviteOnlyProfile.screen.rows.map{it.q}==listOf(INVITE_KEY),"invite entry works when history feature is disabled")
+    verify(inviteOnly.invoke(inviteOnlyProfile,"onPreferenceTreeClick",inviteRow(inviteOnlyProfile)).second==true
+        && android.app.AlertDialog.last?.view != null,"invite-only click still shows the styled details card")
     val broken=profile().apply{screen.failFind=true};f.invoke(broken,"initView");f.invoke(broken,"onResume")
     verify(broken.screen.rows.isEmpty() && f.reports.count{it.startsWith("history.profile_failed") }==1,"row failure isolated, reported once")
     val launch=Fixture().apply{prefs!!.enabled=true};val noLaunch=profile().apply{failLaunch=true}

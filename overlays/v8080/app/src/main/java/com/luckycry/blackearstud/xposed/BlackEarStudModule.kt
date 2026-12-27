@@ -302,7 +302,7 @@ class BlackEarStudModule : XposedModule() {
             }.also { runtime -> runtime.install(host.classLoader); avatarRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "avatar.install_failed", it) }
         runCatching {
-            GroupHistoryRuntime(this, preferences) { message, error ->
+            GroupHistoryRuntime(this, preferences, { room, user -> inviteDetailsRuntime?.profileDetailsFor(room, user) }) { message, error ->
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); historyRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "history.install_failed", it) }

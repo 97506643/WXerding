@@ -79,7 +79,7 @@ for label in ('v8080', 'v8081'):
     ok('0x66FAFAFA' in home and '0x66121212' in home and '0x40FFFFFF' in home,
        label + ' module bottom glass uses v0.2.8 layered translucent material')
     ok('configurePlugins(' in module and 'com.luckycry.plugin.PluginRuntime' in module, label + ' module installs plugin runtime')
-ok(style['current_version'](gradle), 'version bumped to 2.0.4 / 77')
+ok(style['current_version'](gradle), 'version bumped to 2.0.5 / 78')
 gen = ROOT / 'app/build/generated/source/engines/com/luckycry/blackearstud/v8080/xposed/BlackEarStudEngine.kt'
 if gen.is_file():
     text = gen.read_text()

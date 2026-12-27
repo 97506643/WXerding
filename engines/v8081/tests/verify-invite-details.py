@@ -29,7 +29,6 @@ import com.luckycry.blackearstud.core.InviteDetailsRules as R
 import io.github.libxposed.api.XposedInterface as X
 import android.app.*
 import android.content.*
-import com.tencent.mm.plugin.profile.ui.ContactInfoUI as Profile
 import com.tencent.mm.ui.base.preference.Preference
 import android.view.*
 import android.widget.*
@@ -54,8 +53,8 @@ fun main(){
  for(v in listOf("a","wxid_123","test-name@openim"))ck(R.id(v),"valid native ID")
  for(v in listOf("","你","A B","<evil>","a|b","a,b","\n"))ck(!R.id(v),"non ID rejected")
  val e=Engine();val host=Application();val prefs=MemoryPrefs();val logs=mutableListOf<String>();val runtime=InviteDetailsRuntime(e,host,prefs){s,t->logs+=s+":"+t?.message};runtime.install(ClassLoader.getSystemClassLoader());runtime.install(ClassLoader.getSystemClassLoader());drain(runtime)
-  ck(e.hooks.size==5,"idempotent invite observer/chat row/member profile hooks")
-  ck(e.hooks.keys.containsAll(listOf("blackearstud.invite_details.profile.initView","blackearstud.invite_details.profile.onResume","blackearstud.invite_details.profile.open")),"stable member profile hook IDs")
+   ck(e.hooks.size==2,"idempotent invite observer and chat-row hooks; profile UI is owned by group-history runtime")
+   ck(e.hooks.keys.containsAll(listOf("blackearstud.invite_details.insert_observer","blackearstud.invite_details.own_row")),"stable observer and row hook IDs")
  val observe=e.hooks.getValue("blackearstud.invite_details.insert_observer");val db=jr0.i1.service.db
  fun event(id:Long,body:String=good,created:Long=System.currentTimeMillis(),server:Long=id,type:Int=10000,send:Int=0,room:String="group@chatroom",result:Long=50):Call{
   val msg=i9().apply{field_msgId=50;field_msgSvrId=server;field_createTime=created;field_type=type;field_isSend=send;field_talker=room;field_content=body}
@@ -65,27 +64,17 @@ fun main(){
   prefs.toggle(true);event(2);ck(db.calls==1&&"累计邀请 1 次" in db.inserted.last().field_content,"new invitation event counts once")
   event(2);ck(db.calls==1,"server event dedup")
   event(3,xml(extra="<member><username>c</username></member>"));ck(db.calls==2&&"累计邀请 2 次" in db.inserted.last().field_content,"a second batch invitation increments once, not by invitee count")
-  fun profile(room:String="group@chatroom",user:String="b")=Profile().apply{intent=Intent().putExtra("Contact_ChatRoomId",room).putExtra("Contact_User",user)}
-  fun invokeProfile(name:String,p:Profile,row:Preference?=null):Pair<Call,Any?>{
-   val args=if(name=="open")listOf(p.screen,row) else emptyList()
-   val c=Call(args,p){when(name){"initView"->p.initView();"onResume"->p.onResume();else->p.onPreferenceTreeClick(p.screen,row)}}
-   val result=e.hooks.getValue("blackearstud.invite_details.profile.$name").intercept(c)
-   return c to result
-  }
-  val memberProfile=profile();for(name in listOf("initView","onResume")){val (call,_)=invokeProfile(name,memberProfile);ck(call.calls==1,"profile $name proceeds once")}
-  val inviteRow=memberProfile.screen.rows.single();ck(inviteRow.title=="邀请详情"&&inviteRow.context===memberProfile,"enabled group member profile gets one native invite row")
-  invokeProfile("onResume",memberProfile);ck(memberProfile.screen.rows.size==1,"profile lifecycle never duplicates invite row")
-  val (openCall,openResult)=invokeProfile("open",memberProfile,inviteRow);ck(openCall.calls==0&&openResult==true,"own invitation row is consumed")
-  val profileDialog=AlertDialog.last;ck(profileDialog?.title=="邀请详情"&&"邀请者：a" in profileDialog.message&&"被邀请者：b、c" in profileDialog.message&&"该成员身份：被邀请者" in profileDialog.message,"profile shows exact same-room inviter/invitees and member role")
-  val inviterProfile=profile(user="a");invokeProfile("initView",inviterProfile);invokeProfile("open",inviterProfile,inviterProfile.screen.rows.single())
-  ck("该成员身份：邀请者" in AlertDialog.last!!.message,"inviter profile is identified as inviter")
-  val unrelatedProfile=profile("other@chatroom","b");invokeProfile("initView",unrelatedProfile);invokeProfile("open",unrelatedProfile,unrelatedProfile.screen.rows.single())
-  ck("未保存该成员在本群" in AlertDialog.last!!.message,"profile detail is scoped to the current room")
-  val invalidProfile=Profile().apply{intent=Intent().putExtra("Contact_User","b")};val (invalidCall,_)=invokeProfile("initView",invalidProfile)
-  ck(invalidCall.calls==1&&invalidProfile.screen.rows.isEmpty(),"non-group profile does not get invite entry")
-  val nativeProfile=profile();nativeProfile.nativeClick=true;val other=Preference(nativeProfile).apply{H("unrelated")};val (nativeCall,nativeResult)=invokeProfile("open",nativeProfile,other)
-  val priorDialog=AlertDialog.last;ck(nativeCall.calls==1&&nativeResult==true&&AlertDialog.last===priorDialog,"unrelated profile preference preserves native click")
-  val before=db.calls
+   val details=runtime.profileDetailsFor("group@chatroom","b")
+   ck("邀请者：a" in details&&"被邀请者：b、c" in details&&"该成员身份：被邀请者" in details,"persisted profile details include same-room inviter and invitees")
+   ck("该成员身份：邀请者" in runtime.profileDetailsFor("group@chatroom","a"),"inviter profile is identified as inviter")
+   ck("未保存该成员在本群" in runtime.profileDetailsFor("other@chatroom","b"),"profile detail is scoped to the current room")
+   val unavailableLogs=mutableListOf<String>();val unavailableLoader=object:ClassLoader(ClassLoader.getSystemClassLoader()){
+    override fun loadClass(name:String,resolve:Boolean):Class<*>{if(name=="com.tencent.mm.storage.i9")throw ClassNotFoundException("fixture native binding mismatch");return super.loadClass(name,resolve)}
+   }
+   val unavailableRuntime=InviteDetailsRuntime(Engine(),host,prefs){s,_->unavailableLogs+=s};unavailableRuntime.install(unavailableLoader);drain(unavailableRuntime)
+   ck("本机已识别" in unavailableRuntime.profileDetailsFor("group@chatroom","b")&&unavailableLogs.any{"invite_details.observer_install" in it},
+       "persisted details remain readable when native observer ABI is unavailable")
+   val before=db.calls
  event(4,created=1);event(5,server=0);event(6,type=1);event(7,send=1);event(8,room="friend");event(9,body=good.replace("邀请","移出"));event(10,result=-1)
  ck(db.calls==before,"historical/local/noninvite/failed native inserts ignored")
  val throwing=Call(listOf(i9()),db){throw IllegalStateException("native")};try{observe.intercept(throwing);error("swallowed")}catch(t:IllegalStateException){ck(t.message=="native"&&throwing.calls==1,"native exception unchanged once")}
@@ -97,8 +86,7 @@ fun main(){
  spans[0].onClick(label);spans[1].onClick(label);ck(activity.opened.map{it.extras["Contact_User"]}==listOf("a","b"),"explicit correct profiles")
   o61.z1.account="other";spans[0].onClick(label);ck(activity.opened.size==2,"old span rejects account switch");o61.z1.account="me"
   prefs.toggle(false);spans[0].onClick(label);ck(activity.opened.size==2,"disabled span inert")
-  val priorInviteDialog=AlertDialog.last;val (disabledProfileClick,_)=invokeProfile("open",memberProfile,inviteRow)
-  ck(disabledProfileClick.calls==1&&AlertDialog.last===priorInviteDialog,"disabled profile row falls through to native handler");prefs.toggle(true)
+   prefs.toggle(true)
   val forged=i9().apply{field_msgId=999;field_type=10000;field_content=tip.field_content;field_talker=tip.field_talker};binding(forged);ck(label.text !is Spanned,"prefix is not ownership")
  host.disk.fail=true;event(11);ck(db.calls==before,"failed dedup/counter commit inserts nothing");host.disk.fail=false;event(11);ck(db.calls==before+1,"confirmed failed transaction may later retry exactly once")
  db.fail=true;event(12);val failed=db.calls;db.fail=false;event(12);ck(db.calls==failed,"ambiguous local insert never replayed")

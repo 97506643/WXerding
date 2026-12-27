@@ -195,7 +195,7 @@ def settings_rows(settings):
 
 
 def current_version(gradle):
-    return sequence(gradle, 'versionCode', '=', '77') and sequence(gradle, 'versionName', '=', '"2.0.4"')
+    return sequence(gradle, 'versionCode', '=', '78') and sequence(gradle, 'versionName', '=', '"2.0.5"')
 
 
 def check_host_version(source):
@@ -962,7 +962,7 @@ private fun homeChecks(){
   SettingsHome.resetNavigation()
   fun build(tab:Int,bar:LinearLayout=nav,glass:Boolean=false){
     SettingsHome.build(a,root,bar,"",tab,night,categories,features,{queries+=it},{entered+=it},{tabs+=it},customAccent,customSelected,glass,
-     versionLabel="2.0.4 (77)",buildTimeLabel="2026/12/26 12:00:00",onLearnMore={learned++})
+     versionLabel="2.0.5 (78)",buildTimeLabel="2026/12/26 12:00:00",onLearnMore={learned++})
    val titleRow=root.children.first() as LinearLayout
    val title=titleRow.children.single() as TextView
    ok(title.text==titles[tab]&&title.textSize==t.titleSp.toFloat()&&title.textColor==primary,
@@ -985,7 +985,7 @@ private fun homeChecks(){
   ok(((active.background as RippleDrawable).content as GradientDrawable).fill==selected,"plain nav uses Material selection or custom override")
   nav.children.forEach{it.performClick()};ok(tabs==names.indices.toList(),"all five tabs preserve callbacks")
   val homeLabels=descendants(root).filterIsInstance<TextView>()
-    ok(homeLabels.map{it.text}.containsAll(listOf("模块已激活","2.0.4 (77)","libxposed","设备信息","微信版本","模块版本",
+     ok(homeLabels.map{it.text}.containsAll(listOf("模块已激活","2.0.5 (78)","libxposed","设备信息","微信版本","模块版本",
       "构建时间","设备型号","Android 版本","加载环境","了解更多","黑耳钉使用说明"))&&
       homeLabels.none{it.text=="功能分类"||it.text=="常用功能"||it.text=="Alpha"||it.text=="Beta"},
       "home restores module status and device-information content")
@@ -1538,7 +1538,7 @@ def main():
               for group in paths.values() for path in group.values()}
     gradle = ROOT / 'app/build.gradle.kts'
     before[gradle] = hashlib.sha256(gradle.read_bytes()).hexdigest()
-    check(current_version(gradle.read_text(encoding='utf-8')), 'Module version 2.0.4 / 77')
+    check(current_version(gradle.read_text(encoding='utf-8')), 'Module version 2.0.5 / 78')
     host = source_checks(sources, args.components_only)
     compiler, runtime = compiler_inputs(args)
     with tempfile.TemporaryDirectory(prefix='blackear-interface-style-') as folder:

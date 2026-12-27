@@ -1,7 +1,6 @@
 package com.luckycry.blackearstud.xposed
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
@@ -52,6 +51,7 @@ internal class InviteDetailsRuntime(private val api: XposedInterface, private va
     private data class Pending(val key: String, val at: Long, val message: WeakReference<Any>)
     private lateinit var native: Native
     private lateinit var profile: Class<*>
+    private var accountMethod: java.lang.reflect.Method? = null
     private var disk: SharedPreferences? = null
     @Volatile private var diskHealthy = false
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -60,118 +60,63 @@ internal class InviteDetailsRuntime(private val api: XposedInterface, private va
 
     fun install(loader: ClassLoader) {
         if (!installed.compareAndSet(false, true)) return
-        val handles = ArrayList<XposedInterface.HookHandle>()
         try {
-            native = Native(loader)
             profile = loader.loadClass("com.tencent.mm.plugin.profile.ui.ContactInfoUI")
             check(Activity::class.java.isAssignableFrom(profile))
-            enqueue { load() } // queued before observations, so no later load overwrites a new transaction
-            handles += profileRows(loader)
-            handles += rows(loader)
-            handles += api.hook(native.insert).setId("blackearstud.invite_details.insert_observer").intercept { chain ->
-                val result = chain.proceed() // never catch/replay the native method
-                if (!enabled() || (result as? Long ?: 0L) <= 0) return@intercept result
-                try {
-                    val msg = chain.args.singleOrNull() ?: return@intercept result
-                    if (!native.message.isInstance(msg) || native.type.getInt(msg) != 10000 || native.direction.getInt(msg) != 0) return@intercept result
-                    val server = native.server.getLong(msg)
-                    val created = native.created.getLong(msg)
-                    val now = System.currentTimeMillis()
-                    if (server <= 0 || created < enabledAt.get() || created > now + 60_000L) return@intercept result
-                    val room = native.room.get(msg) as? String ?: return@intercept result
-                    if (!Rules.room(room)) return@intercept result
-                    val xml = native.content.get(msg) as? String ?: return@intercept result
-                    val invite = Rules.parse(xml) ?: return@intercept result
-                    val account = native.account.invoke(null) as? String ?: return@intercept result
-                    if (!Rules.id(account) || Rules.room(account)) return@intercept result
-                    val token = generation.get()
-                    enqueue {
-                        if (token == generation.get() && enabled() && native.account.invoke(null) == account) observe(account, room, server, invite)
-                    }
-                } catch (error: Throwable) { fail("observe", error) }
-                result
-            }
-            prefs?.registerOnSharedPreferenceChangeListener(listener)
-            safe("invite_details.installed.strict_native_template", null)
         } catch (error: Throwable) {
-            handles.asReversed().forEach { runCatching { it.unhook() } }
-            installed.set(false)
-            throw error
+            fail("profile_class", error)
         }
-    }
-
-    /** Add a profile entry alongside native member-history rows; only current-room local observations are shown. */
-    private fun profileRows(loader: ClassLoader): List<XposedInterface.HookHandle> {
-        val preference = loader.loadClass("com.tencent.mm.ui.base.preference.Preference")
-        val adapter = loader.loadClass("com.tencent.mm.ui.base.preference.g0")
-        val screenType = loader.loadClass("com.tencent.mm.ui.base.preference.q")
-        val getScreen = profile.getMethod("getPreferenceScreen")
-        check(getScreen.returnType == screenType)
-        val find = adapter.getDeclaredMethod("h", String::class.java)
-        val add = adapter.getDeclaredMethod("d", preference, Int::class.javaPrimitiveType)
-        val count = adapter.getDeclaredMethod("getCount")
-        val key = preference.getDeclaredField("q").apply { isAccessible = true }
-        val setKey = preference.getDeclaredMethod("H", String::class.java)
-        val title = preference.getDeclaredMethod("R", CharSequence::class.java)
-        val construct = preference.getConstructor(Context::class.java)
-        val click = profile.getDeclaredMethod("onPreferenceTreeClick", screenType, preference)
-        check(click.returnType == Boolean::class.javaPrimitiveType)
-        val result = ArrayList<XposedInterface.HookHandle>()
         try {
-            for (name in listOf("initView", "onResume")) {
-                val target = profile.getDeclaredMethod(name)
-                result += api.hook(target).setId("blackearstud.invite_details.profile.$name").intercept { chain ->
-                    val nativeResult = chain.proceed()
-                    val activity = chain.thisObject as? Activity
-                    if (activity != null && enabled() && profileMember(activity) != null) {
-                        try {
-                            val screen = getScreen.invoke(activity)
-                            if (screen != null && adapter.isInstance(screen) && find.invoke(screen, PROFILE_KEY) == null) {
-                                val row = construct.newInstance(activity)
-                                setKey.invoke(row, PROFILE_KEY)
-                                title.invoke(row, "邀请详情")
-                                add.invoke(screen, row, (count.invoke(screen) as Int).coerceAtLeast(0))
-                                RuntimeDiagnostics.hit("invite_details.profile.entry")
-                            }
-                        } catch (error: Exception) { fail("profile_row", error) }
-                    }
-                    nativeResult
-                }
+            accountMethod = loader.loadClass("w41.z1").getDeclaredMethod("u").apply {
+                check(returnType == String::class.java && Modifier.isStatic(modifiers))
             }
-            result += api.hook(click).setId("blackearstud.invite_details.profile.open").intercept { chain ->
-                val activity = chain.thisObject as? Activity
-                val row = chain.args.getOrNull(1)
-                if (!enabled() || activity == null || row == null || !preference.isInstance(row) || key.get(row) != PROFILE_KEY) {
-                    return@intercept chain.proceed()
-                }
-                val member = profileMember(activity) ?: return@intercept chain.proceed()
-                try {
-                    if (!activity.isFinishing && !activity.isDestroyed) {
-                        AlertDialog.Builder(activity).setTitle("邀请详情").setMessage(profileDetails(member.first, member.second))
-                            .setPositiveButton("知道了", null).show()
-                        RuntimeDiagnostics.hit("invite_details.profile.opened")
-                    }
-                } catch (error: Exception) { fail("profile_open", error) }
-                true
-            }
-            return result
         } catch (error: Throwable) {
-            result.asReversed().forEach { runCatching { it.unhook() } }
-            throw error
+            fail("profile_account", error)
+        }
+        enqueue { load() } // persistence and profile details do not depend on observer hook compatibility
+        try {
+            native = Native(loader)
+            val observerHandles = ArrayList<XposedInterface.HookHandle>()
+            try {
+                observerHandles += rows(loader)
+                observerHandles += api.hook(native.insert).setId("blackearstud.invite_details.insert_observer").intercept { chain ->
+                    val result = chain.proceed() // never catch/replay the native method
+                    if (!enabled() || (result as? Long ?: 0L) <= 0) return@intercept result
+                    try {
+                        val msg = chain.args.singleOrNull() ?: return@intercept result
+                        if (!native.message.isInstance(msg) || native.type.getInt(msg) != 10000 || native.direction.getInt(msg) != 0) return@intercept result
+                        val server = native.server.getLong(msg)
+                        val created = native.created.getLong(msg)
+                        val now = System.currentTimeMillis()
+                        if (server <= 0 || created < enabledAt.get() || created > now + 60_000L) return@intercept result
+                        val room = native.room.get(msg) as? String ?: return@intercept result
+                        if (!Rules.room(room)) return@intercept result
+                        val xml = native.content.get(msg) as? String ?: return@intercept result
+                        val invite = Rules.parse(xml) ?: return@intercept result
+                        val account = native.account.invoke(null) as? String ?: return@intercept result
+                        if (!Rules.id(account) || Rules.room(account)) return@intercept result
+                        val token = generation.get()
+                        enqueue {
+                            if (token == generation.get() && enabled() && native.account.invoke(null) == account) observe(account, room, server, invite)
+                        }
+                    } catch (error: Throwable) { fail("observe", error) }
+                    result
+                }
+                prefs?.registerOnSharedPreferenceChangeListener(listener)
+                safe("invite_details.installed.strict_native_template", null)
+            } catch (error: Throwable) {
+                observerHandles.asReversed().forEach { runCatching { it.unhook() } }
+                throw error
+            }
+        } catch (error: Throwable) {
+            fail("observer_install", error)
         }
     }
 
-    private fun profileMember(activity: Activity): Pair<String, String>? {
-        val intent = activity.intent ?: return null
-        val room = intent.getStringExtra("Contact_ChatRoomId") ?: return null
-        val user = intent.getStringExtra("Contact_User") ?: return null
-        if (!Rules.room(room) || !Rules.id(user) || Rules.room(user)) return null
-        return room to user
-    }
-
-    private fun profileDetails(room: String, user: String): String {
+    internal fun profileDetailsFor(room: String, user: String): String {
         if (!diskHealthy) return "邀请记录正在加载，请稍后再试。\n仅展示本机开启功能后识别并保留的明确邀请，不代表完整历史。"
-        val account = native.account.invoke(null) as? String ?: return "当前账号不可用，无法读取本机邀请记录。"
+        val account = runCatching { accountMethod?.invoke(null) as? String }.getOrNull()
+            ?: return "当前账号不可用，无法读取本机邀请记录。"
         if (!Rules.id(account) || Rules.room(account)) return "当前账号不可用，无法读取本机邀请记录。"
         val prefix = hash(account) + ":"
         val now = System.currentTimeMillis()
@@ -409,7 +354,6 @@ internal class InviteDetailsRuntime(private val api: XposedInterface, private va
     }
     companion object {
         private const val KEY = "group_invite_details_enabled"
-        private const val PROFILE_KEY = "blackearstud.profile.invite_details.v1"
         private const val MAX_PROFILE_EVENTS = 20
         private const val MAX_PROFILE_TEXT = 12_000
         private const val TTL = 30L * 24 * 60 * 60 * 1000

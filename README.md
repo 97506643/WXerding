@@ -1,14 +1,21 @@
-# 黑耳钉 2.0.4 正式版
+# 黑耳钉 2.0.5 正式版
 
-**最新正式版**：基于 BlackEarStud 0.6.13-rc35 统一包，适用于微信 8.0.80 / 8.0.81。2.0.4 优化模块设置页的液态玻璃底栏，并加入本机消息时间编辑。横滑时，页面和底栏一起移动；动画没结束也能接着滑或反向拖动。
+**最新正式版**：基于 BlackEarStud 0.6.13-rc35 统一包，适用于微信 8.0.80 / 8.0.81。2.0.5 修复群成员资料页的“邀请详情”入口，并将详情弹窗改为圆角卡片样式。
 
-- 内部版本：`versionName 2.0.4` / `versionCode 77`
+- 内部版本：`versionName 2.0.5` / `versionCode 78`
 - 支持：微信 8.0.80 / 3220 / ARM64 与 8.0.81 / 3240 / ARM64；modern libxposed API 102
 - 包名：`com.luckycry.blackearstud`；minSdk 26 / targetSdk 35；仅 arm64-v8a
-- 当前正式 APK：`BlackEarStud-2.0.4-local-message-time.apk`
-- APK SHA-256：`e9c5019462299f9db9978543c91fb421fa86de73553d2f1c72d530b0cf547752`
+- 当前正式 APK：`BlackEarStud-2.0.5-invite-details.apk`
+- APK SHA-256：`aa5ef416a6f65e36c3ec26850ac44529bbfc7b8937a287ee5c8281c59697dfb4`
 - 签名证书 SHA-256：`c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06`（沿用 2.0.3 的 Android Debug 证书；不能覆盖签名不同的同包名版本，安装前请备份）
 - 插件目录：`Android/media/com.tencent.mm/BlackEarStud/脚本插件/<插件目录>/`；首次读取时自动尝试迁移旧 `Hchat/脚本插件` 目录中的插件；脚本插件页总开关默认关闭，支持 API 子集见 [PLUGIN_API_SUBSET.md](PLUGIN_API_SUBSET.md)
+
+## 2.0.5 更新
+
+1. **邀请详情入口修复**：入口接入群成员资料页已验证的生命周期与点击处理；“邀请详情”独立开关开启时即可显示，不依赖“历史发言记录”开关。
+2. **弹窗美化**：标题、说明与记录内容分层显示，记录使用浅色圆角卡片并可滚动，补充本机记录范围说明和强调色按钮。
+3. **数据边界**：只显示开启功能后本机识别并保留的明确进群邀请；不扫描完整历史、不访问网络、不向群发送。
+4. **验证范围**：双引擎邀请/资料页 JVM 回归、生成、Release 构建、包体和签名检查通过；fix3 已确认资料页入口出现，但本次弹窗改版尚未做新的微信真机视觉验收，详见[验证说明](verification/invite-details-2.0.5/README-VERIFICATION-2.0.5.txt)。
 
 ## 2.0.4 更新
 
@@ -48,12 +55,12 @@
 
 ## 下载
 
-请从 [v2.0.4 发布页](https://github.com/97506643/WXerding/releases/tag/v2.0.4) 下载：
+请从 [v2.0.5 发布页](https://github.com/97506643/WXerding/releases/tag/v2.0.5) 下载：
 
-- [当前正式安装包](https://github.com/97506643/WXerding/releases/download/v2.0.4/BlackEarStud-2.0.4-local-message-time.apk) · [源码 ZIP](https://github.com/97506643/WXerding/releases/download/v2.0.4/BlackEarStud-2.0.4-source.zip)
-- 旧版液态玻璃包仍保留为 [BlackEarStud-2.0.4-glass-swipe.apk](https://github.com/97506643/WXerding/releases/download/v2.0.4/BlackEarStud-2.0.4-glass-swipe.apk)。
-- `README-VERIFICATION-2.0.4.txt` 和 `verification-2.0.4.zip`：测试范围、已知限制和逐项报告。
-- `SHA256SUMS.txt`：上述四个附件的 SHA-256。GitHub 自动生成的 Source code 压缩包不使用这份 ZIP 校验值。
+- [当前正式安装包](https://github.com/97506643/WXerding/releases/download/v2.0.5/BlackEarStud-2.0.5-invite-details.apk) · [源码 ZIP](https://github.com/97506643/WXerding/releases/download/v2.0.5/BlackEarStud-2.0.5-source.zip)
+- `README-VERIFICATION-2.0.5.txt` 与 `verification-2.0.5.zip`：测试范围、已知限制和逐项报告。
+- `SHA256SUMS.txt`：Release 附件 SHA-256，不含自身。
+- 旧版 2.0.4 的液态玻璃与本机消息时间包仍保留在 [v2.0.4 发布页](https://github.com/97506643/WXerding/releases/tag/v2.0.4)。
 
 ## 功能简介
 
@@ -83,7 +90,7 @@
 
 - **历史发言记录**：从群成员资料页查看本机已有聊天记录；不联网恢复已删除或未同步内容。
 - **群员监控**：完整成员更新中的退群或群昵称变化在本机聊天页提醒；首次仅建立基线，关闭期间不追溯，不向群发送。
-- **邀请详情**：当前 `main` 源码已在群成员资料页加入本机邀请记录入口；现有 v2.0.4 Release APK 尚未包含这个新增入口。记录仅来自本机观测，不代表完整历史，也不向群发送。
+- **邀请详情**：在群成员资料页显示本机识别并保存的进群邀请，详情弹窗使用卡片样式；记录仅来自本机观测，不代表完整历史，也不向群发送。
 - **群员头衔**：在群聊昵称旁显示群主/管理员角色或自定义头衔，可调整显示样式、颜色和布局。
 
 ### 朋友圈
@@ -159,6 +166,7 @@ SOURCE_DATE_EPOCH=1798328962 bash ./gradlew :app:assembleRelease
 ## 文档
 
 - [2.0.4 液态玻璃底栏横向切换优化说明](FEATURES_2.0.4.md)
+- [2.0.5 邀请详情入口与弹窗说明](FEATURES_2.0.5.md)
 - [1.0.8 功能与修复说明](FEATURES_1.0.8.md)
 - [1.0.7 功能与修复说明](FEATURES_1.0.7.md)
 - [1.0.6 功能与修复说明](FEATURES_1.0.6.md)
