@@ -17,20 +17,27 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import com.luckycry.blackearstud.config.FeatureOptions
 import com.luckycry.blackearstud.core.LocalMessageEditRules as Rules
 import io.github.libxposed.api.XposedInterface
 import java.lang.ref.WeakReference
 import java.lang.reflect.Field
 import java.lang.reflect.Method
+import java.text.ParsePosition
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.WeakHashMap
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Local TEXT DISPLAY edits. Never mutates native messages, databases or payment labels. */
+/** Local text/time DISPLAY overrides. Never mutates native messages, databases or payment labels. */
 internal class LocalMessageEditRuntime(
     private val api: XposedInterface, private val host: Application, private val prefs: SharedPreferences?,
+    private val timeStore: LocalMessageTimeStore,
+    private val refreshVisible: () -> Unit,
     private val report: (String, Throwable?) -> Unit
 ) {
     private val installed = AtomicBoolean(false)
@@ -49,9 +56,15 @@ internal class LocalMessageEditRuntime(
     private lateinit var native: Native
     private data class Binding(val source: Rules.Source, val message: WeakReference<Any>,
         val original: WeakReference<CharSequence>, var applied: String?)
-    private data class MenuBinding(val source: Rules.Source, val message: WeakReference<Any>, val view: WeakReference<View>, val restore: Boolean)
+    private data class MenuBinding(val source: Rules.Source, val message: WeakReference<Any>, val view: WeakReference<View>, val restore: Boolean, val time: Boolean = false)
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key == KEY) main.post { if (!enabled()) { generation++; dialog.get()?.dismiss(); restoreAll() } }
+        if (key == null || key == KEY || key == TIME_KEY) main.post {
+            if (!enabled()) { restoreVisuals(); rows.clear() }
+            menus.clear()
+            if ((key == KEY && !enabled()) || (key == TIME_KEY && !timeEnabled()) ||
+                (key == null && !enabled() && !timeEnabled())) { generation++; dialog.get()?.dismiss() }
+            else if (key == KEY) runCatching { refreshVisible() }
+        }
     }
 
     fun install(loader: ClassLoader) {
@@ -70,7 +83,7 @@ internal class LocalMessageEditRuntime(
                 if (Looper.myLooper() == Looper.getMainLooper()) menus.clear()
                 val result = withNativeText { chain.proceed() }
                 try {
-                    if (enabled() && ready && Looper.myLooper() == Looper.getMainLooper()) {
+                    if ((enabled() || timeEnabled()) && ready && Looper.myLooper() == Looper.getMainLooper()) {
                         val view = chain.args.getOrNull(1) as? View
                         val menu = chain.args.getOrNull(0)
                         val message = view?.tag?.takeIf(native.tag::isInstance)?.let { native.tagMessage.invoke(it) }
@@ -79,13 +92,19 @@ internal class LocalMessageEditRuntime(
                         val bound = source?.let { wanted -> rows.entries.firstOrNull { it.value.source.key == wanted.key }?.key }
                         if (menu != null && native.menu.isInstance(menu) && source != null && message != null && bound != null && view != null) {
                             menus.clear()
-                            fun add(id: Int, title: String, restore: Boolean) {
+                            fun add(id: Int, title: String, restore: Boolean, time: Boolean = false) {
                                 if (native.findItem.invoke(menu, id) != null) return
                                 val item = native.add.invoke(menu, 0, id, 0, title) as? MenuItem ?: return
-                                menus[item] = MenuBinding(source, WeakReference(message), WeakReference(bound), restore)
+                                menus[item] = MenuBinding(source, WeakReference(message), WeakReference(bound), restore, time)
                             }
-                            add(EDIT_ID, "修改本机文字", false)
-                            if (entries.containsKey(source.key)) add(RESTORE_ID, "恢复本机原文", true)
+                            if (enabled()) {
+                                add(EDIT_ID, "修改本机文字", false)
+                                if (entries.containsKey(source.key)) add(RESTORE_ID, "恢复本机原文", true)
+                            }
+                            if (timeEnabled()) {
+                                add(TIME_ID, "修改本机时间", false, true)
+                                if (timeStore.has(source.timeKey)) add(TIME_RESTORE_ID, "恢复本机时间", true, true)
+                            }
                         }
                     }
                 } catch (error: Throwable) { failed("menu", error) }
@@ -94,7 +113,7 @@ internal class LocalMessageEditRuntime(
             handles += api.hook(click).setId("blackearstud.local_text.click").intercept { chain ->
                 val item = chain.args.getOrNull(0) as? MenuItem
                 val binding = item?.let(menus::remove)
-                if (binding == null || !enabled()) return@intercept withNativeText { chain.proceed() }
+                if (binding == null || !(if (binding.time) timeEnabled() else enabled())) return@intercept withNativeText { chain.proceed() }
                 val selected = runCatching {
                     val tag = native.clickTag.get(chain.thisObject)?.takeIf(native.tag::isInstance)
                     tag?.let { native.tagMessage.invoke(it) }?.let(::source)
@@ -104,7 +123,7 @@ internal class LocalMessageEditRuntime(
                 val message = binding.message.get()
                 val view = binding.view.get()
                 if (message != null && view != null && source(message)?.key == binding.source.key) {
-                    activity(view.context)?.let { show(it, binding) }
+                    activity(view.context)?.let { if (binding.time) showTime(it, binding) else show(it, binding) }
                 }
                 null
             }
@@ -117,7 +136,7 @@ internal class LocalMessageEditRuntime(
                 runCatching { outer?.let(::restoreWithin) }.onFailure { failed("restore_before_bind", it) }
                 val result = chain.proceed()
                 try {
-                    if (enabled() && ready && Looper.myLooper() == Looper.getMainLooper()) {
+                    if ((enabled() || timeEnabled()) && ready && Looper.myLooper() == Looper.getMainLooper()) {
                         val wrapper = chain.args.getOrNull(1)?.takeIf(native.wrapper::isInstance)
                         val data = wrapper?.let(native.data::get)
                         val msg = data?.let(native.messageField::get)
@@ -153,7 +172,7 @@ internal class LocalMessageEditRuntime(
                     disk = raw; ready = true
                 } catch (error: Throwable) { failed("read", error) }
             }
-            safeReport("local_text.installed.text_and_quote57_only")
+            safeReport("local_display.installed.text_and_quote57_only")
         } catch (error: Throwable) {
             handles.asReversed().forEach { runCatching { it.unhook() } }; installed.set(false); throw error
         }
@@ -206,6 +225,87 @@ internal class LocalMessageEditRuntime(
                 }
             }
         }
+    }
+
+    private fun showTime(activity: Activity, binding: MenuBinding) {
+        if (!timeEnabled() || activity.isFinishing || activity.isDestroyed) return
+        val msg = binding.message.get() ?: return
+        if (source(msg)?.key != binding.source.key) return
+        dialog.get()?.dismiss()
+        val token = ++generation
+        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).apply { isLenient = false }
+        val initial = timeStore.get(binding.source.timeKey) ?: binding.source.created
+        val input = EditText(activity).apply {
+            setText(formatter.format(Date(initial)))
+            hint = "yyyy-MM-dd HH:mm:ss"
+            setSingleLine(true)
+            inputType = android.text.InputType.TYPE_CLASS_DATETIME or android.text.InputType.TYPE_DATETIME_VARIATION_NORMAL
+        }
+        val root = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(32, 12, 32, 12)
+            if (binding.restore) addView(TextView(activity).apply { text = "恢复微信本机记录的原始显示时间？" }) else addView(input)
+        }
+        val owner = WeakReference(activity)
+        val editor = AlertDialog.Builder(activity)
+            .setTitle(if (binding.restore) "恢复本机消息时间？" else "修改本机消息时间")
+            .setView(root).setNegativeButton("取消", null)
+            .setPositiveButton(if (binding.restore) "恢复" else "保存", null).create()
+        editor.setOnDismissListener { if (generation == token) generation++ }
+        dialog = WeakReference(editor)
+        editor.show()
+        editor.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val value = if (binding.restore) null else parseTime(formatter, input.text.toString())
+            if (!binding.restore && (value == null || !Rules.validTime(value))) {
+                toast(activity, "时间格式无效，请输入 yyyy-MM-dd HH:mm:ss（范围 1970–2100）")
+                return@setOnClickListener
+            }
+            if (!timeEnabled() || generation != token || source(msg)?.key != binding.source.key) { editor.dismiss(); return@setOnClickListener }
+            editor.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+            editor.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = false
+            editor.setCancelable(false)
+            editor.setCanceledOnTouchOutside(false)
+            val queued = submit {
+                if (!timeEnabled() || generation != token || source(msg)?.key != binding.source.key) return@submit
+                val ok = timeStore.set(binding.source.timeKey, value)
+                main.post {
+                    val live = owner.get() ?: return@post
+                    if (generation != token || live.isFinishing || live.isDestroyed || !editor.isShowing) return@post
+                    if (ok) {
+                        rowRuntimeRefresh()
+                        toast(live, if (binding.restore) "已恢复原始显示时间" else "本机时间已保存")
+                        editor.dismiss()
+                    } else {
+                        toast(live, "本机保存失败，未应用修改")
+                        editor.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
+                        editor.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = true
+                        editor.setCancelable(true)
+                        editor.setCanceledOnTouchOutside(true)
+                    }
+                }
+            }
+            if (!queued) {
+                editor.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
+                editor.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = true
+                editor.setCancelable(true)
+                editor.setCanceledOnTouchOutside(true)
+                toast(activity, "任务队列繁忙，未保存；请稍后重试")
+            }
+        }
+    }
+
+    private fun parseTime(formatter: SimpleDateFormat, value: String): Long? {
+        val input = value.trim()
+        if (!input.matches(Regex("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}"))) return null
+        val position = ParsePosition(0)
+        val parsed = formatter.parse(input, position) ?: return null
+        if (position.index != input.length) return null
+        return parsed.time
+    }
+
+    private fun rowRuntimeRefresh() {
+        // The shared row binder is intentionally reused so native time styling and recycler cleanup stay authoritative.
+        runCatching { refreshVisible() }
     }
 
     private fun source(message: Any): Rules.Source? = try {
@@ -275,7 +375,11 @@ internal class LocalMessageEditRuntime(
         repeat(12) { val c = current; if (c is Activity) return c; current = (c as? ContextWrapper)?.baseContext }; return null
     }
     private fun enabled() = runCatching { prefs?.getBoolean(KEY, false) == true }.getOrDefault(false)
-    private fun submit(task: () -> Unit) { try { worker.execute { try { task() } catch (error: Throwable) { failed("worker", error) } } } catch (error: RuntimeException) { failed("queue", error) } }
+    private fun timeEnabled() = runCatching { prefs?.getBoolean(TIME_KEY, false) == true }.getOrDefault(false)
+    private fun submit(task: () -> Unit): Boolean = try {
+        worker.execute { try { task() } catch (error: Throwable) { failed("worker", error) } }
+        true
+    } catch (error: RuntimeException) { failed("queue", error); false }
     private fun toast(context: Context, value: String) { Toast.makeText(context, value, Toast.LENGTH_SHORT).show() }
     private fun failed(stage: String, error: Throwable) { if (warned.add(stage)) safeReport("local_text.$stage.failed type=${error.javaClass.name}") }
     private fun safeReport(stage: String) { runCatching { report(stage, null) } }
@@ -307,7 +411,10 @@ internal class LocalMessageEditRuntime(
     }
     companion object {
         private const val KEY = "local_message_edit_enabled"
+        private const val TIME_KEY = "local_message_time_enabled"
         private const val EDIT_ID = 0x42454d01
         private const val RESTORE_ID = 0x42454d02
+        private const val TIME_ID = 0x42454d03
+        private const val TIME_RESTORE_ID = 0x42454d04
     }
 }

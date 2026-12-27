@@ -13,8 +13,9 @@ internal object LocalMessageEditRules {
     const val MAX_ENTRIES = 256
     const val MAX_TOTAL = 1_048_576
     const val TTL = 90L * 24 * 60 * 60 * 1000
-    data class Source(val key: String, val text: String)
+    data class Source(val key: String, val timeKey: String, val text: String, val created: Long)
     data class Entry(val at: Long, val text: String)
+    data class TimeEntry(val at: Long, val millis: Long)
     fun source(account: String, talker: String, id: Long, server: Long, created: Long, type: Int, raw: String): Source? {
         if (account.isBlank() || talker.isBlank() || id <= 0 || server < 0 || created <= 0 || raw.length > 131_072) return null
         val body = if ((talker.endsWith("@chatroom") || talker.endsWith("@im.chatroom")) && raw.indexOf(":\n") in 1..256)
@@ -25,8 +26,11 @@ internal object LocalMessageEditRules {
             else -> return null
         }
         if (!validText(text)) return null
-        return Source(hash(listOf(account, talker, id.toString(), server.toString(), created.toString(), type.toString(), hash(raw)).joinToString("\u0000")), text)
+        val identity = listOf(account, talker, id.toString(), server.toString(), created.toString(), type.toString())
+        return Source(hash((identity + hash(raw)).joinToString("\u0000")), timeKey(account, talker, id, server, created, type), text, created)
     }
+    fun timeKey(account: String, talker: String, id: Long, server: Long, created: Long, type: Int): String =
+        hash(listOf(account, talker, id.toString(), server.toString(), created.toString(), type.toString()).joinToString("\u0000"))
     fun validText(text: String): Boolean = text.length in 1..MAX_TEXT && text.none { it == '\u0000' || (it.isISOControl() && it !in "\n\r\t") }
     fun hash(value: String): String = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
         .joinToString("") { "%02x".format(it.toInt() and 255) }
@@ -38,6 +42,16 @@ internal object LocalMessageEditRules {
             val size = entry.text.toByteArray(Charsets.UTF_8).size
             if (result.size >= MAX_ENTRIES || used + size > MAX_TOTAL) continue
             result[key] = entry; used += size
+        }
+        return result
+    }
+    fun validTime(millis: Long): Boolean = millis in 0L..4_102_444_800_000L
+    fun boundedTimes(values: Map<String, TimeEntry>, now: Long): LinkedHashMap<String, TimeEntry> {
+        val result = LinkedHashMap<String, TimeEntry>()
+        for ((key, entry) in values.entries.sortedByDescending { it.value.at }) {
+            if (!key.matches(Regex("[0-9a-f]{64}")) || now - entry.at !in 0..TTL || !validTime(entry.millis)) continue
+            if (result.size >= MAX_ENTRIES) continue
+            result[key] = entry
         }
         return result
     }

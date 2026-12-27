@@ -16,7 +16,8 @@ reflect = jar('org.jetbrains.kotlin', 'kotlin-reflect', '1.6.10')
 annotations = jar('org.jetbrains', 'annotations', '13.0')
 coroutines = jar('org.jetbrains.kotlinx', 'kotlinx-coroutines-core-jvm', '1.10.2')
 out = Path(tempfile.mkdtemp(prefix='blackearstud-feature-options-'))
-sources = [root/'app/src/main/java/com/luckycry/blackearstud/config/FeatureOptions.kt']
+sources = [root/'app/src/main/java/com/luckycry/blackearstud/config/FeatureOptions.kt',
+    root/'app/src/main/java/com/luckycry/blackearstud/core/LocalMessageEditRules.kt']
 sources += sorted((root/'tests/feature-options').rglob('*.kt'))
 subprocess.run(['java', '-cp', ':'.join([compiler, stdlib, reflect, annotations, coroutines]),
     'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '21',

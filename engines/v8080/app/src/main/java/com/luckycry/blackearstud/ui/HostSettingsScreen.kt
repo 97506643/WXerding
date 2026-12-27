@@ -374,6 +374,8 @@ object HostSettingsScreen {
                 Page.LOCAL_MESSAGE_EDIT -> {
                     toggle("修改聊天记录", state.features.localMessageEdit, FeatureOptions.KEY_LOCAL_MESSAGE_EDIT)
                     note("长按已支持的文字或引用消息后修改本机文字展示，可恢复原文；不会同步对方、改变真实支付金额或收款状态。保存前需要确认。")
+                    toggle("修改消息时间", state.features.localMessageTime, FeatureOptions.KEY_LOCAL_MESSAGE_TIME)
+                    note("开启后长按支持的文字或引用消息，可单独设置或恢复本机显示时间；只改本机显示，不改微信数据库、服务器记录或对方设备。")
                 }
                 Page.CONTACTS -> contactsSwitches()
                 Page.OPEN_DETAILS -> {
@@ -816,6 +818,8 @@ object HostSettingsScreen {
                 "双击聊天头像不发送拍一拍；保留单击资料和长按。开启后请重启微信验证。")
             featureSwitch(card, "修改聊天记录", state.features.localMessageEdit, FeatureOptions.KEY_LOCAL_MESSAGE_EDIT,
                 "长按文字或引用消息修改本机展示，可恢复原文；不改对方消息或真实支付状态，保存前需确认。")
+            featureSwitch(card, "修改消息时间", state.features.localMessageTime, FeatureOptions.KEY_LOCAL_MESSAGE_TIME,
+                "长按支持的文字或引用消息修改本机显示时间；不改微信数据库、服务器记录或对方设备。")
             featureSwitch(card, "语音自动转文本", state.features.autoVoiceText, FeatureOptions.KEY_AUTO_VOICE_TEXT,
                 "请求微信原生转文字，识别成功后在原生气泡下方展开；可能需要网络，不自动播放或转发，不会立即编造识别结果。")
             featureSwitch(card, "自动查看原图", state.features.autoOriginalImage, FeatureOptions.KEY_AUTO_ORIGINAL_IMAGE,
@@ -1001,6 +1005,7 @@ object HostSettingsScreen {
                 FeatureOptions.KEY_MOMENTS_FAKE_LIKE to "仅本机模拟显示点赞，不提交真实点赞",
                 FeatureOptions.KEY_MOMENTS_ADS to "过滤已核实的原生朋友圈广告路径",
                 FeatureOptions.KEY_LOCAL_MESSAGE_EDIT to "长按文字或引用消息后编辑本机文字，可恢复原文",
+                FeatureOptions.KEY_LOCAL_MESSAGE_TIME to "长按支持的文字/引用消息，修改或恢复本机显示时间",
                 FeatureOptions.KEY_MEMBER_TITLE to "在群聊昵称左侧显示角色或自定义头衔",
                 FeatureOptions.KEY_INVITE_DETAILS to "显示邀请双方 wxid 与本机记录的累计邀请次数",
                 FeatureOptions.KEY_DISABLE_PAT to "双击聊天头像不再触发发送拍一拍",

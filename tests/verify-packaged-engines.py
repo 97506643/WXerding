@@ -65,6 +65,18 @@ with zipfile.ZipFile(a.apk) as z:
                 name = 'BlackEarStudEngine' if match[1] == 'BlackEarStudModule' else match[1]
                 descriptor = 'L' + package.replace('.', '/') + '/' + name + ';'
                 ok(descriptor in classes, label + ' reviewed top-level declaration ' + descriptor)
+        time_store = classes[prefix + 'xposed/LocalMessageTimeStore;']
+        ok({'get', 'has', 'set'} <= {m['name'] for m in time_store['methods']},
+           label + ' local-only timestamp persistence store packaged')
+        local_edit = classes[prefix + 'xposed/LocalMessageEditRuntime;']
+        ok({'showTime', 'parseTime'} <= {m['name'] for m in local_edit['methods']},
+           label + ' strict local timestamp editor packaged')
+        local_time_access = classes[prefix + 'xposed/ChatMessageAccess;']
+        ok('localTimeKey' in {m['name'] for m in local_time_access['methods']},
+           label + ' account/message-scoped time key packaged')
+        feature_fields = {f['name'] for f in classes[prefix + 'config/FeatureOptions;']['fields']}
+        ok('KEY_LOCAL_MESSAGE_TIME' in feature_fields,
+           label + ' independent local-time setting packaged')
         monitor = classes[prefix + 'xposed/GroupMonitorRuntime;']
         ok(prefix + 'xposed/GroupMonitorRuntime$SystemRenderer;' in classes, label + ' actual native system renderer')
         ok(prefix + 'xposed/GroupMonitorRuntime$MemberSpan;' not in classes, label + ' old TextView-only span absent')

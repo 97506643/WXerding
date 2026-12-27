@@ -441,6 +441,7 @@ fun main(){
  val newMasters=listOf(F.KEY_MOMENTS_NOTIFY to "moments_post_notify_enabled",
   F.KEY_MOMENTS_RETENTION to "moments_anti_recall_enabled",F.KEY_MOMENTS_FAKE_LIKE to "moments_fake_like_enabled",
   F.KEY_MOMENTS_ADS to "moments_remove_ads_enabled",F.KEY_LOCAL_MESSAGE_EDIT to "local_message_edit_enabled",
+  F.KEY_LOCAL_MESSAGE_TIME to "local_message_time_enabled",
   F.KEY_OPEN_DETAILS to "plus_open_details_enabled",F.KEY_ARTICLE_ADS to "article_ads_block_enabled",
   F.KEY_AUTO_VOICE_TEXT to "auto_voice_text_enabled",F.KEY_AUTO_ORIGINAL_IMAGE to "auto_original_image_enabled",
   F.KEY_NO_TYPING_STATUS to "no_typing_status_enabled")
@@ -706,7 +707,7 @@ fun main(){
  p.preferences.unregisterOnSharedPreferenceChangeListener(listener)
  bit(p,S.KEY_UNFOLD_LONG_TEXT,false);case(notices.size==1&&c.prefs.registrations==0)
  case(checks>=50)
- check(checks==681){"Store baseline with added Boolean iterations changed: $checks"}
+  check(checks==709){"Store baseline with added Boolean iterations changed: $checks"}
  // Recall style is a separate transaction: no master, time, title or Moments overwrite.
  val rr=FakePreferences();val rs=HostSettingsStore(Context(rr))
  case(R.fromBundle(snap(rs))==R()&&R.fromPreferences(rs.preferences)==R())
@@ -756,7 +757,7 @@ fun main(){
  }
  val seededRecall=HostSettingsStore(Context(),FakePreferences().apply{seed(R.KEY_SIZE,16f);seed(R.KEY_LIGHT,"#123456");seed(R.KEY_DARK,"#ABCDEF");seed(F.KEY_ANTI_RECALL,false)})
  case(R.fromPreferences(seededRecall.preferences)==R(16f,"#123456","#ABCDEF")&&!seededRecall.preferences.getBoolean(F.KEY_ANTI_RECALL,true))
- check(checks==727){"Store/recall baseline with added Boolean iterations changed: $checks"}
+  check(checks==755){"Store/recall baseline with added Boolean iterations changed: $checks"}
  paymentCases()
  themeCases()
  val fk=F.KEY_FRIEND_ADDED_TIME

@@ -81,7 +81,14 @@ for page in ('CONTACTS','PROFILE_ID','CHAT','OTHER','BEAUTY','GROUP','ANTI_RECAL
 check('FeatureOptions.KEY_GROUP_MONITOR' in ui and 'GroupMonitorRuntime(this, host, preferences)' in main, 'monitor switch controls registered runtime')
 check('PlusMenuEntry(this,' in main and 'HostSettingsScreen::show' in main, 'plus shortcut and settings share one screen')
 check('FeatureOptions.KEY_ARTICLE_ADS' in ui and 'ArticleAdsRuntime(this, host, preferences)' in main, 'article ads switch controls registered runtime')
-check('FeatureOptions.KEY_LOCAL_MESSAGE_EDIT' in ui and 'LocalMessageEditRuntime(this, host, preferences)' in main, 'local editor switch controls registered runtime')
+check('FeatureOptions.KEY_LOCAL_MESSAGE_EDIT' in ui and 'FeatureOptions.KEY_LOCAL_MESSAGE_TIME' in ui and
+      'LocalMessageEditRuntime(this, host, preferences, localTimes' in main and
+      'ChatRowRuntime(this, host, preferences, access, localTimes' in main,
+      'independent local text/time switches share the local override store and row renderer')
+chat_section=ui.split('private fun chatSwitches()',1)[1].split('private fun chatQuickActionEditor',1)[0]
+check('featureSwitch(card, "修改聊天记录"' in chat_section and
+      'featureSwitch(card, "修改消息时间"' in chat_section,
+      'chat category shows separate local text/time switches')
 check('Page.FRIEND_ADDED_TIME ->' in ui and 'FeatureOptions.KEY_FRIEND_ADDED_TIME' in ui and
       'FriendAddedTimeRuntime(this, host, preferences)' in main,'friend-time shares confirmed switch and runtime install')
 check('PROFILE_ID, OPEN_DETAILS, FRIEND_ADDED_TIME -> CONTACTS' in ui and
