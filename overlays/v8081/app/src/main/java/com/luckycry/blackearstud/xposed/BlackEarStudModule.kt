@@ -154,9 +154,8 @@ class BlackEarStudModule : XposedModule() {
                 runCatching { ThemeMuseRuntime.install(this, host, moduleApplicationInfo.sourceDir) }
                     .onFailure { log(Log.ERROR, TAG, "thememuse.install_failed", it) }
                 val store = HostSettingsStore(host, legacyPreferences)
-                val localTimes = LocalMessageTimeStore(host)
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
-                    runCatching { installFeatures(host, store, localTimes) }.onFailure {
+                    runCatching { installFeatures(host, store) }.onFailure {
                         bootstrapped.set(false)
                         log(Log.ERROR, TAG, "local_settings.install_failed", it)
                     }
@@ -186,7 +185,7 @@ class BlackEarStudModule : XposedModule() {
         }.onFailure { log(Log.ERROR, TAG, "web_menu_lower.install_failed", IllegalStateException(it.javaClass.name)) }
     }
 
-    private fun installFeatures(host: Application, store: HostSettingsStore, localTimes: LocalMessageTimeStore) {
+    private fun installFeatures(host: Application, store: HostSettingsStore) {
         preferences = store.preferences
         legacyPreferences = null
         HostSettingsScreen.configure(store)
@@ -281,7 +280,7 @@ class BlackEarStudModule : XposedModule() {
             val ledger = RecallLedger(host, access::keyOf) { message, error ->
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }
-            val rows = ChatRowRuntime(this, host, preferences, access, localTimes, ledger::actorFor) { message, error ->
+            val rows = ChatRowRuntime(this, host, preferences, access, ledger::actorFor) { message, error ->
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }
             rows.install(host.classLoader)
@@ -302,7 +301,7 @@ class BlackEarStudModule : XposedModule() {
             }.also { runtime -> runtime.install(host.classLoader); avatarRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "avatar.install_failed", it) }
         runCatching {
-            GroupHistoryRuntime(this, preferences, { room, user -> inviteDetailsRuntime?.profileDetailsFor(room, user) }) { message, error ->
+            GroupHistoryRuntime(this, preferences) { message, error ->
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.also { runtime -> runtime.install(host.classLoader); historyRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "history.install_failed", it) }
@@ -367,9 +366,14 @@ class BlackEarStudModule : XposedModule() {
             }.also { runtime -> runtime.install(host.classLoader); momentsFakeRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "momentsFakeRuntime.install_failed", it) }
         runCatching {
-            LocalMessageEditRuntime(this, host, preferences, localTimes, { rowRuntime?.refreshVisible() }) { message, error ->
+            LocalMessageEditRuntime(this, host, preferences) { message, error ->
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
-            }.also { runtime -> runtime.install(host.classLoader); localMessageEditRuntime = runtime }
+            }.also { runtime ->
+                rowRuntime?.let { rows -> runtime.connectTimeRows(rows::messageAt, rows::refreshVisible) }
+                runtime.install(host.classLoader)
+                rowRuntime?.localTimeFor = runtime::timeFor
+                localMessageEditRuntime = runtime
+            }
         }.onFailure { log(Log.ERROR, TAG, "localMessageEditRuntime.install_failed", it) }
         runCatching {
             ArticleAdsRuntime(this, host, preferences) { message, error ->

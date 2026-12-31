@@ -10,7 +10,6 @@ p.add_argument('--android-jar',type=Path,default=Path('/root/workspace/blackears
 p.add_argument('--api-jar',type=Path,default=Path('/root/workspace/blackearstud-build-env/gradle-user/caches/9.7.1/transforms/82e39afe0212a1c9893adec4aab4ff89/transformed/api-102.0.0-api.jar'))
 a=p.parse_args();root=Path(__file__).resolve().parents[1];base=root/'app/src/main/java/com/luckycry/blackearstud'
 runtime=base/'xposed/LocalMessageEditRuntime.kt';rules=base/'core/LocalMessageEditRules.kt'
-feature=base/'config/FeatureOptions.kt';time_store=base/'xposed/LocalMessageTimeStore.kt'
 s=runtime.read_text();r=rules.read_text();checks=0
 def check(ok,label):
  global checks
@@ -18,14 +17,11 @@ def check(ok,label):
  checks+=1
 for banned in ('ContentValues','SQLite','database.update','field_content.set','content.set(','.startActivity(','.sendBroadcast(','.setPrimaryClip(','.getPrimaryClip(', 'HttpURLConnection','java.net.'):
  check(banned not in s,'no native write/network/clipboard '+banned)
-for marker in ('getDeclaredMethod("a",','com.tencent.mm.ui.chatting.viewitems.o0','com.tencent.mm.ui.chatting.viewitems.r0','"kr5.g"','"blackearstud.local_text.render"','getDeclaredMethod("c")','"wo5.l4"','getDeclaredMethod("add"','getDeclaredMethod("findItem"'):
+for marker in ('getDeclaredMethod("a",','com.tencent.mm.ui.chatting.viewitems.o0','com.tencent.mm.ui.chatting.viewitems.r0','"nm5.g"','"blackearstud.local_text.render"','getDeclaredMethod("c")','"ak5.h4"','getDeclaredMethod("add"','getDeclaredMethod("findItem"'):
  check(marker in s,'verified ABI '+marker)
 for marker in ('WeakHashMap<MenuItem, MenuBinding>()','menus[item] = MenuBinding','item?.let(menus::remove)','source(message)?.key','candidates.size == 1','generation != token','WeakReference(activity)','setPositiveButton','"保存"','恢复本机原文','nativeTextDepth','worker.execute','write.commit()'):
  check(marker in s,'owned and confirmed local edit boundary '+marker)
-check('if (!enabled()) { restoreVisuals(); rows.clear() }' in s,'text off restores visuals without conflating independent time switch')
-check('private const val TIME_KEY = "local_message_time_enabled"' in s and 'timeStore.set(binding.source.timeKey, value)' in s,
-      'separate time switch persists only local time override')
-check('if (!queued)' in s and '任务队列繁忙' in s,'queue rejection re-enables save and reports no write')
+check('if (!enabled()) { generation++;' in s,'off cancels dialogs and restores visuals')
 check('withNativeText { chain.proceed() }' in s and 'finally {' in s,'native menus borrow original text within a finally-restored display scope')
 check('Rules.MARK' not in s and '本机已修改' not in s,'display override has no forced modification watermark')
 check('仅修改本机文字显示' not in s,'edit dialog removes verbose technical paragraph')
@@ -74,7 +70,7 @@ fun main(){
  println("PASS $checks real LocalMessageEditRules JVM assertions (no Android runtime)")
 }''')
  cp=':'.join([str(a.android_jar),str(a.api_jar),stdlib,annotations]);ccp=':'.join([compiler,stdlib,coroutines,annotations,reflect])
- subprocess.run(['java','-cp',ccp,'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-jvm-target','21','-classpath',cp,'-d',str(classes),str(runtime),str(rules),str(feature),str(time_store),str(test)],check=True)
+ subprocess.run(['java','-cp',ccp,'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-jvm-target','21','-classpath',cp,'-d',str(classes),str(runtime),str(rules),str(test)],check=True)
  print('PASS real LocalMessageEditRuntime + rules compile against actual libxposed API102 and SDK37')
  subprocess.run(['java','-cp',':'.join([str(classes),stdlib,annotations]),'com.luckycry.blackearstud.core.RulesTestKt'],check=True)
 print('BOUNDARY: SDK compile and pure rules do not prove Android menu/Dialog/LSPosed behavior.')
@@ -95,27 +91,26 @@ stubs = {
 'android/view/View.java':'''package android.view;public class View{public android.content.Context context;public Object tag;public boolean enabled=true;private OnClickListener listener;public View(android.content.Context c){context=c;}public android.content.Context getContext(){return context;}public Object getTag(){return tag;}public void setTag(Object t){tag=t;}public void setEnabled(boolean b){enabled=b;}public boolean isEnabled(){return enabled;}public void setPadding(int a,int b,int c,int d){}public void setOnClickListener(OnClickListener l){listener=l;}public boolean performClick(){if(enabled&&listener!=null)listener.onClick(this);return true;}public interface OnClickListener{void onClick(View v);}}''',
 'android/view/ViewGroup.java':'''package android.view;import java.util.*;public class ViewGroup extends View{private final List<View> children=new ArrayList<>();public ViewGroup(android.content.Context c){super(c);}public void addView(View v){children.add(v);}public int getChildCount(){return children.size();}public View getChildAt(int i){return children.get(i);}}''',
 'android/widget/TextView.java':'''package android.widget;public class TextView extends android.view.View{private CharSequence text="";public enum BufferType{SPANNABLE}public TextView(android.content.Context c){super(c);}public CharSequence getText(){return text;}public void setText(CharSequence v){text=v;}}''',
-'android/widget/EditText.java':'''package android.widget;public class EditText extends TextView{public static EditText latest;public CharSequence hint="";private int min,max,input;private android.text.InputFilter[]filters;public EditText(android.content.Context c){super(c);latest=this;}public int getMinLines(){return min;}public void setMinLines(int v){min=v;}public int getMaxLines(){return max;}public void setMaxLines(int v){max=v;}public int getInputType(){return input;}public void setInputType(int v){input=v;}public void setSingleLine(boolean v){}public android.text.InputFilter[]getFilters(){return filters;}public void setFilters(android.text.InputFilter[]v){filters=v;}}''',
-'android/text/InputType.java':'''package android.text;public class InputType{public static final int TYPE_CLASS_TEXT=1,TYPE_TEXT_FLAG_MULTI_LINE=0x20000,TYPE_CLASS_DATETIME=4,TYPE_DATETIME_VARIATION_NORMAL=16;}''',
+'android/widget/EditText.java':'''package android.widget;public class EditText extends TextView{public static EditText latest;private int min,max,input;private android.text.InputFilter[]filters;public EditText(android.content.Context c){super(c);latest=this;}public int getMinLines(){return min;}public void setMinLines(int v){min=v;}public int getMaxLines(){return max;}public void setMaxLines(int v){max=v;}public int getInputType(){return input;}public void setInputType(int v){input=v;}public android.text.InputFilter[]getFilters(){return filters;}public void setFilters(android.text.InputFilter[]v){filters=v;}}''',
+'android/text/InputType.java':'''package android.text;public class InputType{public static final int TYPE_CLASS_TEXT=1,TYPE_TEXT_FLAG_MULTI_LINE=0x20000;}''',
 'android/widget/LinearLayout.java':'''package android.widget;public class LinearLayout extends android.view.ViewGroup{public static final int VERTICAL=1;private int o;public LinearLayout(android.content.Context c){super(c);}public int getOrientation(){return o;}public void setOrientation(int v){o=v;}}''',
 'android/widget/Toast.java':'''package android.widget;public class Toast{public static final int LENGTH_SHORT=0;public static String last;public static Toast makeText(android.content.Context c,CharSequence s,int l){last=s.toString();return new Toast();}public void show(){}}''',
 'android/content/DialogInterface.java':'''package android.content;public interface DialogInterface{interface OnClickListener{void onClick(DialogInterface d,int i);}interface OnDismissListener{void onDismiss(DialogInterface d);}}''',
-'android/app/AlertDialog.java':'''package android.app;import android.content.*;public class AlertDialog implements DialogInterface{public static final int BUTTON_POSITIVE=-1,BUTTON_NEGATIVE=-2;public static AlertDialog latest;public boolean showing,cancelable=true,canceledOutside=true;public android.view.View positive,content;public CharSequence title,positiveText,negativeText;private OnDismissListener dismiss;public AlertDialog(Context c){positive=new android.view.View(c);latest=this;}public void show(){showing=true;}public void dismiss(){showing=false;if(dismiss!=null)dismiss.onDismiss(this);}public boolean isShowing(){return showing;}public void setOnDismissListener(OnDismissListener l){dismiss=l;}public void setCancelable(boolean v){cancelable=v;}public void setCanceledOnTouchOutside(boolean v){canceledOutside=v;}public android.view.View getButton(int n){return positive;}public static class Builder{Context c;CharSequence title,pos,neg;android.view.View content;public Builder(Context c){this.c=c;}public Builder setTitle(CharSequence s){title=s;return this;}public Builder setView(android.view.View v){content=v;return this;}public Builder setNegativeButton(CharSequence s,OnClickListener l){neg=s;return this;}public Builder setPositiveButton(CharSequence s,OnClickListener l){pos=s;return this;}public AlertDialog create(){AlertDialog d=new AlertDialog(c);d.title=title;d.positiveText=pos;d.negativeText=neg;d.content=content;return d;}}}''',
-'com/luckycry/blackearstud/config/FeatureOptions.java':'''package com.luckycry.blackearstud.config;public final class FeatureOptions{public static final String KEY_LOCAL_MESSAGE_TIME="local_message_time_enabled";}''',
+'android/app/AlertDialog.java':'''package android.app;import android.content.*;public class AlertDialog implements DialogInterface{public static final int BUTTON_POSITIVE=-1;public static AlertDialog latest;public boolean showing;public android.view.View positive,content;public CharSequence title,positiveText,negativeText;private OnDismissListener dismiss;public AlertDialog(Context c){positive=new android.view.View(c);latest=this;}public void show(){showing=true;}public void dismiss(){showing=false;if(dismiss!=null)dismiss.onDismiss(this);}public boolean isShowing(){return showing;}public void setOnDismissListener(OnDismissListener l){dismiss=l;}public android.view.View getButton(int n){return positive;}public static class Builder{Context c;CharSequence title,pos,neg;android.view.View content;public Builder(Context c){this.c=c;}public Builder setTitle(CharSequence s){title=s;return this;}public Builder setView(android.view.View v){content=v;return this;}public Builder setNegativeButton(CharSequence s,OnClickListener l){neg=s;return this;}public Builder setPositiveButton(CharSequence s,OnClickListener l){pos=s;return this;}public AlertDialog create(){AlertDialog d=new AlertDialog(c);d.title=title;d.positiveText=pos;d.negativeText=neg;d.content=content;return d;}}}''',
 'io/github/libxposed/api/XposedInterface.java':'''package io.github.libxposed.api;import java.lang.reflect.*;import java.util.*;public interface XposedInterface{HookBuilder hook(Executable e);interface HookBuilder{HookBuilder setId(String id);HookHandle intercept(Hooker h);}interface HookHandle{void unhook();}interface Hooker{Object intercept(Chain c)throws Throwable;}interface Chain{List<Object>getArgs();Object getThisObject();Object proceed()throws Throwable;}}''',
-'tm/d8.java':'''package tm;public class d8{public long field_msgId=1,field_msgSvrId=99,field_createTime=100;public String field_content="original",field_talker="friend";public int field_type=1;}''',
-'com/tencent/mm/storage/i9.java':'''package com.tencent.mm.storage;public class i9 extends tm.d8{}''',
-'o61/z1.java':'''package o61;public class z1{public static String account="self";public static String u(){return account;}}''',
-'com/tencent/mm/ui/chatting/viewitems/ct.java':'''package com.tencent.mm.ui.chatting.viewitems;public class ct{public com.tencent.mm.storage.i9 message;public com.tencent.mm.storage.i9 c(){return message;}}''',
-'com/tencent/mm/ui/chatting/viewitems/o0.java':'''package com.tencent.mm.ui.chatting.viewitems;public class o0{public void a(wo5.l4 menu,android.view.View view,android.view.ContextMenu.ContextMenuInfo info){}}''',
-'com/tencent/mm/ui/chatting/viewitems/r0.java':'''package com.tencent.mm.ui.chatting.viewitems;public class r0{public ct d;public void onMMMenuItemSelected(android.view.MenuItem i,int p){}}''',
-'wo5/l4.java':'''package wo5;import android.view.*;import java.util.*;public class l4{public final Map<Integer,MenuItem>items=new HashMap<>();public MenuItem add(int g,int id,int o,CharSequence title){MenuItem i=new Item(id);items.put(id,i);return i;}public MenuItem findItem(int id){return items.get(id);}public static class Item implements MenuItem{int id;public Item(int i){id=i;}public int getItemId(){return id;}}}''',
-'nr5/d.java':'''package nr5;public class d extends p16.c{public us5.a d;}''',
-'us5/a.java':'''package us5;public class a{public com.tencent.mm.storage.i9 b;}''',
+'lm/d8.java':'''package lm;public class d8{public long field_msgId=1,field_msgSvrId=99,field_createTime=100;public String field_content="original",field_talker="friend";public int field_type=1;}''',
+'com/tencent/mm/storage/f9.java':'''package com.tencent.mm.storage;public class f9 extends lm.d8{}''',
+'w41/z1.java':'''package w41;public class z1{public static String account="self";public static String u(){return account;}}''',
+'com/tencent/mm/ui/chatting/viewitems/ws.java':'''package com.tencent.mm.ui.chatting.viewitems;public class ws{public com.tencent.mm.storage.f9 message;public com.tencent.mm.storage.f9 c(){return message;}}''',
+'com/tencent/mm/ui/chatting/viewitems/o0.java':'''package com.tencent.mm.ui.chatting.viewitems;public class o0{public void a(ak5.h4 menu,android.view.View view,android.view.ContextMenu.ContextMenuInfo info){}}''',
+'com/tencent/mm/ui/chatting/viewitems/r0.java':'''package com.tencent.mm.ui.chatting.viewitems;public class r0{public ws d;public void onMMMenuItemSelected(android.view.MenuItem i,int p){}}''',
+'ak5/h4.java':'''package ak5;import android.view.*;import java.util.*;public class h4{public final Map<Integer,MenuItem>items=new HashMap<>();public MenuItem add(int g,int id,int o,CharSequence title){MenuItem i=new Item(id);items.put(id,i);return i;}public MenuItem findItem(int id){return items.get(id);}public static class Item implements MenuItem{int id;public Item(int i){id=i;}public int getItemId(){return id;}}}''',
+'qm5/d.java':'''package qm5;public class d extends qw5.c{public xn5.a d;}''',
+'xn5/a.java':'''package xn5;public class a{public com.tencent.mm.storage.f9 b;}''',
 'androidx/recyclerview/widget/k3.java':'''package androidx.recyclerview.widget;public class k3{public android.view.View itemView;}''',
-'p16/s0.java':'''package p16;public class s0 extends androidx.recyclerview.widget.k3{}''',
-'p16/c.java':'''package p16;public class c{}''',
-'kr5/g.java':'''package kr5;public class g{public void h(p16.s0 s,p16.c c,int a,int b,boolean z,java.util.List<?>l){}}''',
+'qw5/s0.java':'''package qw5;public class s0 extends androidx.recyclerview.widget.k3{}''',
+'qw5/c.java':'''package qw5;public class c{}''',
+'nm5/g.java':'''package nm5;public class g{public void h(qw5.s0 s,qw5.c c,int a,int b,boolean z,java.util.List<?>l){}}''',
 'com/tencent/neattextview/textview/view/NeatTextView.java':'''package com.tencent.neattextview.textview.view;public class NeatTextView extends android.view.View{public CharSequence value="";public NeatTextView(android.content.Context c){super(c);}public CharSequence a(){return value;}}''',
 'com/tencent/mm/ui/widget/MMNeat7extView.java':'''package com.tencent.mm.ui.widget;public class MMNeat7extView extends com.tencent.neattextview.textview.view.NeatTextView{public MMNeat7extView(android.content.Context c){super(c);}public void c(CharSequence s,android.widget.TextView.BufferType b,Boolean z){value=s;}}'''
 }
@@ -160,23 +155,23 @@ class Call(private val args:List<Any>,val owner:Any?=null,val action:()->Any?={U
 private class Fixture(neat:Boolean=false){
  val options=Pref().apply{values["local_message_edit_enabled"]=true};val disk=Pref();val engine=Engine();val activity=Activity();val reports=mutableListOf<String>()
  val app=Application().apply{this.disk=this@Fixture.disk}
-  val runtime=LocalMessageEditRuntime(engine,app,options,LocalMessageTimeStore(app),{}, {m,_->reports+=m})
- val msg=com.tencent.mm.storage.i9();val label:View=if(neat)com.tencent.mm.ui.widget.MMNeat7extView(activity)else TextView(activity)
- val root=ViewGroup(activity).apply{addView(label)};val holder=p16.s0().apply{itemView=root}
- val wrapper=nr5.d().apply{d=us5.a().apply{b=msg}};val tag=com.tencent.mm.ui.chatting.viewitems.ct().apply{message=msg}
+ val runtime=LocalMessageEditRuntime(engine,app,options){m,_->reports+=m}
+ val msg=com.tencent.mm.storage.f9();val label:View=if(neat)com.tencent.mm.ui.widget.MMNeat7extView(activity)else TextView(activity)
+ val root=ViewGroup(activity).apply{addView(label)};val holder=qw5.s0().apply{itemView=root}
+ val wrapper=qm5.d().apply{d=xn5.a().apply{b=msg}};val tag=com.tencent.mm.ui.chatting.viewitems.ws().apply{message=msg}
  val pressed=View(activity).apply{this.tag=this@Fixture.tag};val selector=com.tencent.mm.ui.chatting.viewitems.r0().apply{d=tag}
- init{o61.z1.account="self";runtime.install(ClassLoader.getSystemClassLoader());flush(runtime);render()}
+ init{w41.z1.account="self";runtime.install(ClassLoader.getSystemClassLoader());flush(runtime);render()}
  fun visible()=if(label is TextView)label.text.toString()else(label as com.tencent.mm.ui.widget.MMNeat7extView).a().toString()
  fun text(value:CharSequence){if(label is TextView)label.text=value else(label as com.tencent.mm.ui.widget.MMNeat7extView).c(value,TextView.BufferType.SPANNABLE,null)}
  fun render(body:String=msg.field_content,action:(()->Any?)?=null):Call{
   val c=Call(listOf(holder,wrapper,0,0,false,emptyList<Any>()),action=action?:{text(body);"native-bind"})
   t(engine.hooks.getValue("blackearstud.local_text.render").intercept(c)=="native-bind","native renderer return preserved");t(c.calls==1,"renderer once");return c
  }
- fun menu(action:()->Any?={"native-menu"}):wo5.l4{
-  val menu=wo5.l4();val c=Call(listOf(menu,pressed,Unit),action=action)
+ fun menu(action:()->Any?={"native-menu"}):ak5.h4{
+  val menu=ak5.h4();val c=Call(listOf(menu,pressed,Unit),action=action)
   t(engine.hooks.getValue("blackearstud.local_text.menu").intercept(c)=="native-menu","native menu return preserved");t(c.calls==1,"menu once");return menu
  }
- fun select(menu:wo5.l4,id:Int):Call{
+ fun select(menu:ak5.h4,id:Int):Call{
   val c=Call(listOf(checkNotNull(menu.findItem(id)),0),selector)
   engine.hooks.getValue("blackearstud.local_text.click").intercept(c);t(c.calls==0,"owned item consumed without native replay");return c
  }
@@ -204,19 +199,19 @@ private fun stability(){
  f.select(f.menu(),0x42454d02)
  t((AlertDialog.latest.content as ViewGroup).childCount==1&&AlertDialog.latest.positiveText=="恢复","restore action has concise explicit confirmation")
  AlertDialog.latest.dismiss();t(f.visible()=="changed locally"&&f.disk.values==saved,"restore dialog cancel is not an implicit restore")
- val copy=Call(listOf(wo5.l4.Item(123),0),f.selector){t(f.visible()=="original"&&f.msg.field_content=="original","native copy/forward selection is given original model and text");"original-copy"}
+ val copy=Call(listOf(ak5.h4.Item(123),0),f.selector){t(f.visible()=="original"&&f.msg.field_content=="original","native copy/forward selection is given original model and text");"original-copy"}
  t(f.engine.hooks.getValue("blackearstud.local_text.click").intercept(copy)=="original-copy"&&copy.calls==1,"native menu result and exactly-once callback retained")
  t(f.visible()=="changed locally"&&f.disk.values==saved,"native copy/forward completion restores local display without changing stored edit")
  val failure=IllegalStateException("native-menu-failure");var calls=0
- val badMenu=Call(listOf(wo5.l4(),f.pressed,Unit)){calls++;t(f.visible()=="original","throwing native menu still received original text");throw failure}
+ val badMenu=Call(listOf(ak5.h4(),f.pressed,Unit)){calls++;t(f.visible()=="original","throwing native menu still received original text");throw failure}
  try{f.engine.hooks.getValue("blackearstud.local_text.menu").intercept(badMenu);error("not thrown")}catch(error:Throwable){t(error===failure&&calls==1&&badMenu.calls==1,"native menu exception is neither swallowed nor replayed")}
  t(f.visible()=="changed locally"&&f.disk.values==saved,"menu finally restores edit even if native menu construction throws")
- val badClick=Call(listOf(wo5.l4.Item(123),0),f.selector){t(f.visible()=="original","throwing native selection gets original");throw failure}
+ val badClick=Call(listOf(ak5.h4.Item(123),0),f.selector){t(f.visible()=="original","throwing native selection gets original");throw failure}
  try{f.engine.hooks.getValue("blackearstud.local_text.click").intercept(badClick);error("not thrown")}catch(error:Throwable){t(error===failure&&badClick.calls==1,"native selection failure propagates once")}
  t(f.visible()=="changed locally","selection finally retains edit after native error")
  f.menu{
   f.render();t(f.visible()=="original","renderer nested within native menu does not prematurely apply override")
-  val nested=Call(listOf(wo5.l4.Item(123),0),f.selector){t(f.visible()=="original","nested native selection still sees original");"nested"}
+  val nested=Call(listOf(ak5.h4.Item(123),0),f.selector){t(f.visible()=="original","nested native selection still sees original");"nested"}
   f.engine.hooks.getValue("blackearstud.local_text.click").intercept(nested)
   t(nested.calls==1&&f.visible()=="original","inner native scope does not end outer text suspension");"native-menu"
  }
@@ -229,10 +224,10 @@ private fun stability(){
  t(f.visible()=="changed locally"&&f.disk.values==saved&&AlertDialog.latest.isShowing&&AlertDialog.latest.positive.isEnabled,"failed save leaves previous confirmed display/store and enables retry")
  AlertDialog.latest.dismiss();f.disk.fail=false
  // The worker runs after the user's view/account/identity may already have changed.
- f.select(f.menu(),0x42454d01);val release=f.gateWorker();EditText.latest.text="stale account";AlertDialog.latest.positive.performClick();o61.z1.account="another";release.countDown();flush(f.runtime)
+ f.select(f.menu(),0x42454d01);val release=f.gateWorker();EditText.latest.text="stale account";AlertDialog.latest.positive.performClick();w41.z1.account="another";release.countDown();flush(f.runtime)
  t(f.disk.values==saved,"account changed before queued persistence prevents stale-account write")
  f.render();t(f.visible()=="original","different account never displays previous account's edit")
- o61.z1.account="self";f.render();t(f.visible()=="changed locally","original account can bind its own still-saved edit")
+ w41.z1.account="self";f.render();t(f.visible()=="changed locally","original account can bind its own still-saved edit")
  f.menu{f.msg.field_content="new server body";f.text("new server body");"native-menu"}
  t(f.visible()=="new server body"&&f.disk.values==saved,"real content identity change during menu is never overwritten with old edit")
  t(f.menu().items.isEmpty(),"changed content must be verified by renderer before module edit items return")
@@ -265,13 +260,13 @@ private fun stability(){
 private fun flush(runtime:LocalMessageEditRuntime){val f=runtime.javaClass.getDeclaredField("worker").apply{isAccessible=true};val latch=java.util.concurrent.CountDownLatch(1);(f.get(runtime)as java.util.concurrent.Executor).execute{latch.countDown()};check(latch.await(5,java.util.concurrent.TimeUnit.SECONDS));android.os.Handler.drain()}
 fun main(){
  val e=Engine();val options=Pref();val disk=Pref();val app=Application().apply{this.disk=disk};val reports=mutableListOf<String>()
-  val runtime=LocalMessageEditRuntime(e,app,options,LocalMessageTimeStore(app),{}, {m,_->reports+=m});runtime.install(ClassLoader.getSystemClassLoader());flush(runtime)
+ val runtime=LocalMessageEditRuntime(e,app,options){m,_->reports+=m};runtime.install(ClassLoader.getSystemClassLoader());flush(runtime)
  t(e.hooks.size==3);runtime.install(ClassLoader.getSystemClassLoader());t(e.hooks.size==3)
- val activity=Activity();val msg=com.tencent.mm.storage.i9();val label=TextView(activity).apply{text="original"}
- val root=ViewGroup(activity).apply{addView(label)};val holder=p16.s0().apply{itemView=root}
- val wrapper=nr5.d().apply{d=us5.a().apply{b=msg}};val tag=com.tencent.mm.ui.chatting.viewitems.ct().apply{message=msg};val pressed=View(activity).apply{this.tag=tag};val selector=com.tencent.mm.ui.chatting.viewitems.r0().apply{d=tag}
+ val activity=Activity();val msg=com.tencent.mm.storage.f9();val label=TextView(activity).apply{text="original"}
+ val root=ViewGroup(activity).apply{addView(label)};val holder=qw5.s0().apply{itemView=root}
+ val wrapper=qm5.d().apply{d=xn5.a().apply{b=msg}};val tag=com.tencent.mm.ui.chatting.viewitems.ws().apply{message=msg};val pressed=View(activity).apply{this.tag=tag};val selector=com.tencent.mm.ui.chatting.viewitems.r0().apply{d=tag}
  fun render(){val c=Call(listOf(holder,wrapper,0,0,false,emptyList<Any>())){label.text="original";"native"};t(e.hooks.getValue("blackearstud.local_text.render").intercept(c)=="native");t(c.calls==1)}
- fun menu():wo5.l4{val m=wo5.l4();val c=Call(listOf(m,pressed,Unit)){"created"};t(e.hooks.getValue("blackearstud.local_text.menu").intercept(c)=="created");t(c.calls==1);return m}
+ fun menu():ak5.h4{val m=ak5.h4();val c=Call(listOf(m,pressed,Unit)){"created"};t(e.hooks.getValue("blackearstud.local_text.menu").intercept(c)=="created");t(c.calls==1);return m}
  render();t(menu().items.isEmpty())
  options.values["local_message_edit_enabled"]=true;render();val m=menu();t(m.items.size==1);t(disk.values.isEmpty())
  val edit=m.findItem(0x42454d01);val click=Call(listOf(edit,0),selector);e.hooks.getValue("blackearstud.local_text.click").intercept(click);t(click.calls==0);t(AlertDialog.latest.isShowing)
@@ -283,8 +278,8 @@ fun main(){
  val m3=menu();t(label.text.toString()=="changed locally");t(m3.items.size==2)
  val restore=Call(listOf(m3.findItem(0x42454d02),0),selector);e.hooks.getValue("blackearstud.local_text.click").intercept(restore);t(restore.calls==0)
  AlertDialog.latest.positive.performClick();flush(runtime);t(disk.values.isEmpty());t(label.text.toString()=="original")
- val native=Call(listOf(wo5.l4.Item(123),0)){"unchanged"};t(e.hooks.getValue("blackearstud.local_text.click").intercept(native)=="unchanged");t(native.calls==1)
- val thrown=IllegalStateException("native");val bad=Call(listOf(wo5.l4.Item(123),0)){throw thrown}
+ val native=Call(listOf(ak5.h4.Item(123),0)){"unchanged"};t(e.hooks.getValue("blackearstud.local_text.click").intercept(native)=="unchanged");t(native.calls==1)
+ val thrown=IllegalStateException("native");val bad=Call(listOf(ak5.h4.Item(123),0)){throw thrown}
  try{e.hooks.getValue("blackearstud.local_text.click").intercept(bad);error("not thrown")}catch(error:Throwable){t(error===thrown)};t(bad.calls==1)
  // Save failure does not publish an optimistic replacement.
  render();val mf=menu();e.hooks.getValue("blackearstud.local_text.click").intercept(Call(listOf(mf.findItem(0x42454d01),0),selector))
@@ -292,9 +287,9 @@ fun main(){
  t(disk.values.isEmpty());t(label.text.toString()=="original");t(AlertDialog.latest.isShowing);AlertDialog.latest.dismiss();disk.fail=false
  // Changing account while the editor is open prevents persistence under the old account.
  render();val ma=menu();e.hooks.getValue("blackearstud.local_text.click").intercept(Call(listOf(ma.findItem(0x42454d01),0),selector))
- o61.z1.account="another";EditText.latest.text="wrong account";AlertDialog.latest.positive.performClick();flush(runtime);t(disk.values.isEmpty());o61.z1.account="self"
+ w41.z1.account="another";EditText.latest.text="wrong account";AlertDialog.latest.positive.performClick();flush(runtime);t(disk.values.isEmpty());w41.z1.account="self"
  // A forged callback owner with a different selected message cannot consume our item.
- render();val mg=menu();val other=com.tencent.mm.ui.chatting.viewitems.r0().apply{d=com.tencent.mm.ui.chatting.viewitems.ct().apply{message=com.tencent.mm.storage.i9().apply{field_msgId=222}}}
+ render();val mg=menu();val other=com.tencent.mm.ui.chatting.viewitems.r0().apply{d=com.tencent.mm.ui.chatting.viewitems.ws().apply{message=com.tencent.mm.storage.f9().apply{field_msgId=222}}}
  val spoof=Call(listOf(mg.findItem(0x42454d01),0),other){"native"};t(e.hooks.getValue("blackearstud.local_text.click").intercept(spoof)=="native");t(spoof.calls==1)
  // Transfers have no eligible source or menu. Existing native message data is unchanged.
  msg.field_type=49;msg.field_content="<appmsg><type>2000</type><title>amount</title></appmsg>";render();t(menu().items.isEmpty())
@@ -308,6 +303,6 @@ fun main(){
  println("PASS $checks real LocalMessageEditRuntime callback JVM assertions (queued-main Android/native ABI substitutes)")
 }''')
  cp=':'.join([str(classes),stdlib,annotations]);ccp=':'.join([compiler,stdlib,coroutines,annotations,reflect])
- subprocess.run(['java','-cp',ccp,'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-jvm-target','21','-classpath',cp,'-d',str(classes),str(runtime),str(rules),str(time_store),str(test)],check=True)
+ subprocess.run(['java','-cp',ccp,'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-jvm-target','21','-classpath',cp,'-d',str(classes),str(runtime),str(rules),str(test)],check=True)
  subprocess.run(['java','-cp',cp,'com.luckycry.blackearstud.xposed.RuntimeTestKt'],check=True)
 print('BOUNDARY: Runtime callbacks use schematic View/menu/Dialog/disk substitutes, not Android or WeChat.')

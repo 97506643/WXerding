@@ -272,6 +272,13 @@ fun main(){
 }
 '''
 
+# The 8.0.81 preference ABI uses E/P/L where 8.0.80 uses H/R/N.
+stubs['com/tencent/mm/ui/base/preference/Preference.java'] = (
+    stubs['com/tencent/mm/ui/base/preference/Preference.java']
+    .replace('void H(', 'void E(').replace('void R(', 'void P(').replace('void N(', 'void L(')
+)
+test = test.replace('H(', 'E(').replace('R(', 'P(').replace('N(', 'L(')
+
 with tempfile.TemporaryDirectory(prefix='blackearstud-profile-id-test-') as temporary:
     work = Path(temporary)
     src, classes = work / 'src', work / 'classes'

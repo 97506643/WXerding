@@ -1,14 +1,28 @@
-# 黑耳钉 2.0.5 正式版
+# 黑耳钉 2.0.10 进群邀请者资料弹窗版
 
-**最新正式版**：基于 BlackEarStud 0.6.13-rc35 统一包，适用于微信 8.0.80 / 8.0.81。2.0.5 修复群成员资料页的“邀请详情”入口，并将详情弹窗改为圆角卡片样式。
+[下载 v2.0.10 安装包和源码](https://github.com/97506643/WXerding/releases/tag/v2.0.10) · [更新记录](CHANGELOG.md)
 
-- 内部版本：`versionName 2.0.5` / `versionCode 78`
+**当前修正版**：从群成员资料页点“查看进群邀请者”，在弹窗里点昵称即可查看邀请者的微信资料。本机观察到的通知仍有独立入口。保留 v25 聊天时间及 v32 邀请 XML 兼容处理，不扫描历史消息，不联网查询邀请者。
+
+- 内部版本：`versionName 2.0.10` / `versionCode 83`（v36）
 - 支持：微信 8.0.80 / 3220 / ARM64 与 8.0.81 / 3240 / ARM64；modern libxposed API 102
 - 包名：`com.luckycry.blackearstud`；minSdk 26 / targetSdk 35；仅 arm64-v8a
-- 当前正式 APK：`BlackEarStud-2.0.5-invite-details.apk`
-- APK SHA-256：`aa5ef416a6f65e36c3ec26850ac44529bbfc7b8937a287ee5c8281c59697dfb4`
+- APK SHA-256：`d52f235dc08a7db20317ee7ad838080f8c49620170ca27ee574720510395adfa`
 - 签名证书 SHA-256：`c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06`（沿用 2.0.3 的 Android Debug 证书；不能覆盖签名不同的同包名版本，安装前请备份）
 - 插件目录：`Android/media/com.tencent.mm/BlackEarStud/脚本插件/<插件目录>/`；首次读取时自动尝试迁移旧 `Hchat/脚本插件` 目录中的插件；脚本插件页总开关默认关闭，支持 API 子集见 [PLUGIN_API_SUBSET.md](PLUGIN_API_SUBSET.md)
+
+## 2.0.10 修复与验证
+
+1. **邀请者弹窗**：查询和结果留在同一个弹窗。优先显示备注或昵称，群昵称不同时另列一行；没有联系人名称时优先显示群昵称。点击昵称或右侧“查看资料”打开邀请者的微信资料，成功后关闭弹窗。没有有效邀请者时仅显示简短说明。
+2. **本机观察历史**：存在记录时单独显示“本机邀请通知”行，查看模块开启后实际观察并本机保存的通知、批次成员、时间和累计次数。查邀请者不依赖本机通知，不回扫旧消息、不向群发送。
+3. **账号与异步保护**：查询在后台执行，结果显示和点击时复核账号、群、成员、开关与弹窗状态。以邀请者的实际 ID 跳转，保留当前群上下文；关闭后返回的查询不会重新弹窗。
+4. **验证范围**：双引擎 JVM 替身测试覆盖 roomdata、弹窗、昵称点击跳转参数、历史隔离和持久化；另使用 Android SDK 和 API 102 编译。微信真机布局、触摸及跳转仍需安装确认。
+5. **上游参考**：WeKit 提供“查看群成员邀请者”功能并以群资料查询 inviter；本实现未直接移植 GPLv3 源码，按黑耳钉现有 DB/运行时结构重做。见 [WeKit 实现](https://github.com/Ujhhgtg/WeKit/blob/master/app/src/main/java/dev/ujhhgtg/wekit/features/items/chat/DisplayGroupMemberInviter.kt) 与 [其许可证](https://github.com/Ujhhgtg/WeKit/blob/master/LICENSE)。
+
+## 2.0.6 邀请 XML 修复
+
+1. 有限 XML 文本安全规范化与分阶段诊断；真机状态计数仍需人工验证。
+2. 沿用 v25 的聊天时间路径；双引擎聊天行与邀请详情自动测试通过。
 
 ## 2.0.5 更新
 

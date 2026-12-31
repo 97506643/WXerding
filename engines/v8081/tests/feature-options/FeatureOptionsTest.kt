@@ -1,7 +1,6 @@
 import android.content.SharedPreferences
 import android.os.Bundle
 import com.luckycry.blackearstud.config.FeatureOptions
-import com.luckycry.blackearstud.core.LocalMessageEditRules as Rules
 
 private var checks = 0
 private fun verify(value: Boolean, label: String) {
@@ -31,7 +30,6 @@ fun main() {
         Triple(FeatureOptions.KEY_MOMENTS_FAKE_LIKE, "moments_fake_like_enabled", defaults.copy(momentsFakeLike = true)),
         Triple(FeatureOptions.KEY_MOMENTS_ADS, "moments_remove_ads_enabled", defaults.copy(momentsAds = true)),
         Triple(FeatureOptions.KEY_LOCAL_MESSAGE_EDIT, "local_message_edit_enabled", defaults.copy(localMessageEdit = true)),
-        Triple(FeatureOptions.KEY_LOCAL_MESSAGE_TIME, "local_message_time_enabled", defaults.copy(localMessageTime = true)),
         Triple(FeatureOptions.KEY_OPEN_DETAILS, "plus_open_details_enabled", defaults.copy(openDetails = true)),
         Triple(FeatureOptions.KEY_ARTICLE_ADS, "article_ads_block_enabled", defaults.copy(articleAds = true)),
         Triple(FeatureOptions.KEY_AUTO_VOICE_TEXT, "auto_voice_text_enabled", defaults.copy(autoVoiceText = true)),
@@ -112,7 +110,7 @@ fun main() {
 
     val sample = FeatureOptions(antiRecall = true, messageTime = true, fakeCameraScan = true,
         timeEveryMessage = true, roundAvatar = true, groupHistory = true, profileId = true, groupMonitor = true, disablePat = true, inviteDetails = true, memberTitle = true,
-        momentsNotify = true, momentsRetention = true, momentsFakeLike = true, momentsAds = true, localMessageEdit = true, localMessageTime = true, openDetails = true, articleAds = true,
+        momentsNotify = true, momentsRetention = true, momentsFakeLike = true, momentsAds = true, localMessageEdit = true, openDetails = true, articleAds = true,
         autoVoiceText = true, autoOriginalImage = true, noTypingStatus = true, friendAddedTime = true,
         timePattern = "yyyy/MM/dd HH:mm:ss", timePosition = "above_avatar", timeSize = 16f,
         timeLightColor = "#aBcDeF", timeDarkColor = "#ffABcd01", timeLightBackground = "#000000",
@@ -235,17 +233,6 @@ fun main() {
     val prefData = bundle.keySet().associateWith { bundle.get(it) }
     verify(FeatureOptions.fromPreferences(MemoryPrefs(prefData)) == sample, "prefs roundtrip matches Bundle key contract")
     verify(FeatureOptions.fromPreferences(MemoryPrefs(mapOf(FeatureOptions.KEY_TIME_SIZE to "oops"))) == defaults, "wrong optional preference type falls back")
-    val timeA = Rules.timeKey("account-a", "peer", 10, 99, 1_800_000_000_000L, 1)
-    val timeB = Rules.timeKey("account-b", "peer", 10, 99, 1_800_000_000_000L, 1)
-    verify(timeA.matches(Regex("[0-9a-f]{64}")) && timeA == Rules.timeKey("account-a", "peer", 10, 99, 1_800_000_000_000L, 1),
-        "time override key is stable and hashed")
-    verify(timeA != timeB, "time override key is scoped to the current account")
-    verify(Rules.validTime(0L) && Rules.validTime(4_102_444_800_000L) && !Rules.validTime(-1L) && !Rules.validTime(4_102_444_800_001L),
-        "time override bounds reject negative and post-2100 values")
-    val timeEntries = Rules.boundedTimes(mapOf(
-        timeA to Rules.TimeEntry(1_800_000_000_000L, 1_700_000_000_000L),
-        timeB to Rules.TimeEntry(1_800_000_000_000L - Rules.TTL - 1L, 1_700_000_000_000L)), 1_800_000_000_000L)
-    verify(timeEntries.keys == setOf(timeA), "time override pruning removes expired entries")
     val corrupted = FeatureOptions.fromPreferences(MemoryPrefs(mapOf(
         FeatureOptions.KEY_ANTI_RECALL to true, FeatureOptions.KEY_PROFILE_ID to true,
         FeatureOptions.KEY_GROUP_MONITOR to true, FeatureOptions.KEY_DISABLE_PAT to true,

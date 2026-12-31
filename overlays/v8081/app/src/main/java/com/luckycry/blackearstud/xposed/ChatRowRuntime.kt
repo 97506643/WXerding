@@ -29,12 +29,11 @@ import java.util.WeakHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** One native message-row bind shared by time and recall decorations. */
-internal class ChatRowRuntime(
+class ChatRowRuntime(
     private val api: XposedInterface,
     private val host: Application,
     private val prefs: SharedPreferences?,
     private val access: ChatMessageAccess,
-    private val timeStore: LocalMessageTimeStore,
     private val actorFor: (Any) -> String?,
     private val report: (String, Throwable?) -> Unit
 ) {
@@ -50,10 +49,7 @@ internal class ChatRowRuntime(
     private lateinit var itemView: Field
     private lateinit var convertView: Field
     private lateinit var nativeTimeLabel: Field
-    private val localTimePreferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key == FeatureOptions.KEY_LOCAL_MESSAGE_TIME || key == FeatureOptions.KEY_MESSAGE_TIME ||
-            key == FeatureOptions.KEY_TIME_EVERY_MESSAGE || key in FeatureOptions.allowedTimeKeys) refreshVisible()
-    }
+    @Volatile internal var localTimeFor: ((Any) -> Long?)? = null
 
     /** Binding has no strong View/message/drawable reference, so the weak row key can die. */
     private class Binding(root: ViewGroup, message: Any, holder: Any, outer: View) {
@@ -69,6 +65,7 @@ internal class ChatRowRuntime(
         var appliedForeground = WeakReference<Drawable>(null)
         var nativeTime = WeakReference<View>(null)
         var nativeTimeVisibility = View.GONE
+        var originalTimeText: String? = null
         var nativeStyle: NativeTimeStyle? = null
         val holder = WeakReference(holder)
     }
@@ -80,13 +77,12 @@ internal class ChatRowRuntime(
         val sizePx = view.textSize
         val gravity = view.gravity
         val background = WeakReference(view.background)
-        val backgroundState = view.background?.constantState
         val left = view.paddingLeft; val top = view.paddingTop
         val right = view.paddingRight; val bottom = view.paddingBottom
         val params = (view.layoutParams as? RelativeLayout.LayoutParams)?.let { RelativeLayout.LayoutParams(it) }
         fun restore(view: TextView) {
             view.text = text; view.setTextColor(colors); view.setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx)
-            view.gravity = gravity; view.background = background.get() ?: backgroundState?.newDrawable(view.resources)?.mutate()
+            view.gravity = gravity; view.background = background.get()
             view.setPadding(left, top, right, bottom)
             params?.let { view.layoutParams = it }
         }
@@ -112,7 +108,6 @@ internal class ChatRowRuntime(
             check(bindMethod.returnType == Void.TYPE && !java.lang.reflect.Modifier.isStatic(bindMethod.modifiers))
             check(dataField.type.name == "us5.a" && nativeField.type.name == "com.tencent.mm.storage.i9")
             check(nativeTimeLabel.type == TextView::class.java && convertView.type == View::class.java)
-            prefs?.registerOnSharedPreferenceChangeListener(localTimePreferenceListener)
             api.hook(bindMethod).setId("blackearstud.chat.shared_row_bind").intercept { chain ->
                 RuntimeDiagnostics.hit("row.hook_entered")
                 if (Looper.myLooper() != Looper.getMainLooper()) {
@@ -156,7 +151,26 @@ internal class ChatRowRuntime(
         }
     }
 
-    /** Called by recall delivery after its metadata is recorded; never enumerates messages/DB. */
+    /** Only offer a time editor for a long press inside a real bound message row. */
+    internal fun messageAt(pressed: View): Any? {
+        var node: View? = pressed
+        repeat(24) {
+            val current = node ?: return null
+            if (current is ViewGroup) {
+                val binding = synchronized(boundRows) { boundRows[current] }
+                if (binding != null) {
+                    val holder = binding.holder.get() ?: return null
+                    val time = nativeTimeLabel.get(holder) as? TextView ?: return null
+                    if (convertView.get(holder) !== current || !within(current, time)) return null
+                    return binding.message.get()
+                }
+            }
+            node = current.parent as? View
+        }
+        return null
+    }
+
+    /** Called after recall or local time changes; never enumerates messages/DB. */
     fun refreshVisible() {
         main.post {
             // Snapshot only currently attached weak row keys. Off-screen rows are rebound natively.
@@ -195,17 +209,23 @@ internal class ChatRowRuntime(
         val options = FeatureOptions.fromPreferences(prefs)
         val actor = if (options.antiRecall) actorFor(message)?.takeIf(String::isNotBlank) else null
         val nativeTime = nativeTimeLabel.get(holder) as? View
-        val timeOverride = if (prefs?.getBoolean(FeatureOptions.KEY_LOCAL_MESSAGE_TIME, false) == true) {
-            access.localTimeKey(message)?.let(timeStore::get)
-        } else null
-        val showTime = timeOverride != null || options.messageTime && (options.timeEveryMessage || nativeTime?.visibility == View.VISIBLE)
+        val edited = runCatching { localTimeFor?.invoke(message) }.getOrNull()
+        // In stock mode change only this row's text/visibility, not its style or grouping neighbours.
+        if (edited != null && !options.messageTime && nativeTime is TextView && within(row, nativeTime)) {
+            binding.nativeTime = WeakReference(nativeTime)
+            binding.nativeTimeVisibility = nativeTime.visibility
+            binding.originalTimeText = nativeTime.text?.toString().orEmpty()
+            nativeTime.text = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date(edited))
+            nativeTime.visibility = View.VISIBLE
+        }
+        val showTime = options.messageTime && (edited != null || options.timeEveryMessage || nativeTime?.visibility == View.VISIBLE)
         if (!showTime && actor == null) return
 
         val night = row.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-        val stamp = if (showTime && (timeOverride != null || snapshot.createTime > 0L)) {
+        val stamp = if (showTime && snapshot.createTime > 0L) {
             runCatching { SimpleDateFormat(options.timePattern, Locale.getDefault()) }
                 .getOrElse { SimpleDateFormat("yyyy年MM月dd日HH:mm:ss", Locale.getDefault()) }
-                .format(Date(timeOverride ?: snapshot.createTime))
+                .format(Date(edited ?: snapshot.createTime))
         } else null
         // Native kh adds content BELOW timeTV. Reuse that real measured timestamp for
         // above-avatar mode, exactly after kr5.g.h has selected visibility/text. No body
@@ -406,7 +426,10 @@ internal class ChatRowRuntime(
     private fun removeDecoration(row: ViewGroup) {
         val binding = synchronized(boundRows) { boundRows.remove(row) } ?: return
         binding.nativeTime.get()?.let { view ->
-            if (view is TextView) binding.nativeStyle?.restore(view)
+            if (view is TextView) {
+                binding.originalTimeText?.let { view.text = it }
+                binding.nativeStyle?.restore(view)
+            }
             view.visibility = binding.nativeTimeVisibility
         }
         binding.topStrip.get()?.takeIf { it.parent === row }?.let(row::removeView)

@@ -85,6 +85,7 @@ def generated():
     permitted = {label + '/app/src/main/java/com/luckycry/blackearstud/' + name
     for label in ('v8080', 'v8081')
     for name in ('config/MomentsOptions.kt', 'ui/MomentsForm.kt', 'xposed/MomentsFakeLikeRuntime.kt',
+                 'core/LocalMessageEditRules.kt', 'xposed/LocalMessageEditRuntime.kt',
                  'core/GroupMonitorRules.kt', 'xposed/GroupMonitorRuntime.kt',
                  'xposed/LiquidGlassBottomBarDrawable.kt',
                  'xposed/WechatThemeBackgroundRuntime.kt', 'core/TaskbarShadeGate.kt',

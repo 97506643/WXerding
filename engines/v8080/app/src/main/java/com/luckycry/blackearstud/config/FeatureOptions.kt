@@ -34,7 +34,6 @@ data class FeatureOptions(
     val momentsFakeLike: Boolean = false,
     val momentsAds: Boolean = false,
     val localMessageEdit: Boolean = false,
-    val localMessageTime: Boolean = false,
     val openDetails: Boolean = false,
     val articleAds: Boolean = false,
     val autoVoiceText: Boolean = false,
@@ -67,7 +66,6 @@ data class FeatureOptions(
         bundle.putBoolean(KEY_MOMENTS_FAKE_LIKE, momentsFakeLike)
         bundle.putBoolean(KEY_MOMENTS_ADS, momentsAds)
         bundle.putBoolean(KEY_LOCAL_MESSAGE_EDIT, localMessageEdit)
-        bundle.putBoolean(KEY_LOCAL_MESSAGE_TIME, localMessageTime)
         bundle.putBoolean(KEY_OPEN_DETAILS, openDetails)
         bundle.putBoolean(KEY_ARTICLE_ADS, articleAds)
         bundle.putBoolean(KEY_AUTO_VOICE_TEXT, autoVoiceText)
@@ -128,7 +126,6 @@ data class FeatureOptions(
         const val KEY_MOMENTS_FAKE_LIKE = "moments_fake_like_enabled"
         const val KEY_MOMENTS_ADS = "moments_remove_ads_enabled"
         const val KEY_LOCAL_MESSAGE_EDIT = "local_message_edit_enabled"
-        const val KEY_LOCAL_MESSAGE_TIME = "local_message_time_enabled"
         const val KEY_OPEN_DETAILS = "plus_open_details_enabled"
         const val KEY_ARTICLE_ADS = "article_ads_block_enabled"
         const val KEY_AUTO_VOICE_TEXT = "auto_voice_text_enabled"
@@ -148,7 +145,7 @@ data class FeatureOptions(
         const val KEY_TIME_MARGIN_BOTTOM = "time_margin_bottom"
         private val HEX_COLOR = Regex("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")
         val booleanKeys: Set<String> = setOf(KEY_ANTI_RECALL, KEY_MESSAGE_TIME, KEY_FAKE_CAMERA_SCAN,
-            KEY_TIME_EVERY_MESSAGE, KEY_ROUND_AVATAR, KEY_GROUP_HISTORY, KEY_PROFILE_ID, KEY_GROUP_MONITOR, KEY_DISABLE_PAT, KEY_INVITE_DETAILS, KEY_MEMBER_TITLE, KEY_MOMENTS_NOTIFY, KEY_MOMENTS_RETENTION, KEY_MOMENTS_FAKE_LIKE, KEY_MOMENTS_ADS, KEY_LOCAL_MESSAGE_EDIT, KEY_LOCAL_MESSAGE_TIME, KEY_OPEN_DETAILS, KEY_ARTICLE_ADS, KEY_AUTO_VOICE_TEXT, KEY_AUTO_ORIGINAL_IMAGE, KEY_NO_TYPING_STATUS, KEY_FRIEND_ADDED_TIME)
+            KEY_TIME_EVERY_MESSAGE, KEY_ROUND_AVATAR, KEY_GROUP_HISTORY, KEY_PROFILE_ID, KEY_GROUP_MONITOR, KEY_DISABLE_PAT, KEY_INVITE_DETAILS, KEY_MEMBER_TITLE, KEY_MOMENTS_NOTIFY, KEY_MOMENTS_RETENTION, KEY_MOMENTS_FAKE_LIKE, KEY_MOMENTS_ADS, KEY_LOCAL_MESSAGE_EDIT, KEY_OPEN_DETAILS, KEY_ARTICLE_ADS, KEY_AUTO_VOICE_TEXT, KEY_AUTO_ORIGINAL_IMAGE, KEY_NO_TYPING_STATUS, KEY_FRIEND_ADDED_TIME)
         val timeStringKeys: Set<String> = setOf(KEY_TIME_PATTERN, KEY_TIME_POSITION,
             KEY_TIME_LIGHT_COLOR, KEY_TIME_DARK_COLOR, KEY_TIME_LIGHT_BACKGROUND, KEY_TIME_DARK_BACKGROUND)
         val timeMarginKeys: Set<String> = setOf(KEY_TIME_MARGIN_LEFT, KEY_TIME_MARGIN_TOP,
@@ -177,7 +174,7 @@ data class FeatureOptions(
             return FeatureOptions(
                 antiRecall = bool(KEY_ANTI_RECALL), messageTime = bool(KEY_MESSAGE_TIME), fakeCameraScan = bool(KEY_FAKE_CAMERA_SCAN),
                 timeEveryMessage = bool(KEY_TIME_EVERY_MESSAGE), roundAvatar = bool(KEY_ROUND_AVATAR), groupHistory = bool(KEY_GROUP_HISTORY), profileId = bool(KEY_PROFILE_ID), groupMonitor = bool(KEY_GROUP_MONITOR), disablePat = bool(KEY_DISABLE_PAT), inviteDetails = bool(KEY_INVITE_DETAILS), memberTitle = bool(KEY_MEMBER_TITLE),
-                momentsNotify = bool(KEY_MOMENTS_NOTIFY), momentsRetention = bool(KEY_MOMENTS_RETENTION), momentsFakeLike = bool(KEY_MOMENTS_FAKE_LIKE), momentsAds = bool(KEY_MOMENTS_ADS), localMessageEdit = bool(KEY_LOCAL_MESSAGE_EDIT), localMessageTime = bool(KEY_LOCAL_MESSAGE_TIME), openDetails = bool(KEY_OPEN_DETAILS), articleAds = bool(KEY_ARTICLE_ADS),
+                momentsNotify = bool(KEY_MOMENTS_NOTIFY), momentsRetention = bool(KEY_MOMENTS_RETENTION), momentsFakeLike = bool(KEY_MOMENTS_FAKE_LIKE), momentsAds = bool(KEY_MOMENTS_ADS), localMessageEdit = bool(KEY_LOCAL_MESSAGE_EDIT), openDetails = bool(KEY_OPEN_DETAILS), articleAds = bool(KEY_ARTICLE_ADS),
                 autoVoiceText = bool(KEY_AUTO_VOICE_TEXT), autoOriginalImage = bool(KEY_AUTO_ORIGINAL_IMAGE), noTypingStatus = bool(KEY_NO_TYPING_STATUS), friendAddedTime = bool(KEY_FRIEND_ADDED_TIME),
                 timePattern = string(KEY_TIME_PATTERN, defaults.timePattern), timePosition = string(KEY_TIME_POSITION, defaults.timePosition),
                 timeSize = size, timeLightColor = string(KEY_TIME_LIGHT_COLOR, defaults.timeLightColor),
@@ -199,7 +196,7 @@ data class FeatureOptions(
             val result = FeatureOptions(
                 antiRecall = bool(KEY_ANTI_RECALL), messageTime = bool(KEY_MESSAGE_TIME), fakeCameraScan = bool(KEY_FAKE_CAMERA_SCAN),
                 timeEveryMessage = bool(KEY_TIME_EVERY_MESSAGE), roundAvatar = bool(KEY_ROUND_AVATAR), groupHistory = bool(KEY_GROUP_HISTORY), profileId = bool(KEY_PROFILE_ID), groupMonitor = bool(KEY_GROUP_MONITOR), disablePat = bool(KEY_DISABLE_PAT), inviteDetails = bool(KEY_INVITE_DETAILS), memberTitle = bool(KEY_MEMBER_TITLE),
-                momentsNotify = bool(KEY_MOMENTS_NOTIFY), momentsRetention = bool(KEY_MOMENTS_RETENTION), momentsFakeLike = bool(KEY_MOMENTS_FAKE_LIKE), momentsAds = bool(KEY_MOMENTS_ADS), localMessageEdit = bool(KEY_LOCAL_MESSAGE_EDIT), localMessageTime = bool(KEY_LOCAL_MESSAGE_TIME), openDetails = bool(KEY_OPEN_DETAILS), articleAds = bool(KEY_ARTICLE_ADS),
+                momentsNotify = bool(KEY_MOMENTS_NOTIFY), momentsRetention = bool(KEY_MOMENTS_RETENTION), momentsFakeLike = bool(KEY_MOMENTS_FAKE_LIKE), momentsAds = bool(KEY_MOMENTS_ADS), localMessageEdit = bool(KEY_LOCAL_MESSAGE_EDIT), openDetails = bool(KEY_OPEN_DETAILS), articleAds = bool(KEY_ARTICLE_ADS),
                 autoVoiceText = bool(KEY_AUTO_VOICE_TEXT), autoOriginalImage = bool(KEY_AUTO_ORIGINAL_IMAGE), noTypingStatus = bool(KEY_NO_TYPING_STATUS), friendAddedTime = bool(KEY_FRIEND_ADDED_TIME),
                 timePattern = string(KEY_TIME_PATTERN, defaults.timePattern), timePosition = string(KEY_TIME_POSITION, defaults.timePosition),
                 timeSize = runCatching { prefs.getFloat(KEY_TIME_SIZE, defaults.timeSize) }.getOrDefault(defaults.timeSize),
@@ -212,7 +209,7 @@ data class FeatureOptions(
             return if (result.validated()) result else defaults.copy(
                 antiRecall = result.antiRecall, messageTime = result.messageTime, fakeCameraScan = result.fakeCameraScan,
                 timeEveryMessage = result.timeEveryMessage, roundAvatar = result.roundAvatar, groupHistory = result.groupHistory, profileId = result.profileId, groupMonitor = result.groupMonitor, disablePat = result.disablePat, inviteDetails = result.inviteDetails, memberTitle = result.memberTitle,
-                momentsNotify = result.momentsNotify, momentsRetention = result.momentsRetention, momentsFakeLike = result.momentsFakeLike, momentsAds = result.momentsAds, localMessageEdit = result.localMessageEdit, localMessageTime = result.localMessageTime, openDetails = result.openDetails, articleAds = result.articleAds,
+                momentsNotify = result.momentsNotify, momentsRetention = result.momentsRetention, momentsFakeLike = result.momentsFakeLike, momentsAds = result.momentsAds, localMessageEdit = result.localMessageEdit, openDetails = result.openDetails, articleAds = result.articleAds,
                 autoVoiceText = result.autoVoiceText, autoOriginalImage = result.autoOriginalImage, noTypingStatus = result.noTypingStatus, friendAddedTime = result.friendAddedTime)
         }
     }

@@ -259,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
                         help='Official Android SDK apksigner.jar')
     parser.add_argument('--expected-signer-sha256',
                         default='c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06',
-                         help='Expected signer SHA-256; defaults to the Android Debug certificate used by 2.0.3/2.0.4/2.0.5')
+                        help='Expected signer SHA-256; defaults to the Android Debug certificate used by 2.0.3/2.0.4')
     parser.add_argument('--java', default=shutil.which('java') or 'java')
     args = parser.parse_args(argv)
     report = {'ok': False, 'apk': str(Path(args.apk).expanduser().resolve()),

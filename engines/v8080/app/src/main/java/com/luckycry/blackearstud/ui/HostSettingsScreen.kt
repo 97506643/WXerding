@@ -374,8 +374,6 @@ object HostSettingsScreen {
                 Page.LOCAL_MESSAGE_EDIT -> {
                     toggle("修改聊天记录", state.features.localMessageEdit, FeatureOptions.KEY_LOCAL_MESSAGE_EDIT)
                     note("长按已支持的文字或引用消息后修改本机文字展示，可恢复原文；不会同步对方、改变真实支付金额或收款状态。保存前需要确认。")
-                    toggle("修改消息时间", state.features.localMessageTime, FeatureOptions.KEY_LOCAL_MESSAGE_TIME)
-                    note("开启后长按支持的文字或引用消息，可单独设置或恢复本机显示时间；只改本机显示，不改微信数据库、服务器记录或对方设备。")
                 }
                 Page.CONTACTS -> contactsSwitches()
                 Page.OPEN_DETAILS -> {
@@ -402,7 +400,7 @@ object HostSettingsScreen {
                 }
                 Page.INVITE_DETAILS -> {
                     toggle("邀请详情", state.features.inviteDetails, FeatureOptions.KEY_INVITE_DETAILS)
-                    note("识别本机收到且含明确邀请关系的进群通知；群成员资料页可查看本群已观测到的邀请记录，群内本地提醒中的双方 wxid 也可点击查看资料。不向群发送。")
+                    note("识别本机收到且含明确邀请关系的进群通知，显示邀请者与被邀请者 wxid，可点击查看资料。仅添加本地提醒，不向群发送。")
                     note("累计为当前微信账号在本群开启后实际识别并保留的邀请次数，不代表完整历史。无法确认邀请关系时不猜。")
                 }
                 Page.GROUP_MONITOR -> {
@@ -818,8 +816,6 @@ object HostSettingsScreen {
                 "双击聊天头像不发送拍一拍；保留单击资料和长按。开启后请重启微信验证。")
             featureSwitch(card, "修改聊天记录", state.features.localMessageEdit, FeatureOptions.KEY_LOCAL_MESSAGE_EDIT,
                 "长按文字或引用消息修改本机展示，可恢复原文；不改对方消息或真实支付状态，保存前需确认。")
-            featureSwitch(card, "修改消息时间", state.features.localMessageTime, FeatureOptions.KEY_LOCAL_MESSAGE_TIME,
-                "长按支持的文字或引用消息修改本机显示时间；不改微信数据库、服务器记录或对方设备。")
             featureSwitch(card, "语音自动转文本", state.features.autoVoiceText, FeatureOptions.KEY_AUTO_VOICE_TEXT,
                 "请求微信原生转文字，识别成功后在原生气泡下方展开；可能需要网络，不自动播放或转发，不会立即编造识别结果。")
             featureSwitch(card, "自动查看原图", state.features.autoOriginalImage, FeatureOptions.KEY_AUTO_ORIGINAL_IMAGE,
@@ -873,7 +869,7 @@ object HostSettingsScreen {
             featureSwitch(card, "群员监控", state.features.groupMonitor, FeatureOptions.KEY_GROUP_MONITOR,
                 "完整成员更新中的退群或群昵称变化会在本机聊天页提醒，不向群发送。首次仅建基线，关闭期间不追溯，不完整数据不作判断。")
             featureSwitch(card, "邀请详情", state.features.inviteDetails, FeatureOptions.KEY_INVITE_DETAILS,
-                "群成员资料页显示本机已观测到的该成员邀请记录；群内提醒仍显示双方 wxid 和识别次数。仅本机观察，不代表完整历史、不向群发送，关系不明不猜。")
+                "识别本机收到的明确进群邀请，显示双方 wxid 和开启后识别的邀请次数；不代表完整历史，不向群发送，关系不明不猜。")
             card.addView(navigationRow("群员头衔", "设置群聊昵称旁的角色、自定义头衔及显示样式。", true) { navigate(Page.MEMBER_TITLE) }, LinearLayout.LayoutParams(-1, -2))
             content?.addView(card, LinearLayout.LayoutParams(-1, -2))
         }
@@ -1005,7 +1001,6 @@ object HostSettingsScreen {
                 FeatureOptions.KEY_MOMENTS_FAKE_LIKE to "仅本机模拟显示点赞，不提交真实点赞",
                 FeatureOptions.KEY_MOMENTS_ADS to "过滤已核实的原生朋友圈广告路径",
                 FeatureOptions.KEY_LOCAL_MESSAGE_EDIT to "长按文字或引用消息后编辑本机文字，可恢复原文",
-                FeatureOptions.KEY_LOCAL_MESSAGE_TIME to "长按支持的文字/引用消息，修改或恢复本机显示时间",
                 FeatureOptions.KEY_MEMBER_TITLE to "在群聊昵称左侧显示角色或自定义头衔",
                 FeatureOptions.KEY_INVITE_DETAILS to "显示邀请双方 wxid 与本机记录的累计邀请次数",
                 FeatureOptions.KEY_DISABLE_PAT to "双击聊天头像不再触发发送拍一拍",

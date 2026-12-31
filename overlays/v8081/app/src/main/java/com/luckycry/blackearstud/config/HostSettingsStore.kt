@@ -22,13 +22,14 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
     companion object {
         const val PREFS_NAME = "blackearstud.host.settings.v1"
         const val KEY_DELETE_CONVERSATION_KEEP_HISTORY = "delete_conversation_keep_history_enabled"
+        const val KEY_LOCAL_MESSAGE_TIME = "local_message_time_enabled"
         private const val MIGRATED = "host_settings_legacy_seeded_v1"
         private val booleanKeys = FeatureOptions.booleanKeys + setOf(
             BlackEarStudSettings.KEY_UNFOLD_LONG_TEXT, BlackEarStudSettings.KEY_GAME_EMOJI_ENABLED,
             WechatThemeOptions.KEY_ENABLED, WechatThemeOptions.KEY_LIQUID_BOTTOM_BAR, WechatThemeOptions.KEY_LIQUID_REFRACTION, WechatThemeOptions.KEY_CHAT_QUICK_BAR,
             WebMenuOptions.KEY_JD_FIRST, WebMenuOptions.KEY_BROWSER_JD_FIRST, WebMenuOptions.KEY_COPY_FIRST,
             MomentsTimeOptions.KEY_ENABLED, MomentsOptions.KEY_FAKE_SWIPE_MENU,
-            KEY_DELETE_CONVERSATION_KEEP_HISTORY,
+            KEY_DELETE_CONVERSATION_KEEP_HISTORY, KEY_LOCAL_MESSAGE_TIME,
             ComposerHintOptions.KEY_ENABLED,
             ModuleColorOptions.KEY_NAV_GLASS) + LiquidGlassOptions.allowedKeys + WeKitPortKeys.booleanKeys
     }
@@ -143,7 +144,7 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
                 it != WebMenuOptions.KEY_BROWSER_JD_FIRST &&
                 it != ModuleColorOptions.KEY_COMPOSER_CAPSULE && it != RecallStyleOptions.KEY_NOTICE &&
                 it != KEY_DELETE_CONVERSATION_KEEP_HISTORY && it != ComposerHintOptions.KEY_ENABLED &&
-                it !in ComposerHintOptions.allowedKeys
+                it != KEY_LOCAL_MESSAGE_TIME && it !in ComposerHintOptions.allowedKeys
         }
         val next = confirmed + missing + (MIGRATED to true)
         return if (commit(next)) {
@@ -487,6 +488,7 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
         MomentsOptions.fromPreferences(preferences).writeTo(this)
         putBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, preferences.getBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, false))
         putBoolean(KEY_DELETE_CONVERSATION_KEEP_HISTORY, preferences.getBoolean(KEY_DELETE_CONVERSATION_KEEP_HISTORY, false))
+        putBoolean(KEY_LOCAL_MESSAGE_TIME, preferences.getBoolean(KEY_LOCAL_MESSAGE_TIME, false))
         putBoolean(ModuleColorOptions.KEY_NAV_GLASS, preferences.getBoolean(ModuleColorOptions.KEY_NAV_GLASS, true))
         RecallStyleOptions.fromPreferences(preferences).writeTo(this)
         putString(ModuleTheme.KEY, preferences.getString(ModuleTheme.KEY, ModuleTheme.DEFAULT))
