@@ -195,7 +195,7 @@ def settings_rows(settings):
 
 
 def current_version(gradle):
-    return sequence(gradle, 'versionCode', '=', '83') and sequence(gradle, 'versionName', '=', '"2.0.10"')
+    return sequence(gradle, 'versionCode', '=', '84') and sequence(gradle, 'versionName', '=', '"2.0.11"')
 
 
 def check_host_version(source):
@@ -1538,7 +1538,7 @@ def main():
               for group in paths.values() for path in group.values()}
     gradle = ROOT / 'app/build.gradle.kts'
     before[gradle] = hashlib.sha256(gradle.read_bytes()).hexdigest()
-    check(current_version(gradle.read_text(encoding='utf-8')), 'Module version 2.0.10 / 83')
+    check(current_version(gradle.read_text(encoding='utf-8')), 'Module version 2.0.11 / 84')
     host = source_checks(sources, args.components_only)
     compiler, runtime = compiler_inputs(args)
     with tempfile.TemporaryDirectory(prefix='blackear-interface-style-') as folder:

@@ -1,8 +1,10 @@
-# 黑耳钉 2.0.10 · v36 密友版源码包说明
+# 黑耳钉 2.0.11 · 密友正式版源码包说明
 
-版本：`2.0.10` / `versionCode 83`
-修正版构建：v36 + 密友（保留邀请者弹窗、点击昵称查看资料、独立本机历史）
+版本：`2.0.11` / `versionCode 84`。正式包沿用密友 fix4 的功能代码，保留邀请者弹窗、点击昵称查看资料与独立本机历史。
+
 支持：微信 8.0.80 / 3220 / ARM64 与 8.0.81 / 3240 / ARM64，自动按宿主版本路由。
+
+[GitHub 正式版](https://github.com/97506643/WXerding/releases/tag/v2.0.11) 的 `SHA256SUMS.txt` 用于校验签名 APK 和 `BlackEarStud-2.0.11-source.zip` 两个附件，不适用于 GitHub 自动生成的 Source code 压缩包。解压后使用 `SOURCE_SHA256SUMS.txt` 核对工程文件。
 
 本包基于 `BlackEarStud-2.0.10-v36-source.zip`（SHA-256 `0c84457070948d4dcb835baebc334de525b98cde80e8a14ea248816399ee6df8`），保留 v32 XML 兼容处理与 v25 时间行为改动：
 
@@ -31,7 +33,7 @@
 sha256sum --check --quiet SOURCE_SHA256SUMS.txt
 python3 tools/generate-engines.py
 python3 tools/generate-engines.py --check
-bash ./gradlew :app:assembleRelease
+SOURCE_DATE_EPOCH=1798802126 bash ./gradlew :app:assembleRelease
 python3 -B tests/verify-generation.py
 python3 -B tests/verify-cf-lists.py
 python3 -B tests/verify-cf-alerts.py
@@ -43,7 +45,9 @@ python3 -B engines/v8080/tests/verify-close-friends-apk.py app/build/outputs/apk
 
 Gradle 构建需要自行配置 Android SDK、JDK、Python 与依赖下载环境；ARM64 环境下如 Gradle 自带 AAPT2 不可运行，可用 `-Pandroid.aapt2FromMavenOverride=<本机 aapt2>` 指定。详见 `BUILD_REPORT_1.0.0.md` 与 `BUILD_REPORT.md`（历史记录）。
 
-构建后可用 `bash tools/verify-close-friends.sh` 运行五个密友静态合同、双版本真实策略/JVM、生成设置与传感器替身、APK 声明和双引擎打包隔离检查。先设置 `GRADLE_CACHE_DIR`、`JSON_JAR`；`APK` 可指定未签名 Release 文件。若已有微信官方对应 DEX 解包目录，可另设置 `WX_DEX80`、`WX_DEX81`，加入宿主声明核验。旧 `tests/verify-apk.py` 的发布签名检查不适用于未签名构建。
+构建后可用 `bash tools/verify-close-friends.sh` 运行密友静态检查、双版本 JVM、SQLite FTS5、设置与传感器替身、APK 声明和双引擎打包隔离检查。先设置 `GRADLE_CACHE_DIR`、`JSON_JAR`；`APK` 可指定未签名 Release 文件。若已有微信官方对应 DEX 解包目录，可另设置 `WX_DEX80`、`WX_DEX81`，加入宿主声明核验。
+
+核对已下载的正式版签名和版本时，安装 JDK 与 Android SDK Build Tools 并设置 `ANDROID_HOME`，运行 `python3 tests/verify-apk.py /path/to/BlackEarStud-2.0.11-close-friends.apk`。可用 `--aapt` 和 `--apksigner-jar` 指定本机工具。此检查不用于未签名构建。
 
 若使用 `SOURCE_DATE_EPOCH`，它只固定显示的构建时间，不保证整个 APK 逐字节可复现。自行构建的包需自行对齐和签名；未持有同一私钥时，不能直接覆盖发布版安装。旧版本的报告与 APK 摘要不代表本次构建。
 

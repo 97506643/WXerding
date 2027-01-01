@@ -1,8 +1,8 @@
-# 黑耳钉 2.0.10 · v36 密友版（fix4）
+# 黑耳钉 2.0.11 · 密友正式版
 
-[密友功能与验证说明](CLOSE_FRIENDS_FULL_PORT.md) · [构建说明](SOURCE_PACKAGE.md) · [更新记录](CHANGELOG.md)
+**[下载正式版 APK](https://github.com/97506643/WXerding/releases/download/v2.0.11/BlackEarStud-2.0.11-close-friends.apk)** · [发布页](https://github.com/97506643/WXerding/releases/tag/v2.0.11) · [更新记录](CHANGELOG.md) · [构建说明](SOURCE_PACKAGE.md)
 
-**当前主分支是密友版源码**，沿用 v36 的包名和版本号。[v2.0.10 发布页](https://github.com/97506643/WXerding/releases/tag/v2.0.10) 的安装包仍是原版，不含此次密友更新。
+支持微信 **8.0.80（3220）和 8.0.81（3240）ARM64**。从同签名的 v2.0.10 或密友测试版升级时，可直接覆盖安装。确认模块已启用并作用于微信，再强制停止一次微信并重新打开。
 
 ## 密友
 
@@ -14,14 +14,14 @@
 
 这只是本机显示过滤，不是加密或访问控制。密友 ID 以明文保存在本机，不随普通模块设置备份导出。合并通知、其他进程和未适配的页面仍可能显示相关信息。
 
-## v36 基线
+## 版本与兼容性
 
-从群成员资料页点“查看进群邀请者”，在弹窗里点昵称即可查看邀请者的微信资料。本机观察到的通知仍有独立入口。保留 v25 聊天时间及 v32 邀请 XML 兼容处理，不扫描历史消息，不联网查询邀请者。
+本版沿用密友 fix4 的功能代码，保留 v2.0.10 的进群邀请者资料弹窗、本机邀请通知历史及本机消息时间功能。
 
-- 内部版本：`versionName 2.0.10` / `versionCode 83`（v36）
+- 内部版本：`versionName 2.0.11` / `versionCode 84`
 - 支持：微信 8.0.80 / 3220 / ARM64 与 8.0.81 / 3240 / ARM64；modern libxposed API 102
 - 包名：`com.luckycry.blackearstud`；minSdk 26 / targetSdk 35；仅 arm64-v8a
-- 原版 v36 APK SHA-256：`d52f235dc08a7db20317ee7ad838080f8c49620170ca27ee574720510395adfa`
+- 正式版 APK 和源码压缩包的 SHA-256 见[校验文件](https://github.com/97506643/WXerding/releases/download/v2.0.11/SHA256SUMS.txt)。
 - 签名证书 SHA-256：`c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06`（沿用 2.0.3 的 Android Debug 证书；不能覆盖签名不同的同包名版本，安装前请备份）
 - 插件目录：`Android/media/com.tencent.mm/BlackEarStud/脚本插件/<插件目录>/`；首次读取时自动尝试迁移旧 `Hchat/脚本插件` 目录中的插件；脚本插件页总开关默认关闭，支持 API 子集见 [PLUGIN_API_SUBSET.md](PLUGIN_API_SUBSET.md)
 
@@ -83,7 +83,7 @@
 
 ## 下载
 
-- **密友版**：[下载主分支源码](https://github.com/97506643/WXerding/archive/refs/heads/main.zip)，按[构建说明](SOURCE_PACKAGE.md)自行构建和签名。
+- **v2.0.11 正式版**：[安装包](https://github.com/97506643/WXerding/releases/download/v2.0.11/BlackEarStud-2.0.11-close-friends.apk) · [完整源码](https://github.com/97506643/WXerding/releases/download/v2.0.11/BlackEarStud-2.0.11-source.zip) · [SHA-256 校验文件](https://github.com/97506643/WXerding/releases/download/v2.0.11/SHA256SUMS.txt)
 - **历史版本**：[v2.0.10 邀请者弹窗版](https://github.com/97506643/WXerding/releases/tag/v2.0.10) · [v2.0.5 邀请详情版](https://github.com/97506643/WXerding/releases/tag/v2.0.5) · [v2.0.4 本机消息时间版](https://github.com/97506643/WXerding/releases/tag/v2.0.4)。
 
 ## 功能简介
@@ -190,7 +190,8 @@ bash ./gradlew :app:assembleRelease
 
 ## 文档
 
-- [v36 密友功能、验证与已知限制](CLOSE_FRIENDS_FULL_PORT.md)
+- [2.0.11 密友正式版更新说明](FEATURES_2.0.11.md)
+- [密友功能、验证与已知限制](CLOSE_FRIENDS_FULL_PORT.md)
 - [2.0.10 进群邀请者资料弹窗说明](FEATURES_2.0.10.md)
 - [2.0.4 液态玻璃底栏横向切换优化说明](FEATURES_2.0.4.md)
 - [2.0.5 邀请详情入口与弹窗说明](FEATURES_2.0.5.md)
