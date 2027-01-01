@@ -2406,7 +2406,7 @@ object HostSettingsScreen {
                 "将已支持的原生朋友圈时间显示为 yyyy-MM-dd HH:mm:ss（上海时区）；仅修改本机展示，不改实际发布时间。")
             card.addView(navigationRow("发布时间颜色", "浅色 / 深色独立选色或输入 HEX", true) { navigate(Page.MOMENTS_TIME_COLOR) }, LinearLayout.LayoutParams(-1, -2))
             wekitSwitch(card, "朋友圈单击不关闭视频", WeKitPortKeys.MOMENTS_NO_CLOSE_VIDEO,
-                "播放朋友圈视频时单击不关闭播放器，改为尝试展开进度条。")
+                "轻点画面或黑边显示时间和进度条，不暂停、不退出。下拉画面也不退出，使用返回键或系统返回手势退出。")
             wekitSwitch(card, "禁用朋友圈折叠", WeKitPortKeys.MOMENTS_DISABLE_FOLD,
                 "强制关闭朋友圈内容折叠开关，让长文案直接完整展示。")
             wekitSwitch(card, "强开实况照片", WeKitPortKeys.LIVE_PHOTO_FORCE,

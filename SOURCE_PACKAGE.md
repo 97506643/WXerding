@@ -1,4 +1,12 @@
-# 黑耳钉 2.0.11 · 密友正式版源码包说明
+# 黑耳钉 2.0.11 · 朋友圈视频点按测试版 R1 源码说明
+
+基于 v2.0.11，保留包名、签名和版本号。本次测试包不适用下文 GitHub 正式版的下载校验值。
+
+- `MomentsVideoTap.kt` 仅处理 `SnsOnlineVideoActivity` 播放态的单击确认、黑边触摸与画面下拉。视频区域的移动仍交给原手势识别器，跳过下拉退出处理；不拦截返回、通用 `finish()` 或原生控制条按钮。
+- 时间条先通过播放器的控制器显示。可折叠样式仅在收起时展开，并沿用微信的自动收起机制。控制条尚未就绪时，单击不会回退到关闭动作。
+- 生成引擎后，用 `python3 -B tests/verify-moments-video.py --dex80 <8.0.80的DEX目录> --dex81 <8.0.81的DEX目录> --lib <Kotlin编译器及依赖目录> --apk <APK路径>` 核对方法和打包内容、运行 JVM 触摸替身。各参数可独立选择。真机仍需测试点按、下拉、进度条拖动、倍速、长按、返回，以及关闭开关后恢复原行为。
+
+## 正式版基线
 
 版本：`2.0.11` / `versionCode 84`。正式包沿用密友 fix4 的功能代码，保留邀请者弹窗、点击昵称查看资料与独立本机历史。
 
@@ -33,7 +41,8 @@
 sha256sum --check --quiet SOURCE_SHA256SUMS.txt
 python3 tools/generate-engines.py
 python3 tools/generate-engines.py --check
-SOURCE_DATE_EPOCH=1798802126 bash ./gradlew :app:assembleRelease
+bash ./gradlew :app:assembleRelease
+python3 -B tests/verify-moments-video.py --apk app/build/outputs/apk/release/app-release-unsigned.apk
 python3 -B tests/verify-generation.py
 python3 -B tests/verify-cf-lists.py
 python3 -B tests/verify-cf-alerts.py

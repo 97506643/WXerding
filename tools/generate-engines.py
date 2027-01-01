@@ -30,7 +30,7 @@ ADDITIVE_OVERLAYS = frozenset(
                       'xposed/CloseFriendPolicy.kt', 'ui/CloseFriendGate.kt', 'xposed/CloseFriendLists.kt',
                       'xposed/CloseFriendAlerts.kt', 'xposed/CloseFriendGestures.kt',
                       'xposed/CloseFriendPosts.kt', 'xposed/CloseFriendInteractions.kt',
-                      'xposed/WeKitPortRuntime.kt', 'xposed/DrawerBridge.kt',
+                      'xposed/WeKitPortRuntime.kt', 'xposed/MomentsVideoTap.kt', 'xposed/DrawerBridge.kt',
                       'xposed/DrawerSwipe.kt', 'xposed/DrawerPage.kt', 'xposed/DrawerSymbol.kt',
                       'xposed/DrawerIdentity.kt', 'xposed/DrawerWeather.kt',
                       'xposed/DrawerActions.kt', 'xposed/DrawerExtras.kt')

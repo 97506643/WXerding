@@ -28,7 +28,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.os.Bundle
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -179,32 +178,8 @@ internal class WeKitPortRuntime(
     // ---------------------------------------------------------------- moments
 
     private fun hookMomentsVideo(loader: ClassLoader) {
-        val cls = loader.loadClass("com.tencent.mm.plugin.sns.ui.SnsOnlineVideoActivity\$\$g")
-        val m = cls.declaredMethods.firstOrNull { it.name == "onTouch" && it.parameterCount == 2 } ?: return
-        m.isAccessible = true
-        api.hook(m).setId("blackearstud.wekit.moments.no_close_video").intercept { chain ->
-            if (!on(WeKitPortKeys.MOMENTS_NO_CLOSE_VIDEO)) return@intercept chain.proceed()
-            val ev = chain.args.getOrNull(1) as? MotionEvent
-            if (ev?.actionMasked == MotionEvent.ACTION_UP) runCatching { performExpandClick(chain.thisObject, loader) }
-            false
-        }
-    }
-
-    private fun performExpandClick(listener: Any?, loader: ClassLoader) {
-        val obj = listener ?: return
-        val actClass = loader.loadClass("com.tencent.mm.plugin.sns.ui.SnsOnlineVideoActivity")
-        val act = obj.javaClass.declaredFields.firstOrNull { actClass.isAssignableFrom(it.type) }?.apply {
-            isAccessible = true
-        }?.get(obj) ?: return
-        val ctrlField = act.javaClass.declaredFields.firstOrNull { f ->
-            f.type.declaredMethods.any { it.name == "getExpandBarBtn" }
-        } ?: return
-        ctrlField.isAccessible = true
-        val ctrl = ctrlField.get(act) ?: return
-        val btn = ctrl.javaClass.declaredMethods.firstOrNull {
-            it.name == "getExpandBarBtn" && it.parameterCount == 0
-        }?.let { runCatching { it.invoke(ctrl) as? View }.getOrNull() }
-        btn?.performClick()
+        MomentsVideoTap(api, { on(WeKitPortKeys.MOMENTS_NO_CLOSE_VIDEO) }, report)
+            .install(loader, gesture = "rp", touch = "sp", detector = "L1", controls = "dm4")
     }
 
     // -------------------------------------------------------------- experiment

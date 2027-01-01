@@ -39,7 +39,7 @@
       "baselineSha256": "5a91a626bf30f366f1f09d6fc08f05bfa8b7b633f2c91dc6bfa479219a251c6a"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "6e4eedd2ae9a9cb3041de2e49b55518d0c10990c5cc583f27d918fdb770c2ffa",
+      "sha256": "1961b2ed962872764c540e6f66912c9f8230504c665e240ea4f16fe00db9f9a2",
       "baselineSha256": "bb5004c66991a306c5784463cadb16b8f9fc6beccd0e1aa25f33ba36a81060f7"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/ModuleUiStyle.kt": {
@@ -167,7 +167,7 @@
       "baselineSha256": "5a91a626bf30f366f1f09d6fc08f05bfa8b7b633f2c91dc6bfa479219a251c6a"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "6e4eedd2ae9a9cb3041de2e49b55518d0c10990c5cc583f27d918fdb770c2ffa",
+      "sha256": "1961b2ed962872764c540e6f66912c9f8230504c665e240ea4f16fe00db9f9a2",
       "baselineSha256": "70871a7c9b953997d28e5ce73fad9abeae590bee5a12503c1b8f7f0d83371dc1"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/ModuleUiStyle.kt": {
@@ -303,7 +303,7 @@
       "baselineSha256": null
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/WeKitPortRuntime.kt": {
-      "sha256": "bad4932fcfdbdd91ababab05e8c8b824f2a78c879360bfb1ba569f2ce1b83602",
+      "sha256": "66a5cd70f87dbef16721ad2bb171748421f3296d3052889921bef84ef0fa3b86",
       "baselineSha256": null
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/config/WeKitPortKeys.kt": {
@@ -311,7 +311,7 @@
       "baselineSha256": null
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/WeKitPortRuntime.kt": {
-      "sha256": "22ed3be6addae8ff19a525078cfa9ef759970e4616d0a0bc22d9979e2fd15b5f",
+      "sha256": "a96aaf9c61eb6c17a9d6cce8ebd2aa107acdcc42e2a6424e314cacbb774fa827",
       "baselineSha256": null
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/DrawerActions.kt": {
@@ -481,6 +481,14 @@
     "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/CloseFriendInteractions.kt": {
       "baselineSha256": null,
       "sha256": "2a023dbef73411109485e7d7d63576c5d945f805fc04d7ef1515c289fa656172"
+    },
+    "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/MomentsVideoTap.kt": {
+      "baselineSha256": null,
+      "sha256": "231f12d01c221d2abf8aca76c48cacd6183445c1e452d382487592786f83ae86"
+    },
+    "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/MomentsVideoTap.kt": {
+      "baselineSha256": null,
+      "sha256": "231f12d01c221d2abf8aca76c48cacd6183445c1e452d382487592786f83ae86"
     }
   }
 }
