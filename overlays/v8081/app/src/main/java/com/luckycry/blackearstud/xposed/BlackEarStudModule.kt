@@ -357,9 +357,13 @@ class BlackEarStudModule : XposedModule() {
             }.also { runtime -> runtime.install(host.classLoader); disablePatRuntime = runtime }
         }.onFailure { log(Log.ERROR, TAG, "disable_pat.install_failed", it) }
         runCatching {
-            InviteDetailsRuntime(this, host, preferences) { message, error ->
+            InviteDetailsRuntime(this, host, preferences, hiddenInviter = { it in closeFriendPolicy?.ids().orEmpty() }) { message, error ->
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
-            }.also { runtime -> runtime.install(host.classLoader); inviteDetailsRuntime = runtime }
+            }.also { runtime ->
+                runtime.install(host.classLoader)
+                inviteDetailsRuntime = runtime
+                closeFriendPolicy?.onRefresh(runtime::refreshProfilePages)
+            }
         }.onFailure { log(Log.ERROR, TAG, "invite_details.install_failed", it) }
         runCatching {
             MemberTitleRuntime(this, host, preferences) { message, error ->

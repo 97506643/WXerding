@@ -842,6 +842,7 @@ object HostSettingsScreen {
                 }
                 Page.INVITE_DETAILS -> {
                     toggle("邀请详情", state.features.inviteDetails, FeatureOptions.KEY_INVITE_DETAILS)
+                    note("群成员资料页的「进群邀请者」直接显示邀请人在本群的昵称，点击即可查看对方资料。未设置群昵称时显示微信昵称或备注。")
                     note("识别本机收到且含明确邀请关系的进群通知，显示邀请者与被邀请者 wxid，可点击查看资料。仅添加本地提醒，不向群发送。")
                     note("累计为当前微信账号在本群开启后实际识别并保留的邀请次数，不代表完整历史。无法确认邀请关系时不猜。")
                 }
@@ -2383,7 +2384,7 @@ object HostSettingsScreen {
             featureSwitch(card, "群员监控", state.features.groupMonitor, FeatureOptions.KEY_GROUP_MONITOR,
                 "完整成员更新中的退群或群昵称变化会在本机聊天页提醒，不向群发送。首次仅建基线，关闭期间不追溯，不完整数据不作判断。")
             featureSwitch(card, "邀请详情", state.features.inviteDetails, FeatureOptions.KEY_INVITE_DETAILS,
-                "识别本机收到的明确进群邀请，显示双方 wxid 和开启后识别的邀请次数；不代表完整历史，不向群发送，关系不明不猜。")
+                "群成员资料页直接显示进群邀请者的群昵称，点击查看资料。本机邀请通知和累计次数仍单独保留。")
             card.addView(navigationRow("群员头衔", "设置群聊昵称旁的角色、自定义头衔及显示样式。", true) { navigate(Page.MEMBER_TITLE) }, LinearLayout.LayoutParams(-1, -2))
             content?.addView(card, LinearLayout.LayoutParams(-1, -2))
         }

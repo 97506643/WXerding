@@ -90,7 +90,7 @@ def generated():
     for label in ('v8080', 'v8081')
     for name in ('config/MomentsOptions.kt', 'ui/MomentsForm.kt', 'xposed/MomentsFakeLikeRuntime.kt',
                  'core/LocalMessageEditRules.kt', 'xposed/LocalMessageEditRuntime.kt',
-                 'core/GroupMonitorRules.kt', 'xposed/GroupMonitorRuntime.kt',
+                 'core/GroupMonitorRules.kt', 'xposed/GroupMonitorRuntime.kt', 'xposed/InviteDetailsRuntime.kt',
                  'xposed/LiquidGlassBottomBarDrawable.kt',
                  'xposed/WechatThemeBackgroundRuntime.kt', 'core/TaskbarShadeGate.kt',
                  'config/WebMenuOptions.kt', 'config/HostSettingsStore.kt', 'config/ModuleColorOptions.kt',

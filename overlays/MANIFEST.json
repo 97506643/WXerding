@@ -39,7 +39,7 @@
       "baselineSha256": "5a91a626bf30f366f1f09d6fc08f05bfa8b7b633f2c91dc6bfa479219a251c6a"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "1961b2ed962872764c540e6f66912c9f8230504c665e240ea4f16fe00db9f9a2",
+      "sha256": "f70e6670f83f669f2de827d6db05d7adcaea3bbafb41e06b557545c65a55ab3c",
       "baselineSha256": "bb5004c66991a306c5784463cadb16b8f9fc6beccd0e1aa25f33ba36a81060f7"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/ui/ModuleUiStyle.kt": {
@@ -63,7 +63,7 @@
       "baselineSha256": "a1e18af3161100436392f62cac955021133f046a67ada4985d7344a5920be153"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/BlackEarStudModule.kt": {
-      "sha256": "b809274adcea54b27ece6ae26f3fa8924655e9a619d3f9e19aba9a7949417f7a",
+      "sha256": "72ba49537c65868bd158aea3c162c6bfe308269154849b13df540b743d417e87",
       "baselineSha256": "1d9514e69e55e74236fb76dee97301c4094ec7282318976ae805d91dbbc282d8"
     },
     "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/ChatQuickBarRuntime.kt": {
@@ -167,7 +167,7 @@
       "baselineSha256": "5a91a626bf30f366f1f09d6fc08f05bfa8b7b633f2c91dc6bfa479219a251c6a"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/HostSettingsScreen.kt": {
-      "sha256": "1961b2ed962872764c540e6f66912c9f8230504c665e240ea4f16fe00db9f9a2",
+      "sha256": "f70e6670f83f669f2de827d6db05d7adcaea3bbafb41e06b557545c65a55ab3c",
       "baselineSha256": "70871a7c9b953997d28e5ce73fad9abeae590bee5a12503c1b8f7f0d83371dc1"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/ui/ModuleUiStyle.kt": {
@@ -191,7 +191,7 @@
       "baselineSha256": "a1e18af3161100436392f62cac955021133f046a67ada4985d7344a5920be153"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/BlackEarStudModule.kt": {
-      "sha256": "45a7b4f897cafad0a8c33e52121099fecf199f6eb64cd59ff09cc2c207228bd0",
+      "sha256": "0a84e415031218582256af4a3a98eb58e01b5ea56e3e7453e470fec55a48e90b",
       "baselineSha256": "62e6f062b4a7c0a8a5e51c2e229b1aad43edd3e8982ba61aa8ed5f47247a3d4c"
     },
     "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/ChatQuickBarRuntime.kt": {
@@ -489,6 +489,14 @@
     "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/MomentsVideoTap.kt": {
       "baselineSha256": null,
       "sha256": "231f12d01c221d2abf8aca76c48cacd6183445c1e452d382487592786f83ae86"
+    },
+    "v8080/app/src/main/java/com/luckycry/blackearstud/xposed/InviteDetailsRuntime.kt": {
+      "sha256": "07b962b325278006c9c8b23df3809bb10ea1f22d9454d6aca9bd77b2ec4b835e",
+      "baselineSha256": "f6cbdac16bf821254815c3c26c2178b08e5c03876fb29a701d805b4a10d966fc"
+    },
+    "v8081/app/src/main/java/com/luckycry/blackearstud/xposed/InviteDetailsRuntime.kt": {
+      "sha256": "fdcc5964e9cf9050f092ae0e547e685bac017e475d187a7b9a93036db68bc61a",
+      "baselineSha256": "1dfd28393d04b1fc1e73e36c87f9c10459dfc64aa4cf4ecf6bed088fdd36a8ff"
     }
   }
 }
