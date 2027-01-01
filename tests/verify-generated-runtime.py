@@ -8,18 +8,22 @@ import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--cache',type=Path,required=True)
-p.add_argument('--android-jar',type=Path,required=True)
+p.add_argument('--android-jar',type=Path)
+p.add_argument('--settings-only', action='store_true', help='Run both generated settings stores and motion fixtures only')
 p.add_argument('--json-jar',type=Path)
 p.add_argument('--api-jar',type=Path)
 p.add_argument('--report',type=Path)
 a=p.parse_args();root=Path(__file__).resolve().parents[1]
 # Every suite runs in a separate temporary checkout, not the caller's cwd.
 a.cache=a.cache.resolve(strict=True)
-a.android_jar=a.android_jar.resolve(strict=True)
+if not a.settings_only:
+ if not a.android_jar:p.error('--android-jar is required for the full runtime suite')
+ a.android_jar=a.android_jar.resolve(strict=True)
 suites=['verify-chat-direct-actions.py','verify-chat-quick-chip-ui.py','verify-local-settings.py','verify-chat-row.py','verify-chat-quick-runtime.py']
+if a.settings_only:suites=['verify-local-settings.py']
 lib=Path(os.environ.get('BLACK_EAR_STUD_BUILD_ENV', root.parent/'blackearstud-build-env'))/'lib'
 jsonjar=(a.json_jar or lib/'json-20250517.jar').resolve(strict=True)
-api102=(a.api_jar or lib/'libxposed-api-102.0.0.jar').resolve(strict=True)
+api102=None if a.settings_only else (a.api_jar or lib/'libxposed-api-102.0.0.jar').resolve(strict=True)
 background_fixture=root/'tests/composer_background_fakes.py'
 
 def replace_once(text, old, new):
@@ -246,6 +250,8 @@ with tempfile.TemporaryDirectory(prefix='blackear-unified-projected-') as tmp:
    println("PASS ${checks-start} real backupSnapshot/restoreBackup assertions (${keys.size} Boolean keys)")
   }
   '''+marker)
+     from close_friend_projection import project
+     text=project(text, replace_once)
     if source.name=='verify-chat-quick-runtime.py':
      text=quick_bar_fixture(text,label)
     dest.write_text(text.replace('com.luckycry.blackearstud','com.luckycry.blackearstud.'+label))
@@ -262,6 +268,6 @@ with tempfile.TemporaryDirectory(prefix='blackear-unified-projected-') as tmp:
    results.append({'engine':label,'suite':suite,'exitCode':run.returncode})
    if run.returncode:raise SystemExit(run.returncode)
    for relative,h in hashes.items():assert hashlib.sha256((stage/'app/src/main/java/com/luckycry/blackearstud'/relative).read_bytes()).hexdigest()==h
-report={'passed':len(results)==10 and all(x['exitCode']==0 for x in results),'scope':'Exact generated production bytes; namespace-adjusted existing JVM test fixtures, no ART/device/business execution','suites':results}
+report={'passed':len(results)==len(suites)*2 and all(x['exitCode']==0 for x in results),'scope':'Exact generated production bytes; namespace-adjusted existing JVM test fixtures, no ART/device/business execution','suites':results}
 if a.report:a.report.write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))

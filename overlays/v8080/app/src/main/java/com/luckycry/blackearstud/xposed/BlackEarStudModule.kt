@@ -35,6 +35,9 @@ class BlackEarStudModule : XposedModule() {
     private var legacyPreferences: SharedPreferences? = null
     private val bootstrapRegistered = AtomicBoolean(false)
     private val bootstrapped = AtomicBoolean(false)
+    private var closeFriendPolicy: CloseFriendPolicy? = null
+    private var closeFriendRuntime: CloseFriendRuntime? = null
+    private val closeFriendRuntimes = ArrayList<Any>()
     private val textErrorReported = AtomicBoolean(false)
     private var gameRuntime: GameEmojiRuntime? = null
     private var settingsEntry: WechatSettingsEntry? = null
@@ -251,6 +254,29 @@ class BlackEarStudModule : XposedModule() {
                 ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
             }.install(host.classLoader)
         }.onFailure { log(Log.ERROR, TAG, "conversation_delete.install_failed", IllegalStateException(it.javaClass.name)) }
+        runCatching {
+            CloseFriendRuntime(this, host, preferences) { message, error ->
+                ModuleRuntimeLogs.recordModuleEvent(message, error); log(if (error == null) Log.INFO else Log.ERROR, TAG, message, error)
+            }.also { closeFriendRuntime = it }.install(host.classLoader)
+        }.onFailure { log(Log.ERROR, TAG, "close_friends.install_failed", IllegalStateException(it.javaClass.name)) }
+        runCatching {
+            val policy = CloseFriendPolicy(host, store)
+            closeFriendPolicy = policy
+            policy.install()
+            fun register(name: String, action: () -> Unit) {
+                runCatching(action).onFailure {
+                    log(Log.ERROR, TAG, "close_friends.${name}_unavailable", IllegalStateException(it.javaClass.name))
+                }
+            }
+            register("lists") { CloseFriendLists(this, host, policy).also { closeFriendRuntimes.add(it) }.install() }
+            register("alerts") { CloseFriendAlerts(this, host, policy).also { closeFriendRuntimes.add(it) }.install() }
+            register("gestures") { CloseFriendGestures(this, host, policy).also { closeFriendRuntimes.add(it) }.install() }
+            register("interactions") { CloseFriendInteractions(this, host, policy).also { closeFriendRuntimes.add(it) }.install() }
+            register("posts") { CloseFriendPosts(this, host, policy).also { closeFriendRuntimes.add(it) }.install() }
+        }.onFailure { log(Log.ERROR, TAG, "close_friends.policy_unavailable", IllegalStateException(it.javaClass.name)) }
+        runCatching {
+            CloseFriendShake(host, store, HostSettingsScreen::onCloseFriendRevealEnded).install()
+        }.onFailure { log(Log.ERROR, TAG, "close_friends.shake_unavailable", IllegalStateException(it.javaClass.name)) }
         runCatching {
             // API102 already provides our APK path. Read the single entry asset
             // without depending on WeChat's package-visibility query permissions.

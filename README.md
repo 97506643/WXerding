@@ -1,13 +1,27 @@
-# 黑耳钉 2.0.10 进群邀请者资料弹窗版
+# 黑耳钉 2.0.10 · v36 密友版（fix4）
 
-[下载 v2.0.10 安装包和源码](https://github.com/97506643/WXerding/releases/tag/v2.0.10) · [更新记录](CHANGELOG.md)
+[密友功能与验证说明](CLOSE_FRIENDS_FULL_PORT.md) · [构建说明](SOURCE_PACKAGE.md) · [更新记录](CHANGELOG.md)
 
-**当前修正版**：从群成员资料页点“查看进群邀请者”，在弹窗里点昵称即可查看邀请者的微信资料。本机观察到的通知仍有独立入口。保留 v25 聊天时间及 v32 邀请 XML 兼容处理，不扫描历史消息，不联网查询邀请者。
+**当前主分支是密友版源码**，沿用 v36 的包名和版本号。[v2.0.10 发布页](https://github.com/97506643/WXerding/releases/tag/v2.0.10) 的安装包仍是原版，不含此次密友更新。
+
+## 密友
+
+在微信中打开 **黑耳钉 → 功能 → 联系人 → 密友**，从通讯录多选联系人，或填写微信内部 ID。每个账号可保存最多 500 个 ID。
+
+- **名单与临时显示**：默认隐藏会话和通讯录条目。临时显示 5 分钟后自动恢复，也可以手动提前结束。修改名单或切换显示状态后，已适配的列表会刷新。
+- **联系人与群聊**：隐藏通讯录首位联系人时保留字母或 `#` 标题。聊天信息顶部头像、查看全部群成员和删除成员列表按当前名单过滤，不改变群成员关系或真实群人数。群聊 `@` 列表另有开关。
+- **其他入口**：支持转发与发起群聊、最近转发、分享、标签、搜索、资料页、朋友圈、通知及来电等场景。具体开关、适配范围和限制见[密友说明](CLOSE_FRIENDS_FULL_PORT.md)。
+
+这只是本机显示过滤，不是加密或访问控制。密友 ID 以明文保存在本机，不随普通模块设置备份导出。合并通知、其他进程和未适配的页面仍可能显示相关信息。
+
+## v36 基线
+
+从群成员资料页点“查看进群邀请者”，在弹窗里点昵称即可查看邀请者的微信资料。本机观察到的通知仍有独立入口。保留 v25 聊天时间及 v32 邀请 XML 兼容处理，不扫描历史消息，不联网查询邀请者。
 
 - 内部版本：`versionName 2.0.10` / `versionCode 83`（v36）
 - 支持：微信 8.0.80 / 3220 / ARM64 与 8.0.81 / 3240 / ARM64；modern libxposed API 102
 - 包名：`com.luckycry.blackearstud`；minSdk 26 / targetSdk 35；仅 arm64-v8a
-- APK SHA-256：`d52f235dc08a7db20317ee7ad838080f8c49620170ca27ee574720510395adfa`
+- 原版 v36 APK SHA-256：`d52f235dc08a7db20317ee7ad838080f8c49620170ca27ee574720510395adfa`
 - 签名证书 SHA-256：`c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06`（沿用 2.0.3 的 Android Debug 证书；不能覆盖签名不同的同包名版本，安装前请备份）
 - 插件目录：`Android/media/com.tencent.mm/BlackEarStud/脚本插件/<插件目录>/`；首次读取时自动尝试迁移旧 `Hchat/脚本插件` 目录中的插件；脚本插件页总开关默认关闭，支持 API 子集见 [PLUGIN_API_SUBSET.md](PLUGIN_API_SUBSET.md)
 
@@ -69,12 +83,8 @@
 
 ## 下载
 
-请从 [v2.0.5 发布页](https://github.com/97506643/WXerding/releases/tag/v2.0.5) 下载：
-
-- [当前正式安装包](https://github.com/97506643/WXerding/releases/download/v2.0.5/BlackEarStud-2.0.5-invite-details.apk) · [源码 ZIP](https://github.com/97506643/WXerding/releases/download/v2.0.5/BlackEarStud-2.0.5-source.zip)
-- `README-VERIFICATION-2.0.5.txt` 与 `verification-2.0.5.zip`：测试范围、已知限制和逐项报告。
-- `SHA256SUMS.txt`：Release 附件 SHA-256，不含自身。
-- 旧版 2.0.4 的液态玻璃与本机消息时间包仍保留在 [v2.0.4 发布页](https://github.com/97506643/WXerding/releases/tag/v2.0.4)。
+- **密友版**：[下载主分支源码](https://github.com/97506643/WXerding/archive/refs/heads/main.zip)，按[构建说明](SOURCE_PACKAGE.md)自行构建和签名。
+- **历史版本**：[v2.0.10 邀请者弹窗版](https://github.com/97506643/WXerding/releases/tag/v2.0.10) · [v2.0.5 邀请详情版](https://github.com/97506643/WXerding/releases/tag/v2.0.5) · [v2.0.4 本机消息时间版](https://github.com/97506643/WXerding/releases/tag/v2.0.4)。
 
 ## 功能简介
 
@@ -82,6 +92,7 @@
 
 ### 联系人
 
+- **[密友](#密友)**：按账号管理本机隐藏名单，支持临时显示与提前恢复隐藏。
 - **显示好友/群聊 ID**：在好友与普通群聊资料页显示本机内部 ID，可点条目复制；不修改微信号、昵称或资料。
 - **打开详情**：首页＋菜单输入好友 ID / 群 ID 打开对应资料或群聊信息，不绕过权限。
 - **展示添加好友时间**：显示微信本机记录的添加时间，精确到秒；无有效记录时显示未知。
@@ -157,7 +168,7 @@
 - 原 themeMuse 的 3 个 Feature（BeautyBackground、BeautyFont、ThemeApply）按原逻辑安装；原 UiEntry 不再向微信设置页注入入口，原 SettingsDialog 的主题选择、清除、字体、启动图和提示文案已复刻到主题页。
 - 美化中旧“微信主题”行与搜索别名已移除；旧微信主题引擎代码仍保留在模块中，若之前启用过旧功能，其 hooks 仍可能按旧偏好运行。
 
-## 验证与边界
+## 验证与边界（2.0.4 历史记录）
 
 - `:app:assembleRelease` 成功。横滑专项通过 67 项 JVM 断言和 3,192 项源码提取与工具检查；两个宿主的相关设置页实现一致。
 - 已签名包：双引擎与入口检查 6,801 项，主 DEX 共 6,402 个类；themeMuse 组件检查 6,441 项，7 个 DEX 和 `libdexkit.so` 与参考文件逐字节一致。签名 v2/v3 通过。
@@ -172,13 +183,15 @@
 sha256sum --check --quiet SOURCE_SHA256SUMS.txt
 python3 tools/generate-engines.py
 python3 tools/generate-engines.py --check
-SOURCE_DATE_EPOCH=1798328962 bash ./gradlew :app:assembleRelease
+bash ./gradlew :app:assembleRelease
 ```
 
-默认生成未签名 Release，需自行对齐和签名。`SOURCE_DATE_EPOCH` 用于复用本版构建时间。ARM64 环境若无法运行 Gradle 自带的 AAPT2，可通过 `-Pandroid.aapt2FromMavenOverride=<aapt2路径>` 指定本机工具。详见[源码包说明](SOURCE_PACKAGE.md)。
+默认生成未签名 Release，需自行对齐和签名。可选的 `SOURCE_DATE_EPOCH` 用于固定显示的构建时间。ARM64 环境若无法运行 Gradle 自带的 AAPT2，可通过 `-Pandroid.aapt2FromMavenOverride=<aapt2路径>` 指定本机工具。详见[源码包说明](SOURCE_PACKAGE.md)。
 
 ## 文档
 
+- [v36 密友功能、验证与已知限制](CLOSE_FRIENDS_FULL_PORT.md)
+- [2.0.10 进群邀请者资料弹窗说明](FEATURES_2.0.10.md)
 - [2.0.4 液态玻璃底栏横向切换优化说明](FEATURES_2.0.4.md)
 - [2.0.5 邀请详情入口与弹窗说明](FEATURES_2.0.5.md)
 - [1.0.8 功能与修复说明](FEATURES_1.0.8.md)

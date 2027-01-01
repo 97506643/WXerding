@@ -6,6 +6,8 @@ import android.os.Bundle
 import com.luckycry.blackearstud.core.GameEmojiRules
 import com.luckycry.blackearstud.payment.PaymentPreferenceSchema
 import com.luckycry.blackearstud.payment.PaymentSettingsSnapshot
+import com.luckycry.blackearstud.xposed.CloseFriendRuntime
+import org.json.JSONArray
 import java.util.WeakHashMap
 
 /**
@@ -24,7 +26,7 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
         const val KEY_DELETE_CONVERSATION_KEEP_HISTORY = "delete_conversation_keep_history_enabled"
         const val KEY_LOCAL_MESSAGE_TIME = "local_message_time_enabled"
         private const val MIGRATED = "host_settings_legacy_seeded_v1"
-        private val booleanKeys = FeatureOptions.booleanKeys + setOf(
+        private val booleanKeys = FeatureOptions.booleanKeys + CloseFriendOptions.booleanKeys + setOf(
             BlackEarStudSettings.KEY_UNFOLD_LONG_TEXT, BlackEarStudSettings.KEY_GAME_EMOJI_ENABLED,
             WechatThemeOptions.KEY_ENABLED, WechatThemeOptions.KEY_LIQUID_BOTTOM_BAR, WechatThemeOptions.KEY_LIQUID_REFRACTION, WechatThemeOptions.KEY_CHAT_QUICK_BAR,
             WebMenuOptions.KEY_JD_FIRST, WebMenuOptions.KEY_BROWSER_JD_FIRST, WebMenuOptions.KEY_COPY_FIRST,
@@ -34,6 +36,7 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
             ModuleColorOptions.KEY_NAV_GLASS) + LiquidGlassOptions.allowedKeys + WeKitPortKeys.booleanKeys
     }
 
+    private val appContext = context.applicationContext
     private val lock = Any()
     private var local: SharedPreferences? = null
     private var healthy = false
@@ -49,7 +52,8 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
     /** A consistent, sanitized host-settings snapshot for the module backup format. */
     fun backupSnapshot(): Map<String, Any> = synchronized(lock) {
         check(healthy) { "Settings storage is unavailable" }
-        confirmed.filterKeys { it != MIGRATED }.toMap()
+        confirmed.filterKeys { it != MIGRATED && it != CloseFriendOptions.KEY_DATA && it != CloseFriendOptions.KEY_CONTROLS &&
+            it != CloseFriendOptions.KEY_TEMP_REVEAL_UNTIL && !CloseFriendOptions.isTempRevealKey(it) }.toMap()
     }
 
     /** Replace host settings only after the caller has validated the complete archive. */
@@ -58,8 +62,10 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
         val ok = synchronized(lock) {
             if (!healthy || values.size > 512) return@synchronized false
             val clean = runCatching { sanitize(values) }.getOrNull() ?: return@synchronized false
-            if (clean.keys != values.keys || values.keys.any { it == MIGRATED }) return@synchronized false
-            val next = clean + (MIGRATED to true)
+            if (clean.keys != values.keys || values.keys.any { it == MIGRATED || it == CloseFriendOptions.KEY_DATA || it == CloseFriendOptions.KEY_CONTROLS ||
+                    it == CloseFriendOptions.KEY_TEMP_REVEAL_UNTIL || CloseFriendOptions.isTempRevealKey(it) }) return@synchronized false
+            // An ordinary preferences ZIP must not disclose or replace private lists or search commands.
+            val next = clean + confirmed.filterKeys { it == CloseFriendOptions.KEY_DATA || it == CloseFriendOptions.KEY_CONTROLS } + (MIGRATED to true)
             notifications.addAll(confirmed.keys + next.keys)
             notifications.removeAll { confirmed[it] == next[it] }
             commit(next)
@@ -144,7 +150,9 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
                 it != WebMenuOptions.KEY_BROWSER_JD_FIRST &&
                 it != ModuleColorOptions.KEY_COMPOSER_CAPSULE && it != RecallStyleOptions.KEY_NOTICE &&
                 it != KEY_DELETE_CONVERSATION_KEEP_HISTORY && it != ComposerHintOptions.KEY_ENABLED &&
-                it != KEY_LOCAL_MESSAGE_TIME && it !in ComposerHintOptions.allowedKeys
+                it != KEY_LOCAL_MESSAGE_TIME &&
+                it !in CloseFriendOptions.booleanKeys && it != CloseFriendOptions.KEY_CONTROLS && it != CloseFriendOptions.KEY_DATA && it != CloseFriendOptions.KEY_TEMP_REVEAL_UNTIL && !CloseFriendOptions.isTempRevealKey(it) &&
+                it !in ComposerHintOptions.allowedKeys
         }
         val next = confirmed + missing + (MIGRATED to true)
         return if (commit(next)) {
@@ -191,6 +199,52 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
             "getSnapshot" -> {
                 require(arg == null && (extras == null || extras.isEmpty)) { "Invalid settings parameters" }
                 emptyMap()
+            }
+            "setCloseFriendControls" -> {
+                keys(setOf("value", "expected"))
+                val key = CloseFriendOptions.KEY_CONTROLS
+                val old = preferences.getString(key, null) ?: CloseFriendOptions.Controls().encode()
+                require(old == string("expected")) { "Close-friend controls changed" }
+                val next = requireNotNull(CloseFriendOptions.Controls.parse(string("value")))
+                mapOf(key to next.encode())
+            }
+            "setCloseFriendList" -> {
+                keys(setOf("account", "ids", "expected"))
+                val account = string("account")
+                require(CloseFriendRuntime.accountTag(appContext.classLoader) == account) { "WeChat account changed; reopen the list" }
+                fun readIds(raw: String): List<String> {
+                    val payload = JSONArray(raw)
+                    require(payload.length() <= 500) { "Close-friend list is too large" }
+                    val ids = ArrayList<String>(payload.length())
+                    for (index in 0 until payload.length()) {
+                        val id = payload.get(index) as? String ?: throw IllegalArgumentException("Invalid contact ID")
+                        require(CloseFriendOptions.validId(id)) { "Invalid contact ID" }
+                        ids += id
+                    }
+                    require(ids.distinct().size == ids.size) { "Duplicate contact ID" }
+                    return ids
+                }
+                val ids = readIds(string("ids"))
+                val expected = readIds(string("expected"))
+                val saved = CloseFriendOptions.read(preferences)
+                require(saved.ids(account) == expected.toSet()) { "Close-friend list changed; reopen the editor" }
+                buildMap<String, Any> {
+                    put(CloseFriendOptions.KEY_DATA, saved.withIds(account, ids).encode())
+                    // A new list must not inherit a previous temporary reveal.
+                    if (ids.toSet() != expected.toSet()) put(CloseFriendOptions.tempRevealKey(account), 0L)
+                }
+            }
+            "setLong" -> {
+                keys(setOf("account", "key", "value"))
+                val account = string("account")
+                require(CloseFriendRuntime.accountTag(appContext.classLoader) == account) { "WeChat account changed; reopen the editor" }
+                val key = string("key")
+                require(key == CloseFriendOptions.tempRevealKey(account)) { "Invalid long key" }
+                val until = value("value") as? Long ?: throw IllegalArgumentException("Invalid settings primitive")
+                val now = System.currentTimeMillis()
+                require(until == 0L || (CloseFriendOptions.remainingMs(until, now) > 0L &&
+                    CloseFriendOptions.read(preferences).ids(account).isNotEmpty())) { "Invalid temporary display window" }
+                mapOf(key to until)
             }
             "setChatQuickActionOptions" -> {
                 keys(setOf("kind", "order", "expected"))
@@ -352,6 +406,15 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
     private fun sanitize(values: Map<String, *>): Map<String, Any> {
         val result = mutableMapOf<String, Any>()
         for (key in booleanKeys) (values[key] as? Boolean)?.let { result[key] = it }
+        CloseFriendOptions.Controls.parse(values[CloseFriendOptions.KEY_CONTROLS] as? String)?.let {
+            result[CloseFriendOptions.KEY_CONTROLS] = it.encode()
+        }
+        (values[CloseFriendOptions.KEY_DATA] as? String)?.let(CloseFriendOptions::parse)
+            ?.let { result[CloseFriendOptions.KEY_DATA] = it.encode() }
+        for ((key, value) in values) if (CloseFriendOptions.isTempRevealKey(key)) {
+            (value as? Long)?.takeIf { CloseFriendOptions.remainingMs(it) > 0L }
+                ?.let { result[key] = it }
+        }
         // Preserve presence for this inheriting switch: corruption must fail closed,
         // not become an absent key that inherits an enabled web-app bar preference.
         if (values.containsKey(WebMenuOptions.KEY_BROWSER_JD_FIRST)) {
@@ -489,6 +552,24 @@ internal class HostSettingsStore(context: Context, private val legacy: SharedPre
         putBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, preferences.getBoolean(MomentsOptions.KEY_FAKE_SWIPE_MENU, false))
         putBoolean(KEY_DELETE_CONVERSATION_KEEP_HISTORY, preferences.getBoolean(KEY_DELETE_CONVERSATION_KEEP_HISTORY, false))
         putBoolean(KEY_LOCAL_MESSAGE_TIME, preferences.getBoolean(KEY_LOCAL_MESSAGE_TIME, false))
+        val closeFriendAccount = CloseFriendRuntime.accountTag(appContext.classLoader).orEmpty()
+        val closeFriendIds = if (closeFriendAccount.isBlank()) emptySet() else CloseFriendOptions.read(preferences).ids(closeFriendAccount)
+        for (option in CloseFriendOptions.Switch.entries) putBoolean(option.key, preferences.getBoolean(option.key, option.default))
+        putString(CloseFriendOptions.KEY_CONTROLS, preferences.getString(CloseFriendOptions.KEY_CONTROLS, null))
+        putString("closeFriendAccount", closeFriendAccount)
+        putString("closeFriendIds", JSONArray(closeFriendIds.sorted()).toString())
+        putLong(CloseFriendOptions.KEY_TEMP_REVEAL_UNTIL,
+            closeFriendAccount.takeIf { it.isNotBlank() }?.let { preferences.getLong(CloseFriendOptions.tempRevealKey(it), 0L) } ?: 0L)
+        putBoolean(CloseFriendOptions.KEY_HIDE_CONVERSATIONS,
+            preferences.getBoolean(CloseFriendOptions.KEY_HIDE_CONVERSATIONS, CloseFriendOptions.DEFAULT_HIDE_CONVERSATIONS))
+        putBoolean(CloseFriendOptions.KEY_HIDE_CONTACTS,
+            preferences.getBoolean(CloseFriendOptions.KEY_HIDE_CONTACTS, CloseFriendOptions.DEFAULT_HIDE_CONTACTS))
+        putBoolean(CloseFriendOptions.KEY_HIDE_HISTORY,
+            preferences.getBoolean(CloseFriendOptions.KEY_HIDE_HISTORY, CloseFriendOptions.DEFAULT_HIDE_HISTORY))
+        putBoolean(CloseFriendOptions.KEY_HIDE_AT_SOMEONE,
+            preferences.getBoolean(CloseFriendOptions.KEY_HIDE_AT_SOMEONE, CloseFriendOptions.DEFAULT_HIDE_AT_SOMEONE))
+        putBoolean(CloseFriendOptions.KEY_SHAKE_TO_HIDE,
+            preferences.getBoolean(CloseFriendOptions.KEY_SHAKE_TO_HIDE, CloseFriendOptions.DEFAULT_SHAKE_TO_HIDE))
         putBoolean(ModuleColorOptions.KEY_NAV_GLASS, preferences.getBoolean(ModuleColorOptions.KEY_NAV_GLASS, true))
         RecallStyleOptions.fromPreferences(preferences).writeTo(this)
         putString(ModuleTheme.KEY, preferences.getString(ModuleTheme.KEY, ModuleTheme.DEFAULT))

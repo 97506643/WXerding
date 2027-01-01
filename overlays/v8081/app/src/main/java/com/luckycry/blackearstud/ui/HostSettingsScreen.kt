@@ -59,8 +59,14 @@ import com.luckycry.blackearstud.config.WechatThemeOptions
 import com.luckycry.blackearstud.config.ChatQuickActionOptions
 import com.luckycry.blackearstud.config.WebMenuOptions
 import com.luckycry.blackearstud.config.WeKitPortKeys
+import com.luckycry.blackearstud.config.CloseFriendOptions
+import com.luckycry.blackearstud.config.CloseFriendOptions.Switch as FriendSwitch
 import org.json.JSONArray
 import com.luckycry.blackearstud.xposed.WechatThemeManager
+import com.luckycry.blackearstud.xposed.MomentsContactPicker
+import com.luckycry.blackearstud.xposed.CloseFriendRuntime
+import com.luckycry.blackearstud.xposed.CloseFriendPosts
+import com.luckycry.blackearstud.xposed.CloseFriendPolicy
 import com.luckycry.blackearstud.payment.PaymentPreferenceSchema
 import java.io.File
 import java.io.FileInputStream
@@ -202,6 +208,9 @@ object HostSettingsScreen {
     @Volatile private var backupResultOwners: List<Class<*>> = emptyList()
     @Volatile private var profileReader: (() -> ProfileData?)? = null
     internal fun configure(store: HostSettingsStore) { settings = store }
+    internal fun onCloseFriendRevealEnded(account: String, until: Long) {
+        current.get()?.revealEnded(account, until)
+    }
     internal fun configureProfile(reader: () -> ProfileData?) { profileReader = reader }
     internal fun configureBackupResults(owners: List<Class<*>>) { backupResultOwners = owners.toList() }
     internal fun onBackupActivityResult(activity: Activity?, requestCode: Int, resultCode: Int, data: Intent?): Boolean {
@@ -270,6 +279,11 @@ object HostSettingsScreen {
         current = WeakReference(Session(activity).also { it.open() })
     }
 
+    internal fun showCloseFriends(activity: Activity, list: Boolean) {
+        if (activity.isFinishing || activity.isDestroyed || current.get()?.isShowing() == true) return
+        current = WeakReference(Session(activity).also { it.openFriends(list) })
+    }
+
     private enum class Page(val title: String) {
         HOME("黑耳钉"), PAYMENT("红包转账"), MODULE_LOGS("模块日志"),
         COMPOSER_CAPSULE(ModuleColorForm.Field.COMPOSER_CAPSULE.title),
@@ -278,7 +292,8 @@ object HostSettingsScreen {
         ROUND_AVATAR("圆形头像"), WECHAT_THEME("微信主题"), THEME("主题"), GROUP_HISTORY("历史发言记录"), GROUP_MONITOR("群员监控"), INVITE_DETAILS("邀请详情"), MEMBER_TITLE("群员头衔"),
         CHAT_QUICK_ACTIONS("聊天快捷项"), CHAT_QUICK_ACTIONS_PERSONAL("个人聊天快捷项"), CHAT_QUICK_ACTIONS_GROUP("群聊快捷项"),
         ANTI_RECALL("消息防撤回"), MESSAGE_TIME("消息显示时间"), TIME_OPTIONS("时间显示样式"),
-        LOCAL_MESSAGE_TIME("修改消息时间"),
+        LOCAL_MESSAGE_TIME("修改消息时间"), CLOSE_FRIENDS("密友"),
+        FRIEND_SURFACES("更多隐藏场景"), FRIEND_MOMENTS("朋友圈隐藏"), FRIEND_SEARCH("搜索隐藏"), FRIEND_ALERTS("密友消息提醒"), FRIEND_QUICK("密友快捷功能"),
         DISABLE_PAT("禁止拍一拍"), AUTO_VOICE_TEXT("语音自动转文本"), AUTO_ORIGINAL_IMAGE("自动查看原图"), NO_TYPING_STATUS("不发送输入状态"), UNFOLD("阻止消息折叠"), FAKE_CAMERA("模拟相机扫码"), ARTICLE_ADS("屏蔽文章广告"), WEB_MENU("网页菜单排序"), GAMES("自定义骰子猜拳"), LIQUID_GLASS("液态玻璃效果"), MINIAPP("小程序");
         fun parent() = when (this) {
             ANTI_RECALL, MESSAGE_TIME, UNFOLD, DISABLE_PAT, LOCAL_MESSAGE_EDIT, LOCAL_MESSAGE_TIME, AUTO_VOICE_TEXT, AUTO_ORIGINAL_IMAGE, NO_TYPING_STATUS, CHAT_QUICK_ACTIONS, COMPOSER_HINT -> CHAT
@@ -292,7 +307,8 @@ object HostSettingsScreen {
             THEME -> BEAUTY
             LIQUID_GLASS -> BEAUTY
             GROUP_HISTORY, GROUP_MONITOR, INVITE_DETAILS, MEMBER_TITLE -> GROUP
-            PROFILE_ID, OPEN_DETAILS, FRIEND_ADDED_TIME -> CONTACTS
+            PROFILE_ID, OPEN_DETAILS, FRIEND_ADDED_TIME, CLOSE_FRIENDS -> CONTACTS
+            FRIEND_SURFACES, FRIEND_MOMENTS, FRIEND_SEARCH, FRIEND_ALERTS, FRIEND_QUICK -> CLOSE_FRIENDS
             MOMENTS_NOTIFY, MOMENTS_RETENTION, MOMENTS_FAKE, MOMENTS_SWIPE_MENU, MOMENTS_ADS -> MOMENTS
             CHAT, OTHER, BEAUTY, GROUP, CONTACTS, MOMENTS, PAYMENT, MINIAPP -> HOME
             HOME -> HOME
@@ -329,7 +345,17 @@ object HostSettingsScreen {
         val moduleNavGlass: Boolean = true,
         val composerHintEnabled: Boolean = false,
         val composerHint: ComposerHintOptions = ComposerHintOptions(),
-        val liquidGlass: LiquidGlassOptions = LiquidGlassOptions()
+        val liquidGlass: LiquidGlassOptions = LiquidGlassOptions(),
+        val closeFriendAccount: String = "",
+        val closeFriendIds: List<String> = emptyList(),
+        val closeFriendHideConversations: Boolean = CloseFriendOptions.DEFAULT_HIDE_CONVERSATIONS,
+        val closeFriendHideContacts: Boolean = CloseFriendOptions.DEFAULT_HIDE_CONTACTS,
+        val closeFriendHideAtSomeone: Boolean = CloseFriendOptions.DEFAULT_HIDE_AT_SOMEONE,
+        val closeFriendHideHistory: Boolean = CloseFriendOptions.DEFAULT_HIDE_HISTORY,
+        val closeFriendShakeToHide: Boolean = CloseFriendOptions.DEFAULT_SHAKE_TO_HIDE,
+        val closeFriendRevealUntil: Long = 0L,
+        val closeFriendSwitches: Set<FriendSwitch> = emptySet(),
+        val closeFriendControls: CloseFriendOptions.Controls = CloseFriendOptions.Controls()
     ) {
         companion object {
             fun read(bundle: Bundle) = State(
@@ -367,7 +393,20 @@ object HostSettingsScreen {
                 bundle.getBoolean(ModuleColorOptions.KEY_NAV_GLASS, true),
                 bundle.getBoolean(ComposerHintOptions.KEY_ENABLED, false),
                 runCatching { ComposerHintOptions.fromBundle(bundle).normalized() }.getOrNull() ?: ComposerHintOptions(),
-                runCatching { LiquidGlassOptions.fromBundle(bundle) }.getOrDefault(LiquidGlassOptions()))
+                runCatching { LiquidGlassOptions.fromBundle(bundle) }.getOrDefault(LiquidGlassOptions()),
+                bundle.getString("closeFriendAccount", "") ?: "",
+                runCatching {
+                    val list = JSONArray(bundle.getString("closeFriendIds", "[]") ?: "[]")
+                    (0 until list.length()).map { list.getString(it) }.filter(CloseFriendOptions::validId).distinct().take(500)
+                }.getOrDefault(emptyList()),
+                bundle.getBoolean(CloseFriendOptions.KEY_HIDE_CONVERSATIONS, CloseFriendOptions.DEFAULT_HIDE_CONVERSATIONS),
+                bundle.getBoolean(CloseFriendOptions.KEY_HIDE_CONTACTS, CloseFriendOptions.DEFAULT_HIDE_CONTACTS),
+                bundle.getBoolean(CloseFriendOptions.KEY_HIDE_AT_SOMEONE, CloseFriendOptions.DEFAULT_HIDE_AT_SOMEONE),
+                bundle.getBoolean(CloseFriendOptions.KEY_HIDE_HISTORY, CloseFriendOptions.DEFAULT_HIDE_HISTORY),
+                bundle.getBoolean(CloseFriendOptions.KEY_SHAKE_TO_HIDE, CloseFriendOptions.DEFAULT_SHAKE_TO_HIDE),
+                bundle.getLong(CloseFriendOptions.KEY_TEMP_REVEAL_UNTIL, 0L),
+                FriendSwitch.entries.filter { bundle.getBoolean(it.key, it.default) }.toSet(),
+                CloseFriendOptions.Controls.parse(bundle.getString(CloseFriendOptions.KEY_CONTROLS)) ?: CloseFriendOptions.Controls())
         }
     }
 
@@ -416,6 +455,7 @@ object HostSettingsScreen {
         private var recallDraft: RecallStyleForm.Draft? = null
         private val momentsDrafts = mutableMapOf<MomentsForm.Section, MomentsForm.Draft>()
         private var state = State()
+        private var revealTimer: kotlinx.coroutines.Job? = null
         private var profile: ProfileData? = null
         private var profileLoading = false
         private var profileLoaded = false
@@ -473,6 +513,13 @@ object HostSettingsScreen {
         private val editable get() = state.ready && !state.saving && !busy && !styleSaving && pendingBackupExport == null
         private val styleEditable get() = !closed && !state.saving && !busy && !styleSaving && pendingBackupExport == null
         fun isShowing() = dialog?.isShowing == true
+
+        private var pendingList = false
+        fun openFriends(list: Boolean) {
+            pendingList = list
+            page = Page.CLOSE_FRIENDS
+            open()
+        }
 
         fun open() {
             val activity = owner.get() ?: return close()
@@ -704,6 +751,7 @@ object HostSettingsScreen {
                 tabRenderDeferred = true
                 return
             }
+            revealTimer?.cancel(); revealTimer = null
             if (page != Page.THEME) detachThemeMuse()
             // Save the page actually on screen, not the destination; don't overwrite a pending restore
             // with the transient 0 produced by removeAllViews or a background settings completion.
@@ -766,6 +814,8 @@ object HostSettingsScreen {
                     note("无需开启“消息显示时间”。开启后沿用其格式和位置。关闭修改开关只隐藏修改，最多保留 256 条、90 天。")
                 }
                 Page.CONTACTS -> contactsSwitches()
+                Page.CLOSE_FRIENDS -> closeFriendSettings()
+                Page.FRIEND_SURFACES, Page.FRIEND_MOMENTS, Page.FRIEND_SEARCH, Page.FRIEND_ALERTS, Page.FRIEND_QUICK -> closeFriendSection(page)
                 Page.OPEN_DETAILS -> {
                     toggle("打开详情", state.features.openDetails, FeatureOptions.KEY_OPEN_DETAILS)
                     note("在微信首页＋菜单加入“打开详情”。输入好友 ID 打开原生资料页，以 @chatroom 结尾的群 ID 打开群聊信息页。不绕过好友或群权限。开启后重启微信生效。")
@@ -1211,12 +1261,14 @@ object HostSettingsScreen {
 
         private fun renderHome(activity: Activity, root: LinearLayout) {
             val navigation = homeNavigation ?: return
-            val categories = listOf(SettingsHome.Entry("联系人", "3 项功能", "CONTACTS"), SettingsHome.Entry("聊天", "12 项功能", "CHAT"), SettingsHome.Entry("群聊", "4 项功能", "GROUP"),
+            val categories = listOf(SettingsHome.Entry("联系人", "4 项功能", "CONTACTS"), SettingsHome.Entry("聊天", "12 项功能", "CHAT"), SettingsHome.Entry("群聊", "4 项功能", "GROUP"),
                 SettingsHome.Entry("朋友圈", "6 项功能", "MOMENTS"), SettingsHome.Entry("红包转账", "5 项功能", "PAYMENT"), SettingsHome.Entry("美化", "6 项功能", "BEAUTY"), SettingsHome.Entry("其他", "10 项功能", "OTHER"), SettingsHome.Entry("小程序", "5 项功能", "MINIAPP"))
             val features = listOf("朋友圈单击不关闭视频" to Page.MOMENTS, "禁用朋友圈折叠" to Page.MOMENTS, "强开实况照片" to Page.MOMENTS, "二维码扫描记录" to Page.OTHER, "移除通话时聊天限制" to Page.CHAT, "主页侧滑面板" to Page.BEAUTY, "小程序移除开屏广告" to Page.MINIAPP, "小程序跳过激励广告" to Page.MINIAPP, "小程序跳过启动页面" to Page.MINIAPP, "小程序移除视频广告" to Page.MINIAPP, "小程序移除嵌入广告" to Page.MINIAPP, "视频号移除评论区广告" to Page.OTHER, "公众号去广告" to Page.OTHER, "视频号下载媒体" to Page.OTHER, "阻止消息折叠" to Page.UNFOLD, "只删会话不删记录" to Page.CHAT, "自定义转文字提示" to Page.COMPOSER_HINT, "消息防撤回" to Page.ANTI_RECALL,
                 "消息显示时间" to Page.MESSAGE_TIME, "禁止拍一拍" to Page.DISABLE_PAT, "修改聊天记录" to Page.LOCAL_MESSAGE_EDIT, "修改消息时间" to Page.LOCAL_MESSAGE_TIME, "语音自动转文本" to Page.AUTO_VOICE_TEXT, "自动查看原图" to Page.AUTO_ORIGINAL_IMAGE, "不发送输入状态" to Page.NO_TYPING_STATUS, "聊天快捷项" to Page.CHAT_QUICK_ACTIONS,
                 "朋友圈发布通知" to Page.MOMENTS_NOTIFY, "朋友圈防撤回" to Page.MOMENTS_RETENTION, "朋友圈伪集赞" to Page.MOMENTS_FAKE, "朋友圈左滑菜单" to Page.MOMENTS_SWIPE_MENU, "去除朋友圈广告" to Page.MOMENTS_ADS, "自定义骰子猜拳" to Page.GAMES,
-                 "模拟相机扫码" to Page.FAKE_CAMERA, "屏蔽文章广告" to Page.ARTICLE_ADS, "强制平板模式" to Page.OTHER, "禁用微信热更新" to Page.OTHER, "网页菜单排序" to Page.WEB_MENU, "复制链接置于最前" to Page.WEB_MENU, "网页外部应用栏京东置首" to Page.WEB_MENU, "用京东打开置于最前" to Page.WEB_MENU, "浏览器选择网格京东置首" to Page.WEB_MENU, "圆形头像" to Page.ROUND_AVATAR, "液态玻璃效果" to Page.LIQUID_GLASS, "themeMuse 主题" to Page.THEME, "历史发言记录" to Page.GROUP_HISTORY, "群员监控" to Page.GROUP_MONITOR, "邀请详情" to Page.INVITE_DETAILS, "群员头衔" to Page.MEMBER_TITLE, "显示好友/群聊 ID" to Page.PROFILE_ID, "打开详情" to Page.OPEN_DETAILS, "展示添加好友时间" to Page.FRIEND_ADDED_TIME)
+                "模拟相机扫码" to Page.FAKE_CAMERA, "屏蔽文章广告" to Page.ARTICLE_ADS, "强制平板模式" to Page.OTHER, "禁用微信热更新" to Page.OTHER, "网页菜单排序" to Page.WEB_MENU, "复制链接置于最前" to Page.WEB_MENU, "网页外部应用栏京东置首" to Page.WEB_MENU, "用京东打开置于最前" to Page.WEB_MENU, "浏览器选择网格京东置首" to Page.WEB_MENU, "圆形头像" to Page.ROUND_AVATAR, "液态玻璃效果" to Page.LIQUID_GLASS, "themeMuse 主题" to Page.THEME, "历史发言记录" to Page.GROUP_HISTORY, "群员监控" to Page.GROUP_MONITOR, "邀请详情" to Page.INVITE_DETAILS, "群员头衔" to Page.MEMBER_TITLE, "密友" to Page.CLOSE_FRIENDS,
+                "密友更多隐藏场景" to Page.FRIEND_SURFACES, "密友朋友圈隐藏" to Page.FRIEND_MOMENTS, "密友搜索隐藏" to Page.FRIEND_SEARCH,
+                "密友消息提醒" to Page.FRIEND_ALERTS, "密友快捷功能" to Page.FRIEND_QUICK, "显示好友/群聊 ID" to Page.PROFILE_ID, "打开详情" to Page.OPEN_DETAILS, "展示添加好友时间" to Page.FRIEND_ADDED_TIME)
                 .map { SettingsHome.Entry(it.first, "点击进入设置", it.second.name) } +
                 paymentEntries().map {
                     SettingsHome.Entry(it.first, "红包转账 · 点击进入设置", "PAYMENT:${it.second}")
@@ -2081,9 +2133,18 @@ object HostSettingsScreen {
                 onCancel = { if (current()) navigate(Page.CHAT_QUICK_ACTIONS) })
         }
 
+        fun revealEnded(account: String, until: Long) {
+            if (closed || state.closeFriendAccount != account || state.closeFriendRevealUntil != until) return
+            state = state.copy(closeFriendRevealUntil = 0L)
+            if (page == Page.CLOSE_FRIENDS) render()
+        }
+
         private fun contactsSwitches() {
             val activity = owner.get() ?: return
             val card = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; background = rounded() }
+            card.addView(navigationRow("密友", "管理名单、隐藏范围和临时显示", true) {
+                navigate(Page.CLOSE_FRIENDS)
+            }, LinearLayout.LayoutParams(-1, -2))
             featureSwitch(card, "显示好友/群聊 ID", state.features.profileId, FeatureOptions.KEY_PROFILE_ID,
                 "在好友与普通群聊资料页显示微信内部 ID，可点对应条目复制；只在本机显示，不修改微信号、昵称或资料。")
             featureSwitch(card, "打开详情", state.features.openDetails, FeatureOptions.KEY_OPEN_DETAILS,
@@ -2091,6 +2152,227 @@ object HostSettingsScreen {
             featureSwitch(card, "展示添加好友时间", state.features.friendAddedTime, FeatureOptions.KEY_FRIEND_ADDED_TIME,
                 "显示微信本机记录的时间，精确到秒；没有有效记录时显示未知。")
             content?.addView(card, LinearLayout.LayoutParams(-1, -2))
+        }
+
+        private fun closeFriendSettings() {
+            val activity = owner.get() ?: return
+            val card = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; background = rounded() }
+            card.addView(navigationRow("密友名单管理", if (state.closeFriendAccount.isBlank()) "请登录微信后重开设置" else "当前账号 ${state.closeFriendIds.size} 人 · 手动编辑微信 ID", editable && state.closeFriendAccount.isNotBlank()) {
+                editCloseFriendList()
+            }, LinearLayout.LayoutParams(-1, -2))
+            card.addView(navigationRow("从通讯录选择密友", "多选微信好友、搜索昵称或 ID", editable && state.closeFriendAccount.isNotBlank()) {
+                val capturedAccount = state.closeFriendAccount
+                val expected = state.closeFriendIds.toSet()
+                MomentsContactPicker.show(activity, activity.classLoader, expected) { selected ->
+                    if (!closed && editable && page == Page.CLOSE_FRIENDS && owner.get() === activity && state.closeFriendAccount == capturedAccount) {
+                        request("setCloseFriendList", Bundle().apply {
+                            putString("account", capturedAccount)
+                            putString("ids", JSONArray(selected.sorted()).toString())
+                            putString("expected", JSONArray(expected.sorted()).toString())
+                        })
+                    }
+                }
+            }, LinearLayout.LayoutParams(-1, -2))
+            featureSwitch(card, "密友会话隐藏", state.closeFriendHideConversations, CloseFriendOptions.KEY_HIDE_CONVERSATIONS,
+                "在微信会话列表中隐藏密友，不删除消息。")
+            featureSwitch(card, "密友通讯录隐藏", state.closeFriendHideContacts, CloseFriendOptions.KEY_HIDE_CONTACTS,
+                "隐藏通讯录中的密友。搜索结果请在“搜索隐藏”中单独设置。")
+            featureSwitch(card, "群聊 @ 选择器隐藏密友", state.closeFriendHideAtSomeone, CloseFriendOptions.KEY_HIDE_AT_SOMEONE,
+                "保留 @所有人 和未识别的成员。已打开的列表需重新进入。")
+            featureSwitch(card, "密友聊天记录隐藏", state.closeFriendHideHistory, CloseFriendOptions.KEY_HIDE_HISTORY,
+                "从本机消息查询中隐藏密友会话的历史记录；关闭后原记录仍在本机。")
+            content?.addView(card, LinearLayout.LayoutParams(-1, -2))
+            val more = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; background = rounded() }
+            fun row(target: Page, summary: String) {
+                more.addView(navigationRow(target.title, summary, true) { navigate(target) }, LinearLayout.LayoutParams(-1, -2))
+            }
+            row(Page.FRIEND_SURFACES, "转发、分享、标签、状态、存储、资料与来电")
+            row(Page.FRIEND_MOMENTS, "密友动态、分组图标、点赞评论与自选动态")
+            row(Page.FRIEND_SEARCH, "微信主页搜索、单聊搜索")
+            row(Page.FRIEND_ALERTS, "角标、通知、震动强度和标题提示")
+            row(Page.FRIEND_QUICK, "快捷显示、摇一摇、聊天与搜索指令、PIN")
+            content?.addView(more, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+            val account = state.closeFriendAccount
+            val remaining = CloseFriendOptions.remainingMs(state.closeFriendRevealUntil)
+            val revealing = remaining > 0L
+            button(if (revealing) "立即恢复隐藏" else "临时显示密友 5 分钟",
+                editable && account.isNotBlank() && (revealing || state.closeFriendIds.isNotEmpty())) {
+                fun applyReveal() {
+                    if (closed || !editable || page != Page.CLOSE_FRIENDS || state.closeFriendAccount != account) return
+                    request("setLong", Bundle().apply {
+                        putString("account", account)
+                        putString("key", CloseFriendOptions.tempRevealKey(account))
+                        putLong("value", if (revealing) 0L else System.currentTimeMillis() + CloseFriendOptions.REVEAL_MS)
+                    })
+                }
+                if (revealing) applyReveal() else CloseFriendGate.verify(activity, account, ::applyReveal)
+            }
+            if (revealing) {
+                note("临时显示中，约 ${(remaining + 59_999L) / 60_000L} 分钟后恢复。已打开的列表需重新进入刷新。")
+                revealTimer = scope.launch {
+                    kotlinx.coroutines.delay((remaining - 1L) % 60_000L + 1L)
+                    if (!closed && page == Page.CLOSE_FRIENDS && state.closeFriendAccount == account) render()
+                }
+            }
+            note("名单按账号保存在本机，不随模块备份导出。改动后请重新进入列表。未识别 SQL 会放行；缓存、未知列表或其他进程的通知仍可能显示密友。本功能不是加密或访问控制。")
+        }
+
+        private fun closeFriendSection(target: Page) {
+            val activity = owner.get() ?: return
+            val card = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; background = rounded() }
+            val controls = state.closeFriendControls
+            val account = state.closeFriendAccount
+            val vibration = arrayOf("轻微", "默认", "强烈", "连续")
+            fun row(label: String, summary: String, allowed: Boolean = true, action: () -> Unit) {
+                card.addView(navigationRow(label, summary, editable && allowed, action), LinearLayout.LayoutParams(-1, -2))
+            }
+            fun switches(vararg options: FriendSwitch) {
+                for (item in options) featureSwitch(card, item.title, item in state.closeFriendSwitches, item.key, item.description)
+            }
+            when (target) {
+                Page.FRIEND_SURFACES -> switches(FriendSwitch.SELECTORS, FriendSwitch.SHARE, FriendSwitch.TAGS,
+                    FriendSwitch.STATUS, FriendSwitch.STORAGE, FriendSwitch.PROFILE, FriendSwitch.CALLS)
+                Page.FRIEND_MOMENTS -> {
+                    switches(FriendSwitch.SNS, FriendSwitch.SNS_ICON, FriendSwitch.SNS_REACTIONS,
+                        FriendSwitch.SNS_OWN, FriendSwitch.SNS_SKIP_PROMPT)
+                    row("恢复全部自选动态", "清除当前账号本机隐藏的动态编号，不影响已发布内容", account.isNotBlank()) {
+                        CloseFriendPosts.clearHidden(activity, account)
+                    }
+                }
+                Page.FRIEND_SEARCH -> switches(FriendSwitch.MAIN_SEARCH, FriendSwitch.SINGLE_SEARCH)
+                Page.FRIEND_ALERTS -> {
+                    switches(FriendSwitch.BADGES, FriendSwitch.NOTIFICATIONS, FriendSwitch.VIBRATE, FriendSwitch.BOLD)
+                    row("震动强度", vibration[controls.vibrationMode]) {
+                        picker = AlertDialog.Builder(activity).setTitle("密友消息震动").setSingleChoiceItems(vibration, controls.vibrationMode) { modal, index ->
+                            modal.dismiss(); saveFriendControls(controls, controls.copy(vibrationMode = index))
+                        }.setNegativeButton("取消", null).show()
+                    }
+                }
+                Page.FRIEND_QUICK -> {
+                    switches(FriendSwitch.QUICK)
+                    row("主页快捷手势", "连点 ${controls.quickTaps} 次或长按 ${controls.longPressMs} 毫秒") { editFriendControls(0) }
+                    row("聊天记录快速显示", "${controls.historyWindowMs} 毫秒内连点 ${controls.historyTaps} 次") { editFriendControls(1) }
+                    row("快捷显示 PIN", if (account.isBlank()) "当前账号尚未识别" else if (CloseFriendGate.enabled(activity, account))
+                        "已开启 · 修改或关闭" else "未开启 · 为本账号设置独立 PIN", account.isNotBlank()) {
+                        CloseFriendGate.configure(activity, account) { if (!closed && page == target) render() }
+                    }
+                    featureSwitch(card, "摇一摇恢复隐藏", state.closeFriendShakeToHide, CloseFriendOptions.KEY_SHAKE_TO_HIDE,
+                        "仅在微信前台临时显示时生效，连续摇动可提前结束全局显示。")
+                    switches(FriendSwitch.SEARCH_COMMANDS)
+                    row("自定义搜索命令", "设置 ${controls.settingsCommand}  ·  名单 ${controls.listCommand}") { editFriendControls(2) }
+                    switches(FriendSwitch.CHAT_COMMANDS)
+                }
+                else -> return
+            }
+            content?.addView(card, LinearLayout.LayoutParams(-1, -2))
+            when (target) {
+                Page.FRIEND_QUICK -> note("PIN 仅保护临时显示，不锁定设置或加密数据。不要在微信搜索框输入密码。命令只支持已适配的原生页面，不支持的输入栏可能按普通文本发送；请先用文件传输助手测试。")
+                Page.FRIEND_MOMENTS -> note("只改变本机显示。点赞评论和图标适配新版时间线与原生详情页，其他人的回复中提及仍可能显示。关闭自选隐藏会暂时显示，不会清空编号。")
+                Page.FRIEND_SURFACES -> note("仅过滤能核实身份的条目。来电隐藏不代接、不挂断，铃声、系统提示和小窗可能保留。")
+                Page.FRIEND_ALERTS -> note("不改变服务器的未读状态。多会话合并通知、其他进程和系统生成的提示可能保留。")
+                else -> note("仅匹配本机可确认的微信 ID，不按昵称猜测。变更后请重新进入页面。")
+            }
+        }
+
+        private fun saveFriendControls(old: CloseFriendOptions.Controls, next: CloseFriendOptions.Controls) {
+            if (!editable || closed || !next.valid() || old != state.closeFriendControls) return
+            request("setCloseFriendControls", Bundle().apply { putString("expected", old.encode()); putString("value", next.encode()) })
+        }
+
+        private fun editFriendControls(kind: Int) {
+            val activity = owner.get() ?: return
+            val current = state.closeFriendControls
+            val wrap = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(4), dp(22), 0) }
+            fun field(label: String, value: String): EditText {
+                wrap.addView(text(label, 13, secondary))
+                return EditText(activity).apply {
+                    setSingleLine(true)
+                    inputType = if (kind == 2) android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                        else android.text.InputType.TYPE_CLASS_NUMBER
+                    setText(value); setTextColor(ink); wrap.addView(this, LinearLayout.LayoutParams(-1, -2))
+                }
+            }
+            val first = if (kind == 2) field("打开密友设置", current.settingsCommand)
+                else field("连点次数（2–8）", (if (kind == 0) current.quickTaps else current.historyTaps).toString())
+            val second = when (kind) {
+                0 -> field("长按时长（200–3000 毫秒）", current.longPressMs.toString())
+                1 -> field("连点时限（300–5000 毫秒）", current.historyWindowMs.toString())
+                else -> field("打开密友名单", current.listCommand)
+            }
+            val theme = if (night) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+            val modal = AlertDialog.Builder(activity, theme).setTitle(listOf("主页快捷手势", "聊天记录快速显示", "自定义搜索命令")[kind])
+                .setView(wrap).setNegativeButton("取消", null).setPositiveButton("保存", null).create()
+            modal.setOnShowListener {
+                modal.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                    val a = first.text.toString().trim(); val b = second.text.toString().trim()
+                    val next = when (kind) {
+                        0 -> current.copy(quickTaps = a.toIntOrNull() ?: 0, longPressMs = b.toIntOrNull() ?: 0)
+                        1 -> current.copy(historyTaps = a.toIntOrNull() ?: 0, historyWindowMs = b.toIntOrNull() ?: 0)
+                        else -> current.copy(settingsCommand = a, listCommand = b)
+                    }
+                    if (next.valid()) { modal.dismiss(); saveFriendControls(current, next) }
+                    else toast(if (kind == 2) "用 # 开头，限 2–32 个字符；不能互为前缀或与 #reveal 冲突" else "请按标注的范围输入整数")
+                }
+            }
+            picker = modal; modal.show()
+        }
+
+        private fun editCloseFriendList() {
+            val activity = owner.get() ?: return
+            if (!editable || state.closeFriendAccount.isBlank()) {
+                toast("尚未识别当前微信账号；请登录后重开设置")
+                return
+            }
+            val capturedAccount = state.closeFriendAccount
+            val expectedIds = state.closeFriendIds.toSet()
+            val editor = EditText(activity).apply {
+                hint = "wxid，一行一个；最多 500 人"
+                setText(expectedIds.sorted().joinToString("\n"))
+                setSingleLine(false)
+                minLines = 5
+                maxLines = 12
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                    android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+            }
+            val wrap = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(editor, LinearLayout.LayoutParams(-1, -2))
+                addView(text("只保存 wxid，不上传；昵称和头像不会写入名单。", 12, secondary).apply {
+                    setPadding(dp(16), dp(8), dp(16), dp(4))
+                })
+            }
+            val theme = if (night) android.R.style.Theme_DeviceDefault_Dialog_Alert
+                else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+            picker = AlertDialog.Builder(activity, theme)
+                .setTitle("密友名单 · 当前账号")
+                .setView(wrap)
+                .setNegativeButton("取消", null)
+                .setPositiveButton("保存", null)
+                .setNeutralButton("清空输入", null)
+                .create().also { dialog ->
+                    dialog.setOnShowListener {
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
+                            val ids = editor.text.toString().split(Regex("[\\s,，;；]+"))
+                                .map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+                            if (ids.size > 500) { toast("最多保存 500 个微信 ID"); return@setOnClickListener }
+                            if (ids.any { !CloseFriendOptions.validId(it) }) {
+                                toast("ID 仅支持字母、数字、下划线、点、@ 和短横线")
+                                return@setOnClickListener
+                            }
+                            dialog.dismiss()
+                            request("setCloseFriendList", Bundle().apply {
+                                putString("account", capturedAccount)
+                                putString("ids", JSONArray(ids).toString())
+                                putString("expected", JSONArray(expectedIds.sorted()).toString())
+                            })
+                        }
+                        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener {
+                            editor.text.clear()
+                        }
+                    }
+                    dialog.show()
+                }
         }
 
         private fun groupSwitches() {
@@ -2840,11 +3122,16 @@ object HostSettingsScreen {
                 render(); return
             }
             val weak = WeakReference(this)
+            val expectedAccount = if (method == "setCloseFriendList" || method == "setLong") extras?.getString("account") else null
+            val hostLoader = owner.get()?.classLoader
+            val stillCurrent: (() -> Boolean)? = expectedAccount?.let { captured ->
+                { !closed && hostLoader != null && runCatching { CloseFriendRuntime.accountTag(hostLoader) == captured }.getOrDefault(false) }
+            }
             busy = true
             render()
             scope.launch {
                 val result = withContext(Dispatchers.IO) {
-                    try { store.call(method, null, extras) }
+                    try { store.call(method, null, extras, stillCurrent = stillCurrent) }
                     catch (cancelled: CancellationException) { throw cancelled }
                     catch (_: Exception) { Bundle().apply { putBoolean("ok", false); putString("errorCode", "LOCAL_CALL_FAILED") } }
                 }
@@ -2855,6 +3142,7 @@ object HostSettingsScreen {
         private fun complete(reply: Bundle, method: String) {
             if (closed) return
             val saving = method != "getSnapshot"
+            if (saving && reply.getBoolean("ok")) CloseFriendPolicy.notifySettingsChanged()
             busy = false
             val code = reply.getString("errorCode")?.takeIf { it.isNotEmpty() }
             migrationNotice = code?.takeIf { it.startsWith("LOCAL_SEED_") }
@@ -2867,12 +3155,20 @@ object HostSettingsScreen {
             if (method == "setModuleColors" && reply.getBoolean("ok")) moduleColorDraft = null
             if (method == "setComposerHintOptions" && reply.getBoolean("ok")) composerHintDraft = null
             render()
+            if (pendingList && !saving) {
+                pendingList = false
+                if (editable && page == Page.CLOSE_FRIENDS) editCloseFriendList()
+            }
             if (saving && !reply.getBoolean("ok")) toast("保存失败：${failureCode ?: "LOCAL_WRITE_FAILED"}，原设置保持不变")
             else if (method == "setChatQuickActionOptions") toast("该类聊天快捷项已保存，另一类配置未更改")
             else if (method == "setModuleColors") toast("模块颜色已更新")
             else if (method == "setComposerHintOptions") toast("转文字提示样式已保存")
+            else if (method == "setCloseFriendList") toast("密友名单已保存到当前微信账号")
+            else if (method == "setLong") toast(if (CloseFriendOptions.remainingMs(state.closeFriendRevealUntil) > 0L)
+                "临时显示已开启，5 分钟后恢复隐藏" else "临时显示已结束，重新进入列表后刷新")
             else if (method == "setMomentsTimeColors") { momentsTimeLightDraft = null; momentsTimeDarkDraft = null; toast("发布时间颜色已保存，请重启微信验证") }
             else if (method == "setModuleTheme") toast("主题色已更新")
+            else if (saving && (page == Page.CLOSE_FRIENDS || page.parent() == Page.CLOSE_FRIENDS)) toast("已保存，重新进入对应列表后刷新")
             else if (saving) toast("已保存到当前微信，请重启微信验证")
         }
     }

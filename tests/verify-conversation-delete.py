@@ -26,7 +26,9 @@ for label in ('v8080', 'v8081'):
     ok('deleteConversationKeepHistory' in ui and 'HostSettingsStore.KEY_DELETE_CONVERSATION_KEEP_HISTORY' in ui,
        label + ' UI State reads the new switch')
     ok('featureSwitch(card, "只删会话不删记录"' in ui, label + ' chat category switch present')
-    ok('SettingsHome.Entry("聊天", "10 项功能", "CHAT")' in ui, label + ' chat category count incremented')
+    ok('SettingsHome.Entry("聊天", "12 项功能", "CHAT")' in ui, label + ' v36 chat category count preserved')
+    ok('SettingsHome.Entry("联系人", "4 项功能", "CONTACTS")' in ui and 'navigate(Page.CLOSE_FRIENDS)' in ui,
+       label + ' close friends is an independent contacts subpage')
     ok('"只删会话不删记录" to Page.CHAT' in ui, label + ' search entry present')
     ok('ConversationDeleteRuntime(this, preferences)' in module and '.install(host.classLoader)' in module,
        label + ' module installs the runtime')
