@@ -1,10 +1,15 @@
-# 黑耳钉 2.0.11 · 邀请者群昵称直达测试版 R2
+# 黑耳钉 2.0.12 · 正式版
 
-本地测试版，基于下方的 v2.0.11 正式版。覆盖安装后重启微信进程，在 **黑耳钉 → 功能 → 群聊 → 邀请详情** 开启原有开关。从群聊进入成员资料页，可直接点「进群邀请者」右侧的群昵称查看邀请人的资料。保留 R1 的 **朋友圈 → 朋友圈单击不关闭视频**。下方 GitHub 正式版不含这两项改动。
+**[下载正式版 APK](https://github.com/97506643/WXerding/releases/download/v2.0.12/BlackEarStud-2.0.12.apk)** · [完整源码 ZIP](https://github.com/97506643/WXerding/releases/download/v2.0.12/BlackEarStud-2.0.12-source.zip) · [所有版本的 APK 和源码](https://github.com/97506643/WXerding/releases) · [更新记录](CHANGELOG.md)
 
-**[下载正式版 APK](https://github.com/97506643/WXerding/releases/download/v2.0.11/BlackEarStud-2.0.11-close-friends.apk)** · [发布页](https://github.com/97506643/WXerding/releases/tag/v2.0.11) · [更新记录](CHANGELOG.md) · [构建说明](SOURCE_PACKAGE.md)
+支持微信 **8.0.80（3220）和 8.0.81（3240）ARM64**。同签名的 v2.0.11 和 R1、R2 测试版均可直接覆盖安装。确认模块已启用并作用于微信，再强制停止一次微信并重新打开。
 
-支持微信 **8.0.80（3220）和 8.0.81（3240）ARM64**。从同签名的 v2.0.10 或密友测试版升级时，可直接覆盖安装。确认模块已启用并作用于微信，再强制停止一次微信并重新打开。
+## 2.0.12 更新
+
+- **功能 → 群聊 → 邀请详情**：群成员资料页直接显示「进群邀请者」及邀请人群昵称，点昵称即可打开资料，不再先弹窗。本机邀请通知历史仍可单独查看。
+- **功能 → 朋友圈 → 朋友圈单击不关闭视频**：轻点全屏视频画面或黑边显示原生时间条，重复点按不暂停、不关闭。下拉画面也不会退出，使用返回键或系统返回手势退出。
+
+两项均沿用原有开关。详见[本版说明](FEATURES_2.0.12.md)和[构建说明](SOURCE_PACKAGE.md)。
 
 ## 密友
 
@@ -20,10 +25,10 @@
 
 本版保留密友、本机邀请通知历史及本机消息时间功能。进群邀请者由弹窗改为资料页直接显示。
 
-- 内部版本：`versionName 2.0.11` / `versionCode 84`
+- 内部版本：`versionName 2.0.12` / `versionCode 85`
 - 支持：微信 8.0.80 / 3220 / ARM64 与 8.0.81 / 3240 / ARM64；modern libxposed API 102
 - 包名：`com.luckycry.blackearstud`；minSdk 26 / targetSdk 35；仅 arm64-v8a
-- 正式版 APK 和源码压缩包的 SHA-256 见[校验文件](https://github.com/97506643/WXerding/releases/download/v2.0.11/SHA256SUMS.txt)。
+- 正式版 APK 和源码压缩包的 SHA-256 见[校验文件](https://github.com/97506643/WXerding/releases/download/v2.0.12/SHA256SUMS.txt)。
 - 签名证书 SHA-256：`c6514e0edeec2f5ff91cafa87d86d9b4a7d87ab0ee3cacf91d032bf589ad7e06`（沿用 2.0.3 的 Android Debug 证书；不能覆盖签名不同的同包名版本，安装前请备份）
 - 插件目录：`Android/media/com.tencent.mm/BlackEarStud/脚本插件/<插件目录>/`；首次读取时自动尝试迁移旧 `Hchat/脚本插件` 目录中的插件；脚本插件页总开关默认关闭，支持 API 子集见 [PLUGIN_API_SUBSET.md](PLUGIN_API_SUBSET.md)
 
@@ -85,8 +90,8 @@
 
 ## 下载
 
-- **v2.0.11 正式版**：[安装包](https://github.com/97506643/WXerding/releases/download/v2.0.11/BlackEarStud-2.0.11-close-friends.apk) · [完整源码](https://github.com/97506643/WXerding/releases/download/v2.0.11/BlackEarStud-2.0.11-source.zip) · [SHA-256 校验文件](https://github.com/97506643/WXerding/releases/download/v2.0.11/SHA256SUMS.txt)
-- **历史版本**：[v2.0.10 邀请者弹窗版](https://github.com/97506643/WXerding/releases/tag/v2.0.10) · [v2.0.5 邀请详情版](https://github.com/97506643/WXerding/releases/tag/v2.0.5) · [v2.0.4 本机消息时间版](https://github.com/97506643/WXerding/releases/tag/v2.0.4)。
+- **[v2.0.12 正式版](https://github.com/97506643/WXerding/releases/tag/v2.0.12)**：[安装包](https://github.com/97506643/WXerding/releases/download/v2.0.12/BlackEarStud-2.0.12.apk) · [完整源码](https://github.com/97506643/WXerding/releases/download/v2.0.12/BlackEarStud-2.0.12-source.zip) · [SHA-256 校验文件](https://github.com/97506643/WXerding/releases/download/v2.0.12/SHA256SUMS.txt)
+- **[所有历史版本](https://github.com/97506643/WXerding/releases)**：选择版本，展开 Assets 下载对应的 APK 或源码。原 [v2.0.11 密友版](https://github.com/97506643/WXerding/releases/tag/v2.0.11) 与 [v2.0.10 邀请者弹窗版](https://github.com/97506643/WXerding/releases/tag/v2.0.10) 仍保留。
 
 ## 功能简介
 
@@ -193,6 +198,7 @@ bash ./gradlew :app:assembleRelease
 
 ## 文档
 
+- [2.0.12 邀请者资料直达与朋友圈视频更新说明](FEATURES_2.0.12.md)
 - [2.0.11 密友正式版更新说明](FEATURES_2.0.11.md)
 - [密友功能、验证与已知限制](CLOSE_FRIENDS_FULL_PORT.md)
 - [2.0.10 进群邀请者资料弹窗说明](FEATURES_2.0.10.md)
